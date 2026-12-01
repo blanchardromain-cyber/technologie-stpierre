@@ -5735,7 +5735,7 @@ body.est-prof .prof-only{display:block}
         La copie part au tableau de bord <strong>pré-corrigée</strong> ; les points s'ajustent question par question dans la copie.
         La capsule est <strong>armée par défaut</strong> (onglet Verrous) : chaque copie rendue est verrouillée dès son envoi.
       </p>
-      <iframe id="reseau5e-ev1-frame" data-src="Niveau%205/Organiser%20un%20r%C3%A9seau%20num%C3%A9rique/evaluation1_eleve.html" title="P2 — Évaluation n°1 (5e)"
+      <iframe id="reseau5e-ev1-frame" data-impression-pleine data-src="Niveau%205/Organiser%20un%20r%C3%A9seau%20num%C3%A9rique/evaluation1_eleve.html" title="P2 — Évaluation n°1 (5e)"
         style="width:100%;height:calc(100vh - 165px);min-height:560px;border:1px solid var(--gb);border-radius:12px;background:#F4F6F8"
         loading="lazy"></iframe>
     </div>
@@ -19051,5 +19051,30 @@ restoreA2Draft = function() {
 } }
 </script>
 <script src="assets/js/accueil-b.js"></script>
+<script>
+/* Impression des capsules embarquees : une iframe a hauteur fixe ne laisse
+   imprimer que la partie visible. Avant l'impression, l'iframe marquee
+   data-impression-pleine prend la hauteur de son contenu ; elle revient
+   a sa taille d'origine apres l'impression. */
+(function(){
+  var sauve = [];
+  window.addEventListener("beforeprint", function(){
+    sauve = [];
+    document.querySelectorAll("iframe[data-impression-pleine]").forEach(function(f){
+      try {
+        var d = f.contentDocument, m = d && d.querySelector("main");
+        if (!m) return;
+        var cs = d.defaultView.getComputedStyle(m);
+        sauve.push([f, f.style.height]);
+        f.style.height = (m.offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + "px";
+      } catch(e) {}
+    });
+  });
+  window.addEventListener("afterprint", function(){
+    sauve.forEach(function(p){ p[0].style.height = p[1]; });
+    sauve = [];
+  });
+})();
+</script>
 </body>
 </html>
