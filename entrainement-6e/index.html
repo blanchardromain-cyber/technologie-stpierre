@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entraîne-toi au numérique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE: joyeux, clair, encourageant — un coach bienveillant pour des 11 ans
+   IDEA: un carnet d'entraînement sportif : séries courtes, étoiles gagnées, fiche-bilan à recopier
+   PICTURE: la grille des thèmes et l'exercice lui-même, grands boutons-réponses
+   COLOUR and TYPE: corail franc #ff5a36 + encre violette #1f1a2e + jaune étoile ; Lexend (lisibilité), Atkinson Hyperlegible en mode adapté
+   LAYOUT: bandeau corail pleine largeur, réglages CUA toujours visibles, une colonne calme pour l'exercice */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131f);--panel:light-dark(#fff4ef,#221d2e);--ink:light-dark(#1f1a2e,#f4f0fa);--soft:light-dark(#5b5470,#b9b2c9);--coral:#ff5a36;--coralInk:light-dark(#c4361a,#ff8a6e);--star:#ffc933;--ok:light-dark(#0f7a55,#4fd1a1);--okBg:light-dark(#e3f6ee,#123327);--ko:light-dark(#b3261e,#ff8a80);--koBg:light-dark(#fde8e6,#3a1a1a);--line:light-dark(#ecdcd5,#3a3348);--fs:17px;--font:"Lexend",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.55 var(--font);overflow-x:clip}
+body.f-lisible{--font:"Atkinson Hyperlegible",Verdana,sans-serif;letter-spacing:.03em;word-spacing:.14em;line-height:1.8}
+body.f-grand{--fs:21px}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--star);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--coral);color:#fff;padding:24px 0 22px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:700}
+.top p{margin:4px 0 0;opacity:.95}
+.meter{background:rgba(0,0,0,.18);border-radius:16px;padding:12px 16px;min-width:240px}
+.meter b{font-size:22px}.bar{height:12px;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--star);border-radius:8px;transition:width .5s}
+.reglages{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.reglages .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
+.reglages span{font-weight:700;margin-right:4px}
+.tog{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog.main[aria-pressed=false]{border-color:var(--coral)}
+main{padding:28px 0 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.card .ic{width:52px;height:52px;border-radius:14px;background:var(--panel);color:var(--coralInk);display:grid;place-items:center}
+.card h3{font-size:20px}.meta{color:var(--soft);font-size:14px}
+.tag{display:inline-block;background:var(--star);color:#1f1a2e;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.stars{display:flex;gap:4px}.stars svg{width:22px;height:22px}
+.btn{border:0;border-radius:14px;padding:12px 18px;min-height:48px;font-weight:700;background:var(--coral);color:#fff}
+.btn.alt{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.quiz{max-width:760px;margin:0 auto}
+.dots{display:flex;gap:6px;margin:12px 0 20px}.dots i{flex:1;height:10px;border-radius:6px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.ko{background:var(--ko)}.dots i.cur{background:var(--coral)}
+.consigne{display:flex;gap:12px;align-items:flex-start;font-size:1.2em;font-weight:500;margin-bottom:18px}
+.spk{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.choices{display:grid;gap:10px}
+.ch{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 16px;min-height:56px;display:flex;gap:12px;align-items:center}
+.ch .k{flex:none;width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:15px}
+.ch[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.ch.good{border-color:var(--ok);background:var(--okBg)}.ch.bad{border-color:var(--ko);background:var(--koBg)}
+.ch:disabled{cursor:default}.ch.gone{opacity:.3;text-decoration:line-through}
+.ordre li,.tri li{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;flex-wrap:wrap}
+.ordre ol,.tri ul{padding:0;margin:0;list-style:none}
+.ordre .n{font-weight:700;width:28px}.ordre .tx{flex:1}
+.mini{border:2px solid var(--line);background:var(--panel);border-radius:10px;min-width:44px;min-height:44px;font-size:14px;padding:4px 10px}
+.mini[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tri .tx{flex:1 1 180px;font-weight:500}
+li.good{border-color:var(--ok);background:var(--okBg)}li.bad{border-color:var(--ko);background:var(--koBg)}
+.fb{border-radius:18px;padding:16px 18px;margin-top:18px;border:2px solid}
+.fb.good{background:var(--okBg);border-color:var(--ok)}.fb.bad{background:var(--koBg);border-color:var(--ko)}
+.fb h3{font-size:20px;margin-bottom:6px}
+.hint{background:var(--panel);border-left:5px solid var(--star);border-radius:10px;padding:10px 14px;margin-top:14px}
+.actions{margin-top:20px;justify-content:space-between}
+.big{font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1}
+.bilan{border:2px dashed var(--ink);border-radius:18px;padding:18px;background:var(--panel)}
+.err{border-top:1px solid var(--line);padding:10px 0}
+details{margin-top:40px;border-top:2px solid var(--line);padding-top:16px;color:var(--soft)}
+summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.reglages{position:static}.top .wrap{display:block}.meter{margin-top:14px}.reglages span{width:100%}.tog{font-size:14px;padding:6px 12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>Entraîne-toi au numérique</h1><p>6e · Séries courtes, correction tout de suite, sans compte</p></div>
+  <div class="meter" id="meter" aria-live="polite"></div>
+</div></header>
+<nav class="reglages" aria-label="Réglages d'accessibilité"><div class="wrap">
+  <span>Mon confort :</span>
+  <button class="tog main" id="t-adapt" aria-pressed="false">Mode adapté</button>
+  <button class="tog" data-p="lisible" aria-pressed="false">Police lisible</button>
+  <button class="tog" data-p="grand" aria-pressed="false">Texte plus grand</button>
+  <button class="tog" data-p="simple" aria-pressed="false">Consignes simplifiées</button>
+  <button class="tog" data-p="audio" aria-pressed="false">Lecture automatique</button>
+</div></nav>
+<main class="wrap" id="app" tabindex="-1"></main>
+<div class="sr" aria-live="assertive" id="live"></div>
+<script src="data.js"></script>
+<script>
+{
+const ICONS={poste:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',ent:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/>',fichiers:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',securite:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',communication:'<path d="M4 5h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M20 9h1a1 1 0 0 1 1 1v8l-3-2h-6"/>',algo:'<rect x="3" y="3" width="11" height="5" rx="1.5"/><rect x="7" y="10" width="14" height="5" rx="1.5"/><rect x="3" y="17" width="11" height="5" rx="1.5"/>'};
+const svg=(p,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const SPK=svg('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',24);
+const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="${on?'#ffc933':'none'}" stroke="${on?'#c99700':'currentColor'}" stroke-width="1.5"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const app=document.getElementById('app'),live=document.getElementById('live');
+let P=store.get('kn6-prefs',{lisible:false,grand:false,simple:false,audio:false});
+let PROG=store.get('kn6-prog',{});
+let S=null;
+THEMES.forEach(t=>t.qs.forEach((q,i)=>q.id=t.id+'-'+i));
+const TOTAL_STARS=THEMES.length*3;
+
+function speak(txt){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=P.simple?0.85:0.95;const v=s.getVoices().find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;s.speak(u)}catch(e){}}
+function applyPrefs(){document.body.classList.toggle('f-lisible',P.lisible);document.body.classList.toggle('f-grand',P.grand);
+ document.querySelectorAll('.tog[data-p]').forEach(b=>b.setAttribute('aria-pressed',P[b.dataset.p]));
+ const all=P.lisible&&P.grand&&P.simple&&P.audio;document.getElementById('t-adapt').setAttribute('aria-pressed',all);store.set('kn6-prefs',P)}
+document.querySelectorAll('.tog[data-p]').forEach(b=>b.onclick=()=>{P[b.dataset.p]=!P[b.dataset.p];applyPrefs();rerender()});
+document.getElementById('t-adapt').onclick=()=>{const on=!(P.lisible&&P.grand&&P.simple&&P.audio);P={lisible:on,grand:on,simple:on,audio:on};applyPrefs();rerender()};
+function rerender(){if(!S)home();else if(S.view==='quiz')renderQ(false);else end()}
+
+const starsOf=p=>p>=90?3:p>=70?2:p>=50?1:0;
+const LEVELS=[[0,'Je débute'],[6,'Apprenti du numérique'],[12,'Explorateur du numérique'],[18,'Expert du numérique']];
+function meter(){const got=THEMES.reduce((s,t)=>s+(PROG[t.id]?.stars||0),0);const lv=LEVELS.filter(l=>got>=l[0]).pop()[1];
+ document.getElementById('meter').innerHTML=`<div>Mon niveau : <b>${lv}</b></div><div class="bar" role="img" aria-label="${got} étoiles sur ${TOTAL_STARS}"><i style="width:${got/TOTAL_STARS*100}%"></i></div><div style="margin-top:6px;font-size:14px">${got} étoile${got>1?'s':''} sur ${TOTAL_STARS}</div>`}
+
+function home(){S=null;meter();
+ app.innerHTML=`<h2 style="font-size:28px;margin-bottom:6px">Choisis un thème</h2><p style="margin:0 0 20px;color:var(--soft)">Une série = quelques questions. Tu as la correction tout de suite. Tu peux recommencer autant de fois que tu veux.</p>
+ <div class="grid">${THEMES.map(t=>{const p=PROG[t.id]||{};const errs=(p.errors||[]).length;return `<article class="card">
+  <div class="row" style="justify-content:space-between"><div class="ic">${svg(ICONS[t.icon]||ICONS.poste)}</div>${t.statut==='a_venir'?'<span class="tag">Bientôt en classe</span>':''}</div>
+  <h3>${esc(t.titre)}</h3><div class="meta">${esc(t.act)} · ${esc(t.crcn)} · ${t.qs.length} questions</div>
+  <div class="row"><div class="stars" aria-label="${p.stars||0} étoiles sur 3">${[1,2,3].map(n=>star(n<=(p.stars||0))).join('')}</div><span class="meta">${p.tries?`Meilleur score : ${p.best} %`:'Pas encore essayé'}</span></div>
+  <div class="row" style="margin-top:auto"><button class="btn" data-go="${t.id}">S'entraîner</button>${errs?`<button class="btn alt" data-err="${t.id}">Revoir mes erreurs (${errs})</button>`:''}</div></article>`}).join('')}</div>
+ <details><summary>Pour l'enseignant</summary>
+ <p>Prototype. Les thèmes reprennent les activités 1 à 8 de Culture numérique 6e (audit de juin 2026) et l'algorithmique prévue. Les questions sont provisoires et seront remplacées par la banque d'exercices.</p>
+ <p>Les questions sont dans le fichier <code>data.js</code> (un tableau THEMES). Pour un QCM, la bonne réponse est écrite en premier ; l'ordre est mélangé à l'affichage ; le mode adapté ne garde que les 3 premiers choix.</p>
+ <p>La progression est gardée seulement dans ce navigateur (aucun compte, aucune donnée envoyée). Sur un poste partagé, l'élève peut l'effacer.</p>
+ <button class="btn alt" id="reset">Effacer ma progression sur cet appareil</button><p id="resetMsg"></p></details>`;
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go,false));
+ app.querySelectorAll('[data-err]').forEach(b=>b.onclick=()=>start(b.dataset.err,true));
+ const r=document.getElementById('reset');r.onclick=()=>{if(r.dataset.c){PROG={};store.set('kn6-prog',PROG);home();return}r.dataset.c=1;r.textContent='Clique encore pour confirmer'};
+}
+
+function start(id,errorsOnly){const t=THEMES.find(x=>x.id===id);let qs=t.qs;
+ if(errorsOnly){const e=(PROG[id]?.errors)||[];qs=qs.filter(q=>e.includes(q.id))}
+ S={view:'quiz',t,errorsOnly,list:shuffle(qs).map(q=>prep(q)),i:0,res:[],feel:null};renderQ(true);app.focus()}
+function prep(q){const o={q,val:false,hint:false,removed:null};
+ if(q.t==='qcm'){o.idx=shuffle(q.c.map((_,i)=>i))}
+ if(q.t==='ordre'){do{o.sel=shuffle(q.c.map((_,i)=>i))}while(o.sel.every((v,i)=>v===i))}
+ if(q.t==='tri'){o.idx=shuffle(q.c.map((_,i)=>i));o.sel={}}
+ return o}
+const txt=(q,k)=>(P.simple&&q[k+'s'])?q[k+'s']:q[k];
+
+function renderQ(fresh){const o=S.list[S.i],q=o.q;meter();
+ let shown=o.idx;if(q.t==='qcm'&&P.simple)shown=o.idx.filter(i=>i<3);
+ let body='';
+ if(q.t==='qcm')body=`<div class="choices" role="group" aria-label="Réponses">${shown.map((ci,n)=>{let cls='';if(o.val){if(ci===0)cls='good';else if(o.sel===ci)cls='bad'}if(o.removed===ci&&!o.val)cls='gone';
+  return `<button class="ch ${cls}" data-c="${ci}" aria-pressed="${o.sel===ci}" ${o.val||o.removed===ci?'disabled':''}><span class="k">${n+1}</span><span>${esc(q.c[ci])}</span></button>`}).join('')}</div>`;
+ if(q.t==='vf')body=`<div class="choices" style="grid-template-columns:1fr 1fr">${[[true,'Vrai'],[false,'Faux']].map(([v,l],n)=>{let cls='';if(o.val){if(v===q.ok)cls='good';else if(o.sel===v)cls='bad'}return `<button class="ch ${cls}" data-v="${v}" aria-pressed="${o.sel===v}" ${o.val?'disabled':''}><span class="k">${n+1}</span><span>${l}</span></button>`}).join('')}</div>`;
+ if(q.t==='ordre')body=`<div class="ordre"><ol>${o.sel.map((ci,p)=>`<li class="${o.val?(ci===p?'good':'bad'):''}"><span class="n">${p+1}.</span><span class="tx">${esc(q.c[ci])}</span>${o.val?'':`<button class="mini" data-up="${p}" ${p===0?'disabled':''} aria-label="Monter : ${esc(q.c[ci])}">Monter</button><button class="mini" data-dn="${p}" ${p===o.sel.length-1?'disabled':''} aria-label="Descendre : ${esc(q.c[ci])}">Descendre</button>`}</li>`).join('')}</ol></div>`;
+ if(q.t==='tri')body=`<div class="tri"><ul>${o.idx.map(ii=>{const [label,good]=q.c[ii];const s=o.sel[ii];return `<li class="${o.val?(s===good?'good':'bad'):''}"><span class="tx">${esc(label)}${o.val&&s!==good?` <small>→ ${esc(q.cats[good])}</small>`:''}</span>${q.cats.map((c,ci)=>`<button class="mini" data-it="${ii}" data-cat="${ci}" aria-pressed="${s===ci}" ${o.val?'disabled':''}>${esc(c)}</button>`).join('')}</li>`}).join('')}</ul></div>`;
+ const ready=q.t==='ordre'?true:q.t==='tri'?Object.keys(o.sel).length===q.c.length:q.t==='vf'?typeof o.sel==='boolean':o.sel!=null;
+ const good=o.val&&o.ok;
+ app.innerHTML=`<div class="quiz">
+ <div class="row" style="justify-content:space-between"><button class="btn alt" id="quit">Retour aux thèmes</button><span class="meta">${esc(S.t.court)}${S.errorsOnly?' · mes erreurs':''} · question ${S.i+1} sur ${S.list.length}</span></div>
+ <div class="dots" aria-hidden="true">${S.list.map((_,k)=>`<i class="${k<S.i?(S.res[k]?'ok':'ko'):k===S.i?'cur':''}"></i>`).join('')}</div>
+ <div class="consigne"><button class="spk" id="read" aria-label="Écouter la consigne">${SPK}</button><h2 style="font-size:inherit;font-weight:inherit" id="qt">${esc(txt(q,'q'))}</h2></div>
+ ${body}
+ ${o.hint&&!o.val?`<div class="hint" role="status"><b>Coup de pouce :</b> ${esc(hintText(o))}</div>`:''}
+ ${o.val?`<div class="fb ${good?'good':'bad'}" role="status" tabindex="-1" id="fb"><div class="row" style="justify-content:space-between"><h3>${good?'Bravo, c’est juste !':'Pas tout à fait…'}</h3><button class="spk" id="readfb" aria-label="Écouter l'explication">${SPK}</button></div><p style="margin:0">${esc(txt(q,'e'))}</p></div>`:''}
+ <div class="row actions">${o.val?'<span></span>':`<button class="btn alt" id="hint" ${o.hint?'disabled':''}>Coup de pouce</button>`}
+ ${o.val?`<button class="btn" id="next">${S.i+1<S.list.length?'Question suivante':'Voir mon résultat'}</button>`:`<button class="btn" id="valid" ${ready?'':'disabled'}>Valider</button>`}</div></div>`;
+ bindQ(o);
+ if(o.val){document.getElementById('fb').focus();if(P.audio&&!o.spoken){o.spoken=1;speak((good?'Bravo. ':'Pas tout à fait. ')+txt(q,'e'))}}
+ else if(fresh&&P.audio)speak(readQ(o));
+}
+function readQ(o){const q=o.q;let s=txt(q,'q');
+ if(q.t==='qcm'){let sh=o.idx;if(P.simple)sh=sh.filter(i=>i<3);s+='. '+sh.map((ci,n)=>`Réponse ${n+1} : ${q.c[ci]}.`).join(' ')}
+ if(q.t==='vf')s+='. Vrai ou faux ?';
+ if(q.t==='tri')s+='. Les colonnes : '+q.cats.join(', ou ')+'.';
+ return s}
+function hintText(o){const q=o.q;if(q.h)return q.h;
+ if(q.t==='qcm')return 'Une mauvaise réponse a été barrée.';
+ if(q.t==='vf')return 'Relis la phrase mot par mot : un seul mot comme « tout » ou « jamais » peut la rendre fausse.';
+ if(q.t==='ordre')return 'La première étape est : « '+q.c[0]+' ».';
+ if(q.t==='tri'){const [l,g]=q.c[0];return '« '+l+' » va dans « '+q.cats[g]+' ».'}return ''}
+function bindQ(o){const q=o.q;
+ document.getElementById('quit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()};
+ document.getElementById('read').onclick=()=>speak(readQ(o));
+ const rf=document.getElementById('readfb');if(rf)rf.onclick=()=>speak(txt(q,'e'));
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{o.sel=+b.dataset.c;renderQ(false);focusSel('[data-c="'+o.sel+'"]')});
+ app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{o.sel=b.dataset.v==='true';o.touched=1;renderQ(false);focusSel('[data-v="'+o.sel+'"]')});
+ app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const p=+b.dataset.up;[o.sel[p-1],o.sel[p]]=[o.sel[p],o.sel[p-1]];renderQ(false);focusSel(`[data-up="${p-1}"]`)||focusSel(`[data-dn="${p-1}"]`);live.textContent='Étape montée en position '+p});
+ app.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const p=+b.dataset.dn;[o.sel[p+1],o.sel[p]]=[o.sel[p],o.sel[p+1]];renderQ(false);focusSel(`[data-dn="${p+1}"]`)||focusSel(`[data-up="${p+1}"]`);live.textContent='Étape descendue en position '+(p+2)});
+ app.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{o.sel[b.dataset.it]=+b.dataset.cat;renderQ(false);focusSel(`[data-it="${b.dataset.it}"][data-cat="${b.dataset.cat}"]`)});
+ const h=document.getElementById('hint');if(h)h.onclick=()=>{o.hint=true;if(q.t==='qcm'){let sh=o.idx;if(P.simple)sh=sh.filter(i=>i<3);const w=sh.filter(i=>i!==0&&i!==o.sel);o.removed=w[0];if(o.sel===o.removed)o.sel=null}renderQ(false);if(P.audio)speak(hintText(o))};
+ const v=document.getElementById('valid');if(v)v.onclick=validate;
+ const n=document.getElementById('next');if(n)n.onclick=()=>{S.i++;if(S.i<S.list.length){renderQ(true);document.getElementById('qt').focus?.()}else{S.view='end';end();app.scrollIntoView()}};
+}
+function focusSel(s){const e=app.querySelector(s);if(e&&!e.disabled){e.focus();return true}return false}
+function validate(){const o=S.list[S.i],q=o.q;let ok=false;
+ if(q.t==='qcm')ok=o.sel===0;if(q.t==='vf')ok=o.sel===q.ok;if(q.t==='ordre')ok=o.sel.every((v,i)=>v===i);if(q.t==='tri')ok=q.c.every(([,g],i)=>o.sel[i]===g);
+ o.val=true;o.ok=ok;S.res[S.i]=ok;renderQ(false);live.textContent=ok?'Bonne réponse':'Réponse incorrecte'}
+document.addEventListener('keydown',e=>{if(!S||S.view!=='quiz'||e.target.tagName==='INPUT')return;const o=S.list[S.i];
+ if(!o.val&&/^[1-4]$/.test(e.key)){const b=app.querySelectorAll('.ch:not(:disabled)')[+e.key-1];if(b)b.click()}
+ if(e.key==='Enter'&&!(e.target.tagName==='BUTTON')){const b=document.getElementById('next')||document.getElementById('valid');if(b&&!b.disabled)b.click()}});
+
+const MSG=[[90,'Excellent ! Tu maîtrises ce thème.'],[70,'Très bien ! Encore un petit effort pour les 3 étoiles.'],[50,'Bien joué, tu progresses. Revois tes erreurs et réessaie.'],[0,'C’est en s’entraînant qu’on progresse. Relis les explications et recommence !']];
+function end(){const t=S.t,n=S.list.length,good=S.res.filter(Boolean).length,pct=Math.round(good/n*100);
+ if(!S.saved){S.saved=1;const p=PROG[t.id]||{best:0,stars:0,tries:0,errors:[]};const wrong=S.list.filter((o,i)=>!S.res[i]).map(o=>o.q.id);const right=S.list.filter((o,i)=>S.res[i]).map(o=>o.q.id);
+  p.tries++;p.errors=[...new Set([...(p.errors||[]).filter(id=>!right.includes(id)),...wrong])];if(!S.errorsOnly){p.best=Math.max(p.best,pct);p.stars=Math.max(p.stars,starsOf(pct))}PROG[t.id]=p;store.set('kn6-prog',PROG);
+  if(P.audio)speak(`Tu as ${good} bonnes réponses sur ${n}. `+MSG.find(m=>pct>=m[0])[1])}
+ meter();const st=starsOf(pct),errs=S.list.filter((o,i)=>!S.res[i]);const d=new Date();
+ const retiens=(errs[0]||S.list[0]).q;
+ app.innerHTML=`<div class="quiz">
+ <p class="meta">${esc(t.titre)}${S.errorsOnly?' · mes erreurs':''}</p>
+ <div class="row" style="gap:20px"><div class="big">${good}/${n}</div><div><div class="stars" style="gap:6px">${[1,2,3].map(k=>star(k<=st)).join('').replace(/<svg /g,'<svg style="width:38px;height:38px" ')}</div><p style="margin:6px 0 0;font-weight:500">${MSG.find(m=>pct>=m[0])[1]}</p></div></div>
+ <h3 style="margin:26px 0 8px">Comment je me sens sur ce thème ?</h3>
+ <div class="row" role="group" aria-label="Mon ressenti">${['Je suis à l’aise','Ça va','J’ai besoin d’aide'].map((f,k)=>`<button class="mini" data-feel="${k}" aria-pressed="${S.feel===k}">${f}</button>`).join('')}</div>
+ ${S.feel===2?'<p class="hint">Pas de souci : refais la série en <b>mode adapté</b>, utilise le <b>coup de pouce</b>, et parles-en à ton professeur.</p>':''}
+ <h3 style="margin:26px 0 8px">Ma fiche-bilan (à recopier dans mon cahier)</h3>
+ <div class="bilan"><p style="margin:0"><b>Date :</b> ${d.toLocaleDateString('fr-FR')} &nbsp; <b>Thème :</b> ${esc(t.court)}</p><p style="margin:6px 0"><b>Mon score :</b> ${good} sur ${n} (${pct} %)</p><p style="margin:0"><b>Ce que je retiens :</b> ${esc(retiens.es||retiens.e)}</p><p style="margin:6px 0 0"><b>Mon objectif :</b> ${st===3?'garder mes 3 étoiles et essayer un autre thème':'gagner une étoile de plus'}</p></div>
+ ${errs.length?`<h3 style="margin:26px 0 4px">Mes erreurs, expliquées</h3>${errs.map(o=>`<div class="err"><b>${esc(txt(o.q,'q'))}</b><p style="margin:4px 0 0">${esc(txt(o.q,'e'))}</p></div>`).join('')}`:''}
+ <div class="row" style="margin-top:24px">${errs.length?'<button class="btn" id="redo">Refaire mes erreurs</button>':''}<button class="btn ${errs.length?'alt':''}" id="again">Refaire toute la série</button><button class="btn alt" id="home">Choisir un autre thème</button></div></div>`;
+ app.querySelectorAll('[data-feel]').forEach(b=>b.onclick=()=>{S.feel=+b.dataset.feel;const p=PROG[t.id];if(p){p.feel=S.feel;store.set('kn6-prog',PROG)}end()});
+ const r=document.getElementById('redo');if(r)r.onclick=()=>start(t.id,true);
+ document.getElementById('again').onclick=()=>start(t.id,false);document.getElementById('home').onclick=home;
+}
+applyPrefs();home();
+}
+</script>
+</body>
+</html>
