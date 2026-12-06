@@ -86,6 +86,23 @@ body.f-grand .ill-picto{width:56px;height:56px}body.f-grand .ill-scene{width:min
 body.calme .ill-theme,body.calme .ill-scene,body.calme .fig,body.calme .ill-bit,body.calme .endbit{display:none}
 @media(max-width:600px){.ill-bit{width:56px;height:56px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Défis (defi.js) */
+#defi{padding-top:20px}body.en-serie #defi{display:none}
+.df-card{border:2px solid var(--line);border-radius:20px;padding:16px 18px;background:var(--panel)}
+.df-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.df-ico{font-size:34px;line-height:1;width:52px;height:52px;display:grid;place-items:center;background:var(--bg);border-radius:14px;flex:none}
+.df-soft{color:var(--soft)}.df-h{font-size:22px}
+.df-lab{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.df-in{font:inherit;font-size:1.4em;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink);letter-spacing:.15em;text-transform:uppercase;font-variant-numeric:tabular-nums;min-height:52px}
+.df-err{background:var(--koBg);border-left:5px solid var(--ko);border-radius:10px;padding:10px 14px;margin:12px 0 0}
+.df-fs{border:0;padding:0;margin:0 0 12px}.df-fs legend{font-weight:700;margin-bottom:6px}
+.df-av{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.df-a{font-size:26px}
+.df-bar{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin:4px 0}.df-bar i{display:block;height:100%;background:var(--coral);border-radius:8px;transition:width .5s}
+.df-sem{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px;border-left:5px solid var(--star)}
+.df-cls{list-style:none;padding:0;margin:0}.df-cls li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px}.df-cls li.moi{background:var(--bg);outline:2px solid var(--coral)}
+.df-rang{font-weight:700;width:1.6em}.df-regles{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.df-regles summary{min-height:auto}
+.df-gain{margin:16px 0;border-color:var(--star)}
+.card .df-tag{align-self:flex-start}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.reglages{position:static}.top .wrap{display:block}.meter{margin-top:14px}.reglages span{width:100%}.tog{font-size:14px;padding:6px 12px}}
 </style>
@@ -104,10 +121,12 @@ body.calme .ill-theme,body.calme .ill-scene,body.calme .fig,body.calme .ill-bit,
   <button class="tog" data-p="audio" aria-pressed="false">Lecture automatique</button>
   <button class="tog" data-p="calme" aria-pressed="false">Moins d'images</button>
 </div></nav>
+<section class="wrap" id="defi" aria-label="Défi de la classe" hidden></section>
 <main class="wrap" id="app" tabindex="-1"></main>
 <div class="sr" aria-live="assertive" id="live"></div>
 <script src="illustrations.js"></script>
 <script src="data.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const ICONS={poste:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',ent:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/>',fichiers:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',securite:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',communication:'<path d="M4 5h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M20 9h1a1 1 0 0 1 1 1v8l-3-2h-6"/>',algo:'<rect x="3" y="3" width="11" height="5" rx="1.5"/><rect x="7" y="10" width="14" height="5" rx="1.5"/><rect x="3" y="17" width="11" height="5" rx="1.5"/>'};
@@ -137,7 +156,7 @@ const LEVELS=[[0,'Je débute'],[6,'Apprenti du numérique'],[12,'Explorateur du 
 function meter(){const got=THEMES.reduce((s,t)=>s+(PROG[t.id]?.stars||0),0);const lv=LEVELS.filter(l=>got>=l[0]).pop()[1];
  document.getElementById('meter').innerHTML=`<div>Mon niveau : <b>${lv}</b></div><div class="bar" role="img" aria-label="${got} étoiles sur ${TOTAL_STARS}"><i style="width:${got/TOTAL_STARS*100}%"></i></div><div style="margin-top:6px;font-size:14px">${got} étoile${got>1?'s':''} sur ${TOTAL_STARS}</div>`}
 
-function home(){S=null;meter();
+function home(){S=null;meter();document.body.classList.remove('en-serie');
  app.innerHTML=`<h2 style="font-size:28px;margin-bottom:6px">Choisis un thème</h2><p style="margin:0 0 20px;color:var(--soft)">Une série = quelques questions. Tu as la correction tout de suite. Tu peux recommencer autant de fois que tu veux.</p>
  <div class="grid">${THEMES.map(t=>{const p=PROG[t.id]||{};const errs=(p.errors||[]).length;return `<article class="card">
   ${ILL.theme(t.id)}<div class="top-row">${t.statut==='a_venir'?'<span class="tag">Bientôt en classe</span>':'<span class="tag" style="background:var(--okBg);color:var(--ink)">Vu en classe</span>'}</div>
@@ -147,15 +166,18 @@ function home(){S=null;meter();
  <details><summary>Pour l'enseignant</summary>
  <p>Les thèmes reprennent les activités 1 à 8 de Culture numérique 6e et l'algorithmique prévue. Les illustrations sont des dessins originaux (fichier <code>illustrations.js</code>) : celles qui portent une information ont un texte alternatif, les autres sont décoratives. Le bouton « Moins d'images » les masque pour les élèves que les images distraient.</p>
  <p>Les questions sont dans le fichier <code>data.js</code> (un tableau THEMES). Pour un QCM, la bonne réponse est écrite en premier ; l'ordre est mélangé à l'affichage ; le mode adapté ne garde que les 3 premiers choix.</p>
- <p>La progression est gardée seulement dans ce navigateur (aucun compte, aucune donnée envoyée). Sur un poste partagé, l'élève peut l'effacer.</p>
+ <p>La progression est gardée dans ce navigateur. Sans carte, aucune donnée n'est envoyée. Avec une carte du défi, seuls la classe, le code de la carte, le thème et le nombre de bonnes réponses sont envoyés (aucun nom). Sur un poste partagé, l'élève peut l'effacer.</p>
+ <p><a href="prof.html">Page enseignant des défis</a></p>
  <button class="btn alt" id="reset">Effacer ma progression sur cet appareil</button><p id="resetMsg"></p></details>`;
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go,false));
  app.querySelectorAll('[data-err]').forEach(b=>b.onclick=()=>start(b.dataset.err,true));
+ window.KN6Defi&&KN6Defi.accueil();
  const r=document.getElementById('reset');r.onclick=()=>{if(r.dataset.c){PROG={};store.set('kn6-prog',PROG);home();return}r.dataset.c=1;r.textContent='Clique encore pour confirmer'};
 }
 
 function start(id,errorsOnly){const t=THEMES.find(x=>x.id===id);let qs=t.qs;
  if(errorsOnly){const e=(PROG[id]?.errors)||[];qs=qs.filter(q=>e.includes(q.id))}
+ document.body.classList.add('en-serie');
  S={view:'quiz',t,errorsOnly,list:shuffle(qs).map(q=>prep(q)),i:0,res:[],feel:null};renderQ(true);app.focus()}
 function prep(q){const o={q,val:false,hint:false,removed:null};
  if(q.t==='qcm'){o.idx=shuffle(q.c.map((_,i)=>i))}
@@ -223,6 +245,7 @@ const MSG=[[90,'Excellent ! Tu maîtrises ce thème.'],[70,'Très bien ! Encore 
 function end(){const t=S.t,n=S.list.length,good=S.res.filter(Boolean).length,pct=Math.round(good/n*100);
  if(!S.saved){S.saved=1;const p=PROG[t.id]||{best:0,stars:0,tries:0,errors:[]};const wrong=S.list.filter((o,i)=>!S.res[i]).map(o=>o.q.id);const right=S.list.filter((o,i)=>S.res[i]).map(o=>o.q.id);
   p.tries++;p.errors=[...new Set([...(p.errors||[]).filter(id=>!right.includes(id)),...wrong])];if(!S.errorsOnly){p.best=Math.max(p.best,pct);p.stars=Math.max(p.stars,starsOf(pct))}PROG[t.id]=p;store.set('kn6-prog',PROG);
+  window.KN6Defi&&KN6Defi.serie({theme:t.id,bonnes:good,total:n,revision:S.errorsOnly});
   if(P.audio)speak(`Tu as ${good} bonnes réponses sur ${n}. `+MSG.find(m=>pct>=m[0])[1])}
  meter();const st=starsOf(pct),errs=S.list.filter((o,i)=>!S.res[i]);const d=new Date();
  const retiens=(errs[0]||S.list[0]).q;
@@ -236,12 +259,15 @@ function end(){const t=S.t,n=S.list.length,good=S.res.filter(Boolean).length,pct
  <div class="bilan"><p style="margin:0"><b>Date :</b> ${d.toLocaleDateString('fr-FR')} &nbsp; <b>Thème :</b> ${esc(t.court)}</p><p style="margin:6px 0"><b>Mon score :</b> ${good} sur ${n} (${pct} %)</p><p style="margin:0"><b>Ce que je retiens :</b> ${esc(retiens.es||retiens.e)}</p><p style="margin:6px 0 0"><b>Mon objectif :</b> ${st===3?'garder mes 3 étoiles et essayer un autre thème':'gagner une étoile de plus'}</p></div>
  ${errs.length?`<h3 style="margin:26px 0 4px">Mes erreurs, expliquées</h3>${errs.map(o=>`<div class="err"><b>${esc(txt(o.q,'q'))}</b><p style="margin:4px 0 0">${esc(txt(o.q,'e'))}</p></div>`).join('')}`:''}
  <div class="row" style="margin-top:24px">${errs.length?'<button class="btn" id="redo">Refaire mes erreurs</button>':''}<button class="btn ${errs.length?'alt':''}" id="again">Refaire toute la série</button><button class="btn alt" id="home">Choisir un autre thème</button></div></div>`;
+ window.KN6Defi&&KN6Defi.finRendue();
  app.querySelectorAll('[data-feel]').forEach(b=>b.onclick=()=>{S.feel=+b.dataset.feel;const p=PROG[t.id];if(p){p.feel=S.feel;store.set('kn6-prog',PROG)}end()});
  const r=document.getElementById('redo');if(r)r.onclick=()=>start(t.id,true);
  document.getElementById('again').onclick=()=>start(t.id,false);document.getElementById('home').onclick=home;
 }
 document.getElementById('bit-hello').innerHTML=ILL.bit('bonjour');applyPrefs();home();
+window.KN6start=start;
 }
 </script>
+<script src="defi.js"></script>
 </body>
 </html>

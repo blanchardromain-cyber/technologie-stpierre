@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Défis 6e · Page enseignant</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Page enseignant des défis. Les noms des élèves ne quittent jamais ce navigateur :
+   ils servent à imprimer les cartes et à lire les résultats, et sont rangés dans le localStorage
+   de ce poste seulement (clé kn6p-noms). Le serveur ne connaît que classe + code + pseudo. */
+:root{--bg:#fff;--panel:#fff4ef;--ink:#1f1a2e;--soft:#5b5470;--coral:#ff5a36;--line:#ecdcd5;--ok:#0f7a55;--ko:#b3261e;--koBg:#fde8e6;--star:#ffc933}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Lexend",system-ui,sans-serif}
+header{background:var(--coral);color:#fff;padding:18px 0}
+.wrap{max-width:1150px;margin:0 auto;padding:0 max(3vw,16px)}
+h1{margin:0;font-size:28px}h2{font-size:22px;margin:0 0 10px}h3{font-size:18px;margin:16px 0 6px}
+section.bloc{border:2px solid var(--line);border-radius:18px;padding:18px;margin:18px 0;background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;font:inherit;font-weight:700;background:var(--coral);color:#fff;cursor:pointer}
+.btn.alt{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.btn.petit{min-height:34px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+input,select,textarea{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.soft{color:var(--soft)}.err{background:var(--koBg);border-left:5px solid var(--ko);padding:8px 12px;border-radius:8px}
+.ok{color:var(--ok);font-weight:700}
+nav.onglets{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+nav.onglets button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+nav.onglets button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{background:var(--panel);position:sticky;top:0}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--coral)}
+.code{letter-spacing:.12em;font-weight:700}
+.pct{display:inline-block;min-width:3.2em;padding:2px 6px;border-radius:6px;text-align:center}
+.inactive{opacity:.45}
+/* Cartes à imprimer : 2 × 5 par page A4 */
+#impression{display:none}
+@media print{
+  body>*:not(#impression){display:none!important}
+  #impression{display:block}
+  @page{size:A4;margin:8mm}
+  .planche{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:52mm;gap:3mm;page-break-after:always}
+  .carte{border:1.5px dashed #888;border-radius:4mm;padding:4mm 5mm;font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:10pt;line-height:1.3;display:flex;flex-direction:column;gap:1.5mm;overflow:hidden}
+  .carte .t{font-weight:700;font-size:11pt;color:#c4361a}
+  .carte .nom{font-size:11pt}
+  .carte .codes{display:flex;gap:6mm;align-items:baseline}
+  .carte .codes b{font-size:20pt;letter-spacing:.12em}
+  .carte ol{margin:0;padding-left:5mm;font-size:9.5pt}
+  .carte .url{font-size:8.5pt;word-break:break-all}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row" style="justify-content:space-between"><div><h1>Défis 6e · Page enseignant</h1><div>Entraîne-toi au numérique</div></div><a href="./" style="color:#fff">Voir le site élève</a></div></header>
+<main class="wrap" id="app"></main>
+<div id="impression"></div>
+<script src="data.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+const CFG=window.KN6_CONFIG||{};
+const LOCAL=/^(localhost|127\.0\.0\.1|::1)$/.test(location.hostname)||location.protocol==='file:';
+const URL=(LOCAL?localStorage.getItem('kn6_url_test'):'')||CFG.URL||'';
+const SITE=location.href.replace(/prof\.html.*$/,'');
+const CLASSES_6E=['6A','6B','6C','6D','6E','6F'];
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const themeNom=id=>((typeof THEMES!=='undefined'?THEMES:[]).find(t=>t.id===id)||{}).court||id;
+const dateFr=j=>j?new Date(j+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'—';
+let token=sessionStorage.getItem('kn6p-token')||'';
+let E=null, onglet='resultats', msg='', filtre='';
+let NOMS=get('kn6p-noms',{}); // id de carte -> nom, sur ce poste seulement
+
+async function appel(action,data){const r=await fetch(URL,{method:'POST',body:JSON.stringify(Object.assign({action,token},data||{}))});return r.json()}
+async function charger(){const r=await appel('prof_etat');if(!r.ok){if(r.error==='session'){token='';sessionStorage.removeItem('kn6p-token')}throw new Error(r.error)}E=r;return r}
+
+function rendre(){
+ if(!URL){app.innerHTML=`<section class="bloc"><h2>Le service des défis n’est pas encore branché</h2><p>Suivez le guide <b>INSTALLATION-DEFIS.md</b> (dossier entrainement-6e du dépôt), puis indiquez l’adresse obtenue dans <code>config.js</code>.</p></section>`;return}
+ if(!token)return rendreConnexion();
+ if(!E){app.innerHTML='<p>Chargement…</p>';charger().then(rendre).catch(e=>{msg='Chargement impossible : '+e.message;rendre()});return}
+ const tabs=[['resultats','Résultats'],['defi','Lancer un défi'],['cartes','Cartes élèves'],['themes','Réussite par thème']];
+ app.innerHTML=`<nav class="onglets" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${onglet===k}">${l}</button>`).join('')}
+  <button class="btn alt petit" id="maj" style="margin-left:auto">Actualiser</button><button class="btn alt petit" id="deco">Se déconnecter</button></nav>
+  ${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}<div id="vue"></div>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{onglet=b.dataset.t;msg='';rendre()});
+ document.getElementById('maj').onclick=()=>{E=null;msg='';rendre()};
+ document.getElementById('deco').onclick=()=>{token='';sessionStorage.removeItem('kn6p-token');E=null;rendre()};
+ ({resultats:vueResultats,defi:vueDefi,cartes:vueCartes,themes:vueThemes})[onglet](document.getElementById('vue'));
+}
+
+function rendreConnexion(){
+ app.innerHTML=`<section class="bloc" style="max-width:520px"><h2>Connexion enseignant</h2><p class="soft" id="etatsrv">Vérification du service…</p>
+  <form id="f" class="row" style="align-items:flex-end"><label>Mot de passe<input type="password" id="mdp" autocomplete="current-password" required minlength="8"></label>
+  <label id="l2" hidden>Confirmer<input type="password" id="mdp2" autocomplete="new-password"></label><button class="btn" id="go">Entrer</button></form>
+  ${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}</section>`;
+ let init=false;
+ fetch(URL).then(r=>r.json()).then(r=>{init=!r.profPret;document.getElementById('etatsrv').textContent=init?'Première connexion : choisissez votre mot de passe enseignant (8 caractères minimum). Il ne sera écrit nulle part dans le site.':'Service des défis prêt.';document.getElementById('l2').hidden=!init;document.getElementById('go').textContent=init?'Créer mon mot de passe':'Entrer'}).catch(()=>{document.getElementById('etatsrv').textContent='Le service ne répond pas. Vérifiez l’adresse dans config.js et le déploiement (accès : « Tout le monde »).'});
+ document.getElementById('f').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('mdp').value;
+  if(init&&m!==document.getElementById('mdp2').value){msg='Les deux mots de passe sont différents.';return rendreConnexion()}
+  const r=await appel(init?'prof_init':'prof_login',{mdp:m}).catch(()=>({ok:false,error:'reseau'}));
+  if(!r.ok){msg={mdp:'Mot de passe incorrect.',bloque:'Trop d’essais : réessayez dans 15 minutes.',court:'8 caractères minimum.',reseau:'Le service ne répond pas.'}[r.error]||('Erreur : '+r.error);return rendreConnexion()}
+  token=r.token;sessionStorage.setItem('kn6p-token',token);msg='';rendre()};
+}
+
+function nom(c){return NOMS[c.id]||''}
+function classes(){const s=new Set(CLASSES_6E);E.cartes.forEach(c=>s.add(c.classe));return [...s].sort()}
+
+// ---------- Résultats ----------
+function vueResultats(z){
+ const d=E.defi;
+ let h='';
+ if(d){h+=`<section class="bloc"><h2>${esc(d.nom)}</h2><p class="soft">Du ${dateFr(d.debut)} · ${d.themes.length} semaine(s) · objectif ${d.objectif} points par élève</p>
+  <p>${d.themes.map((t,i)=>`Semaine ${i+1} : <b>${esc(themeNom(t))}</b>`).join(' · ')}</p>
+  <table><thead><tr><th>Rang</th><th>Classe</th><th>Points moyens / élève</th><th>Jauge</th><th>Participation</th><th>Cartes</th></tr></thead><tbody>
+  ${E.classement.map(c=>`<tr><td>${c.rang}</td><td><b>${esc(c.classe)}</b></td><td>${c.moyenne}</td><td><div class="bar"><i style="width:${c.jauge}%"></i></div></td><td>${c.participation} %</td><td>${c.cartes}</td></tr>`).join('')}
+  </tbody></table></section>`}
+ else h+=`<section class="bloc"><h2>Aucun défi en cours</h2><p>Les élèves connectés gagnent déjà des points. Lancez un défi dans l’onglet « Lancer un défi ».</p></section>`;
+ h+=`<section class="bloc"><div class="row" style="justify-content:space-between"><h2>Élèves</h2><label style="flex-direction:row;align-items:center">Classe <select id="fc"><option value="">Toutes</option>${classes().map(c=>`<option ${filtre===c?'selected':''}>${c}</option>`).join('')}</select></label></div>
+  <p class="soft">Les noms ne s’affichent que sur un poste où vous avez créé ou importé les cartes (ils ne sont jamais envoyés en ligne). « Dernière activité » aide à repérer les élèves à relancer, en privé : ce tableau n’est pas fait pour être projeté.</p>
+  <div style="overflow:auto;max-height:70vh"><table><thead><tr><th>Classe</th><th>Nom (ce poste)</th><th>Pseudo</th><th>Code</th><th>Points${d?' du défi':''}</th><th>Points total</th><th>Séries</th><th>Jours</th><th>Dernière activité</th></tr></thead><tbody>
+  ${E.cartes.filter(c=>!filtre||c.classe===filtre).sort((a,b)=>a.classe.localeCompare(b.classe)||nom(a).localeCompare(nom(b))).map(c=>`<tr class="${c.actif?'':'inactive'}"><td>${esc(c.classe)}</td><td>${esc(nom(c))}</td><td>${esc(c.avatar)} ${esc(c.pseudo||'—')}</td><td class="code">${esc(c.code)}</td><td>${d?c.pointsDefi:''}</td><td>${c.points}</td><td>${c.series}</td><td>${c.jours}</td><td>${c.derniere?dateFr(c.derniere):'<span class="soft">jamais</span>'}</td></tr>`).join('')}
+  </tbody></table></div></section>`;
+ z.innerHTML=h;
+ z.querySelector('#fc').onchange=e=>{filtre=e.target.value;rendre()};
+}
+
+// ---------- Lancer un défi ----------
+function lundiProchain(){const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return d.toISOString().slice(0,10)}
+function vueDefi(z){
+ const d=E.defi;const TH=typeof THEMES!=='undefined'?THEMES:[];
+ const vus=TH.filter(t=>t.statut!=='a_venir');
+ const def=(d&&d.themes)||vus.slice(0,3).map(t=>t.id);
+ const cls=classes().filter(c=>E.cartes.some(x=>x.classe===c));
+ z.innerHTML=`<section class="bloc"><h2>${d?'Modifier ou remplacer le défi':'Lancer un défi'}</h2>
+  <p class="soft">Un seul défi à la fois. Remplacer le défi remet les compteurs du classement à zéro (les points de chaque élève restent dans son total).</p>
+  <form id="fd"><div class="row" style="align-items:flex-end">
+   <label>Nom du défi<input id="dn" required maxlength="60" value="${esc(d?d.nom:'Défi des 6e')}"></label>
+   <label>Début (un lundi)<input type="date" id="dd" required value="${d?d.debut:lundiProchain()}"></label>
+   <label>Nombre de semaines<select id="ds">${[1,2,3,4,5,6].map(n=>`<option ${n===def.length?'selected':''}>${n}</option>`).join('')}</select></label>
+   <label>Objectif (points par élève)<input type="number" id="do" min="10" step="10" value="${d?d.objectif:300}" style="width:9em"></label></div>
+   <p class="soft">Repère : un élève qui fait 1 série par jour d’école gagne environ 80 à 120 points par jour. 300 points par élève en 3 semaines, c’est 3 ou 4 séries par semaine.</p>
+   <h3>Thème de chaque semaine (bonnes réponses ×2)</h3><div id="dt" class="row"></div>
+   <h3>Classes qui participent</h3><div class="row">${cls.length?cls.map(c=>`<label style="flex-direction:row;font-weight:400"><input type="checkbox" class="dc" value="${c}" ${!d||!d.classes||!d.classes.length||d.classes.includes(c)?'checked':''}> ${c}</label>`).join(''):'<span class="soft">Créez d’abord des cartes (onglet « Cartes élèves »).</span>'}</div>
+   <div class="row" style="margin-top:16px"><button class="btn">${d?'Enregistrer le défi':'Lancer le défi'}</button>${d?'<button type="button" class="btn alt" id="stop">Arrêter le défi</button>':''}</div></form></section>`;
+ const dt=z.querySelector('#dt');
+ const sems=()=>{const n=+z.querySelector('#ds').value;const cur=[...dt.querySelectorAll('select')].map(s=>s.value);
+  dt.innerHTML=Array.from({length:n},(_,i)=>`<label>Semaine ${i+1}<select>${TH.map(t=>`<option value="${t.id}" ${(cur[i]||def[i]||vus[i%Math.max(1,vus.length)]?.id)===t.id?'selected':''}>${esc(t.court)}${t.statut==='a_venir'?' (à venir)':''}</option>`).join('')}</select></label>`).join('')};
+ sems();z.querySelector('#ds').onchange=sems;
+ z.querySelector('#fd').onsubmit=async e=>{e.preventDefault();
+  const defi={nom:z.querySelector('#dn').value,debut:z.querySelector('#dd').value,objectif:+z.querySelector('#do').value,themes:[...dt.querySelectorAll('select')].map(s=>s.value),classes:[...z.querySelectorAll('.dc:checked')].map(x=>x.value)};
+  if(d&&!confirmer(e.submitter,'Cliquez encore : le classement repartira de zéro.'))return;
+  const r=await appel('prof_defi',{defi});if(!r.ok){msg='Défi refusé ('+r.error+'). Vérifiez les champs.';return rendre()}
+  E=null;onglet='resultats';msg='';rendre()};
+ const st=z.querySelector('#stop');if(st)st.onclick=async()=>{if(!confirmer(st,'Cliquez encore pour arrêter le défi'))return;await appel('prof_defi_stop');E=null;rendre()};
+}
+function confirmer(b,t){if(b.dataset.c)return true;b.dataset.c=1;b.textContent=t;return false}
+
+// ---------- Cartes ----------
+function vueCartes(z){
+ const cl=filtre||'6A';
+ const deCl=E.cartes.filter(c=>c.classe===cl);
+ z.innerHTML=`<section class="bloc"><h2>Créer des cartes</h2>
+  <p>Collez la liste des élèves de la classe (un nom par ligne, par exemple la colonne « Nom et prénom » de votre fichier). <b>Les noms restent sur ce poste</b> : seul le nombre de cartes est envoyé au serveur. Ils servent à imprimer la carte de chaque élève et à lire les résultats.</p>
+  <div class="row" style="align-items:flex-start"><label>Classe<select id="cc">${classes().map(c=>`<option ${c===cl?'selected':''}>${c}</option>`).join('')}<option value="+">Autre…</option></select></label>
+  <label style="flex:1 1 320px">Noms (facultatif, un par ligne)<textarea id="cn" rows="8" placeholder="DUPONT Léa&#10;MARTIN Noé"></textarea></label>
+  <label>Ou nombre de cartes<input type="number" id="cnb" min="1" max="40" value="" style="width:7em" placeholder="ex. 28"></label></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="cgo">Créer et imprimer</button><span class="soft" id="cinfo"></span></div></section>
+  <section class="bloc"><div class="row" style="justify-content:space-between"><h2>Cartes de la ${esc(cl)} (${deCl.filter(c=>c.actif).length} actives)</h2>
+  <div class="row"><button class="btn alt petit" id="rimp" ${deCl.length?'':'disabled'}>Réimprimer toutes les cartes</button><button class="btn alt petit" id="exp">Exporter la correspondance (CSV)</button><label class="btn alt petit" style="flex-direction:row">Importer un CSV<input type="file" id="imp" accept=".csv,text/csv" hidden></label></div></div>
+  <p class="soft">Carte perdue : « Nouveau code » garde les points de l’élève. Élève parti ou carte en trop : « Désactiver » (elle ne compte plus dans la moyenne de la classe).</p>
+  <table><thead><tr><th>Nom (ce poste)</th><th>Code</th><th>Pseudo</th><th>Points</th><th></th></tr></thead><tbody>
+  ${deCl.map(c=>`<tr class="${c.actif?'':'inactive'}"><td><input value="${esc(nom(c))}" data-nom="${c.id}" aria-label="Nom pour la carte ${esc(c.code)}" style="width:100%;min-width:12em"></td><td class="code">${esc(c.code)}</td><td>${esc(c.avatar)} ${esc(c.pseudo||'—')}</td><td>${c.points}</td>
+   <td class="row"><button class="btn alt petit" data-p="${c.id}">Imprimer</button><button class="btn alt petit" data-r="${c.id}">Nouveau code</button><button class="btn alt petit" data-a="${c.id}" data-v="${c.actif?0:1}">${c.actif?'Désactiver':'Réactiver'}</button></td></tr>`).join('')}
+  </tbody></table></section>`;
+ z.querySelector('#cc').onchange=e=>{let v=e.target.value;if(v==='+'){v=(prompt('Nom de la classe (ex. 6G)')||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(!v)return rendre()}filtre=v;if(!CLASSES_6E.includes(v))CLASSES_6E.push(v);rendre()};
+ z.querySelectorAll('[data-nom]').forEach(i=>i.onchange=()=>{NOMS[i.dataset.nom]=i.value.trim();set('kn6p-noms',NOMS)});
+ z.querySelector('#cgo').onclick=async e=>{
+  const noms=z.querySelector('#cn').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const n=noms.length||+z.querySelector('#cnb').value;
+  if(!(n>=1&&n<=40)){z.querySelector('#cinfo').textContent='Collez des noms ou indiquez un nombre (40 maximum).';return}
+  e.target.disabled=true;z.querySelector('#cinfo').textContent='Création…';
+  const r=await appel('prof_cartes',{classe:cl,nombre:n}).catch(()=>({ok:false,error:'reseau'}));
+  if(!r.ok){msg='Création impossible ('+r.error+').';return rendre()}
+  r.cartes.forEach((c,i)=>{if(noms[i])NOMS[c.id]=noms[i]});set('kn6p-noms',NOMS);
+  imprimer(r.cartes);E=null;rendre()};
+ z.querySelector('#rimp').onclick=()=>imprimer(deCl.filter(c=>c.actif));
+ z.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>imprimer(E.cartes.filter(c=>c.id===b.dataset.p)));
+ z.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{if(!confirmer(b,'Confirmer : l’ancien code ne marchera plus'))return;const r=await appel('prof_regenerer',{id:b.dataset.r});if(r.ok)imprimer([r.carte]);E=null;rendre()});
+ z.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{await appel('prof_retirer',{id:b.dataset.a,actif:b.dataset.v==='1'});E=null;rendre()});
+ z.querySelector('#exp').onclick=()=>{
+  const lignes=[['classe','nom','code','pseudo','id']].concat(E.cartes.map(c=>[c.classe,nom(c),c.code,c.pseudo,c.id]));
+  const csv='﻿'+lignes.map(l=>l.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL_obj(csv);a.download='cartes-defis-6e.csv';a.click()};
+ z.querySelector('#imp').onchange=async e=>{const t=await e.target.files[0].text();let n=0;
+  t.replace(/^﻿/,'').split(/\r?\n/).slice(1).forEach(l=>{const v=l.split(';').map(x=>x.replace(/^"|"$/g,'').replace(/""/g,'"'));if(v[4]&&v[1]){NOMS[v[4]]=v[1];n++}});
+  set('kn6p-noms',NOMS);msg='';rendre();alertDoux(n+' nom(s) importé(s) sur ce poste.')};
+}
+function URL_obj(t){return window.URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}))}
+function alertDoux(t){const p=document.createElement('p');p.className='ok';p.setAttribute('role','status');p.textContent=t;app.querySelector('#vue').prepend(p)}
+
+function imprimer(cartes){
+ const out=document.getElementById('impression');const pages=[];
+ for(let i=0;i<cartes.length;i+=10)pages.push(cartes.slice(i,i+10));
+ out.innerHTML=pages.map(p=>`<div class="planche">${p.map(c=>`<div class="carte">
+  <div class="t">🏆 Défi 6e · Entraîne-toi au numérique</div>
+  <div class="nom">${nom(c)?'<b>'+esc(nom(c))+'</b>':'Nom : ..............................................'}</div>
+  <div class="codes"><span>Classe <b>${esc(c.classe)}</b></span><span>Code secret <b>${esc(c.code)}</b></span></div>
+  <ol><li>J’ouvre le site (adresse ci-dessous).</li><li>Je clique sur « Je me connecte avec ma carte ».</li><li>Je tape ma classe et mon code secret.</li></ol>
+  <div class="url">${esc(SITE)}</div>
+  <div style="font-size:8.5pt;margin-top:auto">Je garde ma carte, je ne la prête pas.</div></div>`).join('')}</div>`).join('');
+ setTimeout(()=>window.print(),100);
+}
+
+// ---------- Réussite par thème ----------
+function vueThemes(z){
+ const cls=[...new Set(E.themes.map(t=>t.classe))].sort();const ths=[...new Set(E.themes.map(t=>t.theme))];
+ const cell=(c,t)=>{const x=E.themes.find(y=>y.classe===c&&y.theme===t);if(!x)return '<td class="soft">—</td>';const p=Math.round(100*x.bonnes/x.total);
+  return `<td><span class="pct" style="background:${p>=70?'#e3f6ee':p>=50?'#fff3cd':'#fde8e6'}">${p} %</span> <span class="soft">${x.series} séries</span></td>`};
+ z.innerHTML=`<section class="bloc"><h2>Réussite par thème et par classe</h2><p class="soft">Pourcentage de bonnes réponses sur toutes les séries (y compris « revoir mes erreurs »). Utile pour choisir ce qu’on reprend en classe.</p>
+  ${ths.length?`<div style="overflow:auto"><table><thead><tr><th>Thème</th>${cls.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${ths.map(t=>`<tr><td>${esc(themeNom(t))}</td>${cls.map(c=>cell(c,t)).join('')}</tr>`).join('')}</tbody></table></div>`:'<p>Aucune série pour l’instant.</p>'}</section>`;
+}
+
+rendre();
+})();
+</script>
+</body>
+</html>
