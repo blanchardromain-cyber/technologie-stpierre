@@ -73,6 +73,18 @@ li.good{border-color:var(--ok);background:var(--okBg)}li.bad{border-color:var(--
 .err{border-top:1px solid var(--line);padding:10px 0}
 details{margin-top:40px;border-top:2px solid var(--line);padding-top:16px;color:var(--soft)}
 summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px}
+/* illustrations */
+.hello{display:flex;align-items:center;gap:14px}.ill-bit{flex:none;width:72px;height:72px}
+.card .ill-theme{display:block;width:100%;height:auto;border-radius:14px}
+.card .top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fig{margin:0 0 18px;display:flex;justify-content:center}.ill-scene{width:min(100%,360px);height:auto;border-radius:14px}
+svg text{letter-spacing:0;word-spacing:0}
+.ill-picto{flex:none;width:40px;height:40px;background:#fff4ef;border-radius:10px;padding:3px}
+.tri .opts{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}.tri .opts.two{flex:0 1 auto}
+.fb .ill-bit,.endbit{width:64px;height:64px}
+body.f-grand .ill-picto{width:56px;height:56px}body.f-grand .ill-scene{width:min(100%,460px)}
+body.calme .ill-theme,body.calme .ill-scene,body.calme .fig,body.calme .ill-bit,body.calme .endbit{display:none}
+@media(max-width:600px){.ill-bit{width:56px;height:56px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* Défis (defi.js) */
 #defi{padding-top:20px}body.en-serie #defi{display:none}
@@ -97,7 +109,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div><h1>Entraîne-toi au numérique</h1><p>6e · Séries courtes, correction tout de suite, sans compte</p></div>
+  <div class="hello"><span id="bit-hello"></span><div><h1>Entraîne-toi au numérique</h1><p>6e · Séries courtes, correction tout de suite, sans compte</p></div></div>
   <div class="meter" id="meter" aria-live="polite"></div>
 </div></header>
 <nav class="reglages" aria-label="Réglages d'accessibilité"><div class="wrap">
@@ -107,10 +119,12 @@ summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px}
   <button class="tog" data-p="grand" aria-pressed="false">Texte plus grand</button>
   <button class="tog" data-p="simple" aria-pressed="false">Consignes simplifiées</button>
   <button class="tog" data-p="audio" aria-pressed="false">Lecture automatique</button>
+  <button class="tog" data-p="calme" aria-pressed="false">Moins d'images</button>
 </div></nav>
 <section class="wrap" id="defi" aria-label="Défi de la classe" hidden></section>
 <main class="wrap" id="app" tabindex="-1"></main>
 <div class="sr" aria-live="assertive" id="live"></div>
+<script src="illustrations.js"></script>
 <script src="data.js"></script>
 <script src="config.js"></script>
 <script>
@@ -123,18 +137,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const app=document.getElementById('app'),live=document.getElementById('live');
-let P=store.get('kn6-prefs',{lisible:false,grand:false,simple:false,audio:false});
+let P=Object.assign({lisible:false,grand:false,simple:false,audio:false,calme:false},store.get('kn6-prefs',{}));
 let PROG=store.get('kn6-prog',{});
 let S=null;
 THEMES.forEach(t=>t.qs.forEach((q,i)=>q.id=t.id+'-'+i));
 const TOTAL_STARS=THEMES.length*3;
 
 function speak(txt){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=P.simple?0.85:0.95;const v=s.getVoices().find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;s.speak(u)}catch(e){}}
-function applyPrefs(){document.body.classList.toggle('f-lisible',P.lisible);document.body.classList.toggle('f-grand',P.grand);
+function applyPrefs(){document.body.classList.toggle('f-lisible',P.lisible);document.body.classList.toggle('f-grand',P.grand);document.body.classList.toggle('calme',!!P.calme);
  document.querySelectorAll('.tog[data-p]').forEach(b=>b.setAttribute('aria-pressed',P[b.dataset.p]));
  const all=P.lisible&&P.grand&&P.simple&&P.audio;document.getElementById('t-adapt').setAttribute('aria-pressed',all);store.set('kn6-prefs',P)}
 document.querySelectorAll('.tog[data-p]').forEach(b=>b.onclick=()=>{P[b.dataset.p]=!P[b.dataset.p];applyPrefs();rerender()});
-document.getElementById('t-adapt').onclick=()=>{const on=!(P.lisible&&P.grand&&P.simple&&P.audio);P={lisible:on,grand:on,simple:on,audio:on};applyPrefs();rerender()};
+document.getElementById('t-adapt').onclick=()=>{const on=!(P.lisible&&P.grand&&P.simple&&P.audio);P={lisible:on,grand:on,simple:on,audio:on,calme:P.calme};applyPrefs();rerender()};
 function rerender(){if(!S)home();else if(S.view==='quiz')renderQ(false);else end()}
 
 const starsOf=p=>p>=90?3:p>=70?2:p>=50?1:0;
@@ -145,12 +159,12 @@ function meter(){const got=THEMES.reduce((s,t)=>s+(PROG[t.id]?.stars||0),0);cons
 function home(){S=null;meter();document.body.classList.remove('en-serie');
  app.innerHTML=`<h2 style="font-size:28px;margin-bottom:6px">Choisis un thème</h2><p style="margin:0 0 20px;color:var(--soft)">Une série = quelques questions. Tu as la correction tout de suite. Tu peux recommencer autant de fois que tu veux.</p>
  <div class="grid">${THEMES.map(t=>{const p=PROG[t.id]||{};const errs=(p.errors||[]).length;return `<article class="card">
-  <div class="row" style="justify-content:space-between"><div class="ic">${svg(ICONS[t.icon]||ICONS.poste)}</div>${t.statut==='a_venir'?'<span class="tag">Bientôt en classe</span>':''}</div>
+  ${ILL.theme(t.id)}<div class="top-row">${t.statut==='a_venir'?'<span class="tag">Bientôt en classe</span>':'<span class="tag" style="background:var(--okBg);color:var(--ink)">Vu en classe</span>'}</div>
   <h3>${esc(t.titre)}</h3><div class="meta">${esc(t.act)} · ${esc(t.crcn)} · ${t.qs.length} questions</div>
   <div class="row"><div class="stars" aria-label="${p.stars||0} étoiles sur 3">${[1,2,3].map(n=>star(n<=(p.stars||0))).join('')}</div><span class="meta">${p.tries?`Meilleur score : ${p.best} %`:'Pas encore essayé'}</span></div>
   <div class="row" style="margin-top:auto"><button class="btn" data-go="${t.id}">S'entraîner</button>${errs?`<button class="btn alt" data-err="${t.id}">Revoir mes erreurs (${errs})</button>`:''}</div></article>`}).join('')}</div>
  <details><summary>Pour l'enseignant</summary>
- <p>Prototype. Les thèmes reprennent les activités 1 à 8 de Culture numérique 6e (audit de juin 2026) et l'algorithmique prévue. Les questions sont provisoires et seront remplacées par la banque d'exercices.</p>
+ <p>Les thèmes reprennent les activités 1 à 8 de Culture numérique 6e et l'algorithmique prévue. Les illustrations sont des dessins originaux (fichier <code>illustrations.js</code>) : celles qui portent une information ont un texte alternatif, les autres sont décoratives. Le bouton « Moins d'images » les masque pour les élèves que les images distraient.</p>
  <p>Les questions sont dans le fichier <code>data.js</code> (un tableau THEMES). Pour un QCM, la bonne réponse est écrite en premier ; l'ordre est mélangé à l'affichage ; le mode adapté ne garde que les 3 premiers choix.</p>
  <p>La progression est gardée dans ce navigateur. Sans carte, aucune donnée n'est envoyée. Avec une carte du défi, seuls la classe, le code de la carte, le thème et le nombre de bonnes réponses sont envoyés (aucun nom). Sur un poste partagé, l'élève peut l'effacer.</p>
  <p><a href="prof.html">Page enseignant des défis</a></p>
@@ -176,19 +190,20 @@ function renderQ(fresh){const o=S.list[S.i],q=o.q;meter();
  let shown=o.idx;if(q.t==='qcm'&&P.simple)shown=o.idx.filter(i=>i<3);
  let body='';
  if(q.t==='qcm')body=`<div class="choices" role="group" aria-label="Réponses">${shown.map((ci,n)=>{let cls='';if(o.val){if(ci===0)cls='good';else if(o.sel===ci)cls='bad'}if(o.removed===ci&&!o.val)cls='gone';
-  return `<button class="ch ${cls}" data-c="${ci}" aria-pressed="${o.sel===ci}" ${o.val||o.removed===ci?'disabled':''}><span class="k">${n+1}</span><span>${esc(q.c[ci])}</span></button>`}).join('')}</div>`;
+  return `<button class="ch ${cls}" data-c="${ci}" aria-pressed="${o.sel===ci}" ${o.val||o.removed===ci?'disabled':''}><span class="k">${n+1}</span>${q.ci&&q.ci[ci]?ILL.picto(q.ci[ci]):''}<span>${esc(q.c[ci])}</span></button>`}).join('')}</div>`;
  if(q.t==='vf')body=`<div class="choices" style="grid-template-columns:1fr 1fr">${[[true,'Vrai'],[false,'Faux']].map(([v,l],n)=>{let cls='';if(o.val){if(v===q.ok)cls='good';else if(o.sel===v)cls='bad'}return `<button class="ch ${cls}" data-v="${v}" aria-pressed="${o.sel===v}" ${o.val?'disabled':''}><span class="k">${n+1}</span><span>${l}</span></button>`}).join('')}</div>`;
  if(q.t==='ordre')body=`<div class="ordre"><ol>${o.sel.map((ci,p)=>`<li class="${o.val?(ci===p?'good':'bad'):''}"><span class="n">${p+1}.</span><span class="tx">${esc(q.c[ci])}</span>${o.val?'':`<button class="mini" data-up="${p}" ${p===0?'disabled':''} aria-label="Monter : ${esc(q.c[ci])}">Monter</button><button class="mini" data-dn="${p}" ${p===o.sel.length-1?'disabled':''} aria-label="Descendre : ${esc(q.c[ci])}">Descendre</button>`}</li>`).join('')}</ol></div>`;
- if(q.t==='tri')body=`<div class="tri"><ul>${o.idx.map(ii=>{const [label,good]=q.c[ii];const s=o.sel[ii];return `<li class="${o.val?(s===good?'good':'bad'):''}"><span class="tx">${esc(label)}${o.val&&s!==good?` <small>→ ${esc(q.cats[good])}</small>`:''}</span>${q.cats.map((c,ci)=>`<button class="mini" data-it="${ii}" data-cat="${ci}" aria-pressed="${s===ci}" ${o.val?'disabled':''}>${esc(c)}</button>`).join('')}</li>`}).join('')}</ul></div>`;
+ if(q.t==='tri')body=`<div class="tri"><ul>${o.idx.map(ii=>{const [label,good,pic]=q.c[ii];const s=o.sel[ii];return `<li class="${o.val?(s===good?'good':'bad'):''}">${pic?ILL.picto(pic):''}<span class="tx">${esc(label)}${o.val&&s!==good?` <small>→ ${esc(q.cats[good])}</small>`:''}</span><span class="opts${q.cats.length<3?' two':''}" role="group" aria-label="${esc(label)}">${q.cats.map((c,ci)=>`<button class="mini" data-it="${ii}" data-cat="${ci}" aria-pressed="${s===ci}" ${o.val?'disabled':''}>${esc(c)}</button>`).join('')}</span></li>`}).join('')}</ul></div>`;
  const ready=q.t==='ordre'?true:q.t==='tri'?Object.keys(o.sel).length===q.c.length:q.t==='vf'?typeof o.sel==='boolean':o.sel!=null;
  const good=o.val&&o.ok;
  app.innerHTML=`<div class="quiz">
  <div class="row" style="justify-content:space-between"><button class="btn alt" id="quit">Retour aux thèmes</button><span class="meta">${esc(S.t.court)}${S.errorsOnly?' · mes erreurs':''} · question ${S.i+1} sur ${S.list.length}</span></div>
  <div class="dots" aria-hidden="true">${S.list.map((_,k)=>`<i class="${k<S.i?(S.res[k]?'ok':'ko'):k===S.i?'cur':''}"></i>`).join('')}</div>
  <div class="consigne"><button class="spk" id="read" aria-label="Écouter la consigne">${SPK}</button><h2 style="font-size:inherit;font-weight:inherit" id="qt">${esc(txt(q,'q'))}</h2></div>
+ ${q.img?`<figure class="fig">${ILL.scene(q.img,q.alt)}</figure>`:''}
  ${body}
  ${o.hint&&!o.val?`<div class="hint" role="status"><b>Coup de pouce :</b> ${esc(hintText(o))}</div>`:''}
- ${o.val?`<div class="fb ${good?'good':'bad'}" role="status" tabindex="-1" id="fb"><div class="row" style="justify-content:space-between"><h3>${good?'Bravo, c’est juste !':'Pas tout à fait…'}</h3><button class="spk" id="readfb" aria-label="Écouter l'explication">${SPK}</button></div><p style="margin:0">${esc(txt(q,'e'))}</p></div>`:''}
+ ${o.val?`<div class="fb ${good?'good':'bad'}" role="status" tabindex="-1" id="fb"><div class="row" style="justify-content:space-between"><div class="row">${ILL.bit(good?'bravo':'courage')}<h3>${good?'Bravo, c’est juste !':'Pas tout à fait…'}</h3></div><button class="spk" id="readfb" aria-label="Écouter l'explication">${SPK}</button></div><p style="margin:0">${esc(txt(q,'e'))}</p></div>`:''}
  <div class="row actions">${o.val?'<span></span>':`<button class="btn alt" id="hint" ${o.hint?'disabled':''}>Coup de pouce</button>`}
  ${o.val?`<button class="btn" id="next">${S.i+1<S.list.length?'Question suivante':'Voir mon résultat'}</button>`:`<button class="btn" id="valid" ${ready?'':'disabled'}>Valider</button>`}</div></div>`;
  bindQ(o);
@@ -236,7 +251,7 @@ function end(){const t=S.t,n=S.list.length,good=S.res.filter(Boolean).length,pct
  const retiens=(errs[0]||S.list[0]).q;
  app.innerHTML=`<div class="quiz">
  <p class="meta">${esc(t.titre)}${S.errorsOnly?' · mes erreurs':''}</p>
- <div class="row" style="gap:20px"><div class="big">${good}/${n}</div><div><div class="stars" style="gap:6px">${[1,2,3].map(k=>star(k<=st)).join('').replace(/<svg /g,'<svg style="width:38px;height:38px" ')}</div><p style="margin:6px 0 0;font-weight:500">${MSG.find(m=>pct>=m[0])[1]}</p></div></div>
+ <div class="row" style="gap:20px">${ILL.bit(st===3?'trophee':st>=1?'bravo':'courage','endbit')}<div class="big">${good}/${n}</div><div><div class="stars" style="gap:6px">${[1,2,3].map(k=>star(k<=st)).join('').replace(/<svg /g,'<svg style="width:38px;height:38px" ')}</div><p style="margin:6px 0 0;font-weight:500">${MSG.find(m=>pct>=m[0])[1]}</p></div></div>
  <h3 style="margin:26px 0 8px">Comment je me sens sur ce thème ?</h3>
  <div class="row" role="group" aria-label="Mon ressenti">${['Je suis à l’aise','Ça va','J’ai besoin d’aide'].map((f,k)=>`<button class="mini" data-feel="${k}" aria-pressed="${S.feel===k}">${f}</button>`).join('')}</div>
  ${S.feel===2?'<p class="hint">Pas de souci : refais la série en <b>mode adapté</b>, utilise le <b>coup de pouce</b>, et parles-en à ton professeur.</p>':''}
@@ -249,7 +264,7 @@ function end(){const t=S.t,n=S.list.length,good=S.res.filter(Boolean).length,pct
  const r=document.getElementById('redo');if(r)r.onclick=()=>start(t.id,true);
  document.getElementById('again').onclick=()=>start(t.id,false);document.getElementById('home').onclick=home;
 }
-applyPrefs();home();
+document.getElementById('bit-hello').innerHTML=ILL.bit('bonjour');applyPrefs();home();
 window.KN6start=start;
 }
 </script>
