@@ -16,7 +16,10 @@
   // Le verrouillage vaut pour tous les élèves (avec ou sans carte) et tous les modes d'affichage.
   const jourLocal = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
   let OUV = (() => { try { return JSON.parse(localStorage.getItem('kn6-ouv')); } catch (e) { return null; } })();
+  // pret : la programmation est connue (copie locale ou réponse du service). Tant qu'elle ne l'est pas,
+  // la page élève n'affiche pas les thèmes, pour ne jamais montrer ouvert un thème verrouillé.
   window.KN6Ouv = {
+    pret: OUV !== null || !URL,
     actif() { return !!(OUV && OUV.periodes && OUV.periodes.length); },
     etat(id, jour) {
       jour = jour || jourLocal();
@@ -27,13 +30,19 @@
       return { ouvert: false, prochaine: suiv || null };
     }
   };
+  const rafraichir = () => { if (window.KN6home && !document.body.classList.contains('en-serie')) window.KN6home(); };
   function majOuvertures(o) {
-    const avant = JSON.stringify(OUV);
+    const avant = JSON.stringify(OUV), etaitPret = window.KN6Ouv.pret;
     OUV = o || null;
-    try { o ? localStorage.setItem('kn6-ouv', JSON.stringify(o)) : localStorage.removeItem('kn6-ouv'); } catch (e) {}
-    if (JSON.stringify(OUV) !== avant && window.KN6home && !document.body.classList.contains('en-serie')) window.KN6home();
+    window.KN6Ouv.pret = true;
+    // Copie locale : "aucune programmation" s'enregistre aussi, pour savoir au prochain chargement que tout est ouvert.
+    try { localStorage.setItem('kn6-ouv', JSON.stringify(OUV || { periodes: [], toujours: [] })); } catch (e) {}
+    if (!etaitPret || JSON.stringify(OUV) !== avant) rafraichir();
   }
-  if (URL) fetch(URL).then(r => r.json()).then(r => { if (r && r.ok) majOuvertures(r.ouvertures); }).catch(() => {});
+  if (URL) fetch(URL, { cache: 'no-store' }).then(r => r.json()).then(r => { if (r && r.ok) majOuvertures(r.ouvertures); else throw 0; })
+    .catch(() => { if (!window.KN6Ouv.pret) { window.KN6Ouv.pret = true; rafraichir(); } });
+  // Le premier affichage a eu lieu avant ce script : on le refait avec la programmation connue.
+  if (window.KN6Ouv.pret) rafraichir();
 
   const box = document.getElementById('defi');
   if (!box) return;

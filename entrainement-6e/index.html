@@ -169,7 +169,11 @@ function carteFermee(t,e){return `<article class="card ferme" aria-label="${esc(
   <h3>${esc(t.titre)}</h3><div class="meta">${esc(t.act)} · ${esc(t.crcn)}</div>
   <div class="verrou" style="margin-top:auto;flex-direction:column"><div class="row" style="justify-content:space-between;width:100%"><span class="cad" aria-hidden="true">${LOCK}</span>
   <button class="spk" data-lire="${esc(t.titre+'. '+msgFerme(e))}" aria-label="Écouter le message">${SPK}</button></div><p style="margin:0">${esc(msgFerme(e))}</p></div></article>`}
+let attenteOuv=Date.now();
 function home(){S=null;meter();document.body.classList.remove('en-serie');
+ // Les thèmes ne s'affichent qu'une fois la programmation du professeur connue (defi.js), sinon un thème verrouillé paraîtrait ouvert.
+ // Secours : si defi.js ne se charge pas, la page s'affiche au bout de 6 secondes.
+ if(!(window.KN6Ouv&&KN6Ouv.pret)&&Date.now()-attenteOuv<6000){app.innerHTML='<p role="status" style="font-size:20px;padding:30px 0">Chargement des thèmes…</p>';setTimeout(()=>{if(!S)home()},6100);return}
  const ouverts=THEMES.filter(t=>ouvEtat(t.id).ouvert),fermes=THEMES.filter(t=>!ouvEtat(t.id).ouvert);
  app.innerHTML=`<h2 style="font-size:28px;margin-bottom:6px">Choisis un thème</h2><p style="margin:0 0 20px;color:var(--soft)">Une série = quelques questions. Tu as la correction tout de suite. Tu peux recommencer autant de fois que tu veux.</p>
  ${ouverts.length?'':'<p class="verrou"><span class="cad" aria-hidden="true">'+LOCK+'</span><span>Aucun thème n’est ouvert aujourd’hui. Reviens bientôt : ton professeur va en ouvrir.</span></p>'}
