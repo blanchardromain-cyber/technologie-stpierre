@@ -565,7 +565,7 @@ function annoncer(t){$("#annonce").textContent="";setTimeout(()=>$("#annonce").t
 
 /* ═══════════ Scène dessinée ═══════════ */
 const Ciel=(()=>{
- const cv=$("#ciel"),g=cv.getContext("2d");let W=0,H=0,couches={},cle="",tPrec=0,tFinal=-1,tVol=-1,flocons=[],feux=[],dernierFeu=0,points=[],camera=0;
+ const cv=$("#ciel"),g=cv.getContext("2d");let W=0,H=0,couches={},cle="",tPrec=0,tFinal=-1,tVol=-1,flocons=[],feux=[],dernierFeu=0,points=[],camera=0,debutFeux=6500;
  const lum=[0,0,0,0,0]; // intensité 1..4 de chaque élément rallumé
  const COUL=["#ffce73","#ff6b6b","#7be0b0","#7cc8ff","#f3a6ff"];
  const alea=s=>()=>{s=s*16807%2147483647;return s/2147483647};
@@ -665,7 +665,7 @@ const Ciel=(()=>{
    if(lum[1]>.1&&bouge){g.fillStyle="#cfdfe9";for(let i=0;i<6;i++){const k=((t/5200+i/6)%1);g.globalAlpha=.22*(1-k)*lum[1];g.beginPath();g.arc(X(M.x+341)+Math.sin(k*5+i)*14*s+k*50*s,Y(M.y-M.h-170)-k*130*s,(9+k*26)*s,0,7);g.fill()}}
    if(lum[2]>.02){g.fillStyle="#fff";for(const f of flocons){if(bouge){f[1]+=dt*.022*f[2];f[0]+=Math.sin(t/1600+f[3])*.25;if(f[1]>H){f[1]=-6;f[0]=Math.random()*W}}g.globalAlpha=lum[2]*.85;g.beginPath();g.arc(f[0],f[1],f[2],0,7);g.fill()}}
    // feux d'artifice doux : éclosion lente, jamais plus d'un départ par seconde, aucun éclair plein écran
-   if(tFinal>=0){const e=t-tFinal;if(bouge&&e>6500&&t-dernierFeu>(e<95000?1150:5200)){dernierFeu=t;feu(t,W*(.1+Math.random()*.8),H*(.08+Math.random()*.36),COUL[Math.floor(Math.random()*5)])}
+   if(tFinal>=0){const e=t-tFinal;if(bouge&&e>debutFeux&&t-dernierFeu>(e<95000?1150:5200)){dernierFeu=t;feu(t,W*(.1+Math.random()*.8),H*(.08+Math.random()*.36),COUL[Math.floor(Math.random()*5)])}
      g.save();g.globalCompositeOperation="lighter";feux=feux.filter(f=>f.fige||t-f.t<3400);for(const f of feux){const a=f.fige?1500:t-f.t,d=1500*(1-Math.exp(-a/900)),op=f.fige?.8:Math.min(1,a/350)*Math.max(0,1-a/3400);for(const [vx,vy] of f.p)for(let q=0;q<3;q++){const D=d*(1-q*.09);lueur(f.c,g,f.x+vx*D,f.y+vy*D+a*a*.0000045*H/700*(1-q*.1),(7-q*1.8)*Math.max(.8,s),op*(1-q*.3))}}g.restore()}
    g.globalAlpha=1}
  let cache=false,dernier=0,demande=false;
@@ -675,8 +675,8 @@ const Ciel=(()=>{
  addEventListener("resize",taille_);
  return{demarrer(){taille_();requestAnimationFrame(boucle);document.fonts&&document.fonts.ready.then(()=>{cle="";maj()})},maj,
   discret(v){cache=v},decoller(){tVol=performance.now();maj()},
-  final(){tFinal=performance.now();feux=[];dernierFeu=0;tVol=-1;preparer();ecrire();if(etat.calme)[[.12,.5,0],[.33,.1,1],[.55,.52,2],[.72,.47,3],[.94,.48,4]].forEach(([x,y,c])=>feu(tFinal,W*x,H*y,COUL[c],true));maj()},
-  finFinal(){tFinal=-1;feux=[];maj()},enFinal:()=>tFinal>=0,
+  final(debut=6500){debutFeux=debut;tFinal=performance.now();feux=[];dernierFeu=0;tVol=-1;preparer();ecrire();if(etat.calme)[[.12,.5,0],[.33,.1,1],[.55,.52,2],[.72,.47,3],[.94,.48,4]].forEach(([x,y,c])=>feu(tFinal,W*x,H*y,COUL[c],true));maj()},
+  note(k,n){if(tFinal<0||etat.calme)return;dernierFeu=performance.now();feu(dernierFeu,W*(.1+.8*k),H*(.5-.05*n),COUL[n%5])},finFinal(){tFinal=-1;feux=[];maj()},enFinal:()=>tFinal>=0,
   // décor réutilisé par la carte de vœux
   decor(cx,w,h,amb){const c=cx.canvas;dessineCiel(cx,w,h,amb);aurore(cx,w,h,4000,.6);for(const f of[paysage,guirlandes,boules])cx.drawImage(toile(w,h,(q,a,b)=>f(q,a,b,amb)),0,0);attelage(cx,w*.47,h*.27,w/2900,1,false,-.12);const r=alea(31);cx.fillStyle="#fff";for(let i=0;i<150;i++){cx.globalAlpha=.8;cx.beginPath();cx.arc(r()*w,r()*h,1.5+r()*3.5,0,7);cx.fill()}cx.globalAlpha=1}}
 })();
@@ -688,7 +688,7 @@ function majReglages(){
   r("#rSon",etat.muet?"muet":"voix","Couper le son",etat.muet);r("#rAdapte","aide","Version adaptée",etat.adapte);r("#rCalme","calme","Moins d'animations",etat.calme);
   if(Son.sortie)Son.sortie.gain.value=etat.muet?0:.55}
 $("#rSon").onclick=()=>{etat.muet=!etat.muet;if(etat.muet)taire();else Son.pret();garder();majReglages()};
-$("#rCalme").onclick=()=>{etat.calme=!etat.calme;majReglages();if(Ciel.enFinal()&&ecranCourant==="final")Ciel.final();Ciel.maj()};
+$("#rCalme").onclick=()=>{etat.calme=!etat.calme;majReglages();if(Ciel.enFinal()&&ecranCourant==="final")Ciel.final(creation.compose?10000:6500);Ciel.maj()};
 $("#rAdapte").onclick=()=>{etat.adapte=!etat.adapte;garder();majReglages();annoncer(etat.adapte?"Version adaptée activée":"Version standard activée");
   if(ecranCourant==="defi")ouvrirDefi(defiCourant.n,0);else if(ecranCourant==="carte")ecranCarte();else if(ecranCourant==="reussite")ecranReussite(defiCourant.n)};
 
@@ -954,21 +954,23 @@ FABRIQUES[4]=niv=>{
 
 /* ═══════════ Grand final ═══════════ */
 function ecranFinal(){
-  afficher("final",`<h2 class="lecteur" data-titre>Joyeux Noël ${ech(etat.prenom)} !</h2><div class="bas"><section class="bandeau" id="bf" style="width:fit-content;max-width:97vw" ${etat.calme?"":"hidden"}><div class="rangee"><button class="btn" id="re">Rejouer le final</button><button class="btn fort" id="cr">Ouvrir l'atelier créatif</button><button class="btn" id="ca">Revoir les défis</button></div></section></div>`);
-  etat.finalVu=true;garder();Ciel.final();Son.stop();Son.effet("carillon");
-  const suite=["vent","divin","sapin"],k=suite.indexOf(AIR_AMBIANCE[etat.ambiance]),ordre=[suite[k],suite[(k+1)%3],suite[(k+2)%3]];clearTimeout(ecranFinal.m);
-  const enchaine=i=>{if(ecranCourant==="final"&&i<3)Son.jouer(ordre[i],()=>enchaine(i+1))};ecranFinal.m=setTimeout(()=>enchaine(0),1600);
-  clearTimeout(ecranFinal.b);ecranFinal.b=setTimeout(()=>{const b=$("#bf");if(b)b.hidden=false},12000);
+  afficher("final",`<h2 class="lecteur" data-titre>Joyeux Noël ${ech(etat.prenom)} !</h2><div class="bas">${creation.compose?`<p class="bandeau" id="mel" style="width:fit-content;font-weight:600">Ta mélodie ouvre le spectacle</p>`:""}<section class="bandeau" id="bf" style="width:fit-content;max-width:97vw" ${etat.calme?"":"hidden"}><div class="rangee"><button class="btn" id="re">Rejouer le final</button><button class="btn fort" id="cr">Ouvrir l'atelier créatif</button><button class="btn" id="ca">Revoir les défis</button></div></section></div>`);
+  etat.finalVu=true;garder();Ciel.final(creation.compose?10000:6500);Son.stop();Son.effet("carillon");
+  const suite=["vent","divin","sapin"],k=suite.indexOf(AIR_AMBIANCE[etat.ambiance]),ordre=[suite[k],suite[(k+1)%3],suite[(k+2)%3]];clearTimeout(ecranFinal.m);(ecranFinal.f||[]).forEach(clearTimeout);ecranFinal.f=[];
+  if(creation.compose){const n=[...creation.notes,...creation.notes];AIRS.perso={tempo:60000/420,notes:n.map((x,i)=>[x?NOTES[x][1]-12:0,i===15?3:1])};ordre.unshift("perso");
+    for(let i=0;i<16;i+=3)ecranFinal.f.push(setTimeout(()=>{if(ecranCourant==="final")Ciel.note(i/15,n[i])},1700+i*420))}
+  const enchaine=i=>{if(ecranCourant==="final"&&i<ordre.length)Son.jouer(ordre[i],()=>enchaine(i+1))};ecranFinal.m=setTimeout(()=>enchaine(0),1600);
+  clearTimeout(ecranFinal.b);ecranFinal.b=setTimeout(()=>{const b=$("#bf");if(b)b.hidden=false;$("#mel")?.remove()},12000);
   $("#re").onclick=ecranFinal;$("#cr").onclick=()=>ecranCreatif("flocon");$("#ca").onclick=()=>{Son.stop();ecranCarte()};
   if(etat.adapte&&!etat.muet)parler("Joyeux Noël !")}
 
 /* ═══════════ Atelier créatif ═══════════ */
-const creation={traits:[],couleur:"#ffffff",notes:[1,3,5,8,5,3,2,1],msg:0,texte:"",decor:null};
+const creation={traits:[],couleur:"#ffffff",notes:[1,3,5,8,5,3,2,1],compose:false,msg:0,texte:"",decor:null};
 const NOTES=[["silence",0],["do",72],["ré",74],["mi",76],["fa",77],["sol",79],["la",81],["si",83],["do",84]];
 function tracerFlocon(cx,cxx,cy,R,traits){cx.save();cx.translate(cxx,cy);cx.lineCap=cx.lineJoin="round";for(const t of traits){cx.strokeStyle=cx.fillStyle=t.c;cx.lineWidth=R*.022;for(let k=0;k<6;k++)for(const s of[1,-1]){cx.save();cx.rotate(k*Math.PI/3);cx.scale(1,s);cx.beginPath();t.p.forEach(([x,y],i)=>i?cx.lineTo(x*R,y*R):cx.moveTo(x*R,y*R));if(t.p.length===1)cx.arc(t.p[0][0]*R,t.p[0][1]*R,R*.016,0,7);cx.stroke();cx.restore()}}cx.restore()}
 function ecranCreatif(onglet){
   clearTimeout(ecranFinal.m);Son.stop();Ciel.finFinal();const O=[["flocon","Mon flocon"],["melodie","Ma mélodie"],["carte","Ma carte de vœux"]];
-  const aide={flocon:"Dessine dans le cercle : ton trait se répète autour du centre. Au clavier, utilise les tampons.",melodie:"Place les huit boules : plus haut, le son est plus aigu. Puis écoute ta mélodie.",carte:"Choisis un décor et un message. Puis enregistre ta carte."}[onglet];
+  const aide={flocon:"Dessine dans le cercle : ton trait se répète autour du centre. Au clavier, utilise les tampons.",melodie:"Place les huit boules : plus haut, le son est plus aigu. Ta mélodie ouvrira le grand final et sera écrite sur ta carte.",carte:"Choisis un décor et un message. Puis enregistre ta carte."}[onglet];
   afficher("creatif",`<section class="panneau"><div class="p-tete"><h2 data-titre>Atelier créatif</h2><button class="btn petit" id="fi">Revoir le final</button><button class="btn petit" id="ca">Retour à l'atelier</button></div>
     <div class="consigne" data-a-lire="${ech(aide)}"><h3>${ech(typo(aide))}</h3>${boutonEcoute}</div><div class="onglets" role="tablist">${O.map(([k,t])=>`<button role="tab" type="button" data-o="${k}" aria-selected="${k===onglet}" tabindex="${k===onglet?0:-1}">${t}</button>`).join("")}</div><div class="creatif ${onglet}" id="cz" role="tabpanel" aria-label="${O.find(o=>o[0]===onglet)[1]}"></div></section>`);
   $("#fi").onclick=ecranFinal;$("#ca").onclick=ecranCarte;$$("[data-o]").forEach((b,i,T)=>{b.onclick=()=>{ecranCreatif(b.dataset.o);$(`[data-o=${b.dataset.o}]`).focus()};b.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d)T[(i+d+3)%3].click()}});
@@ -984,13 +986,14 @@ function atelierFlocon(z){
   $$("[name=cf]").forEach(i=>i.onchange=()=>creation.couleur=i.value);$("#an").onclick=()=>{creation.traits.pop();voir()};$("#ef").onclick=()=>{creation.traits=[];voir()};
   $$("[data-t]").forEach(b=>b.onclick=()=>{const n=creation.traits.length,d=.22+((n*.17)%.62),L=.16;const p=[[[[0,0],[d+L,0]],[[d,0],[d+L*.8,L*.9]]],[[[d,0],[d+L,L*.6]]],[[[d,0],[d+L*.5,L*.45],[d+L,0]]],[[[d+L*.6,0]]]][+b.dataset.t];p.forEach(q=>creation.traits.push({c:creation.couleur,p:q}));Son.effet("prend");voir()});voir()}
 function atelierMelodie(z){
-  z.innerHTML=`<div class="cloches">${creation.notes.map((n,i)=>`<div class="cloche" role="slider" tabindex="0" data-i="${i}" aria-label="Note ${i+1}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="8"><div class="boule"></div></div>`).join("")}</div><div class="rangee" style="grid-column:1/-1"><button class="btn fort" id="jo">${ico("note")}Écouter ma mélodie</button><button class="btn" id="su">Mélodie surprise</button></div>`;
+  z.innerHTML=`<div class="cloches">${creation.notes.map((n,i)=>`<div class="cloche" role="slider" tabindex="0" data-i="${i}" aria-label="Note ${i+1}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="8"><div class="boule"></div></div>`).join("")}</div><div class="rangee" style="grid-column:1/-1"><button class="btn fort" id="jo">${ico("note")}Écouter ma mélodie</button><button class="btn" id="su">Mélodie surprise</button><button class="btn" id="gf">La jouer dans le grand final</button></div>`;
+  $("#gf").onclick=()=>{creation.compose=true;ecranFinal()};
   const cl=$$(".cloche",z),voir=i=>{const n=creation.notes[i],c=cl[i];c.setAttribute("aria-valuenow",n);c.setAttribute("aria-valuetext",n===8?"do aigu":NOTES[n][0]);$(".boule",c).textContent=n?NOTES[n][0]:"–";$(".boule",c).style.bottom=n*11+.5+"%"};
-  const mettre=(i,n)=>{n=Math.max(0,Math.min(8,n));if(n===creation.notes[i])return;creation.notes[i]=n;voir(i);if(n&&Son.pret())Son.tinte(NOTES[n][1],0,.3)};
+  const mettre=(i,n)=>{n=Math.max(0,Math.min(8,n));if(n===creation.notes[i])return;creation.notes[i]=n;creation.compose=true;voir(i);if(n&&Son.pret())Son.tinte(NOTES[n][1],0,.3)};
   cl.forEach((c,i)=>{voir(i);const p=e=>{const R=c.getBoundingClientRect();mettre(i,Math.floor((R.bottom-e.clientY)/R.height*9))};c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);c.focus();p(e)};c.onpointermove=e=>{if(e.buttons)p(e)};
     c.onkeydown=e=>{const d={ArrowUp:1,ArrowDown:-1}[e.key];if(d){e.preventDefault();mettre(i,creation.notes[i]+d)}else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();cl[(i+(e.key==="ArrowRight"?1:7))%8].focus()}}});
   let ms=[];$("#jo").onclick=()=>{Son.pret();ms.forEach(clearTimeout);ms=[];creation.notes.forEach((n,i)=>ms.push(setTimeout(()=>{if(!cl[i].isConnected)return;cl.forEach((c,j)=>c.classList.toggle("joue",j===i));if(n)Son.tinte(NOTES[n][1],0,.32)},i*420)));ms.push(setTimeout(()=>cl[7].classList.remove("joue"),8*420))};
-  $("#su").onclick=()=>{const g=[1,2,3,5,6,8];creation.notes=creation.notes.map((_,i)=>i===7?1:pioche(g,Math.random));cl.forEach((_,i)=>voir(i));$("#jo").click()}}
+  $("#su").onclick=()=>{creation.compose=true;const g=[1,2,3,5,6,8];creation.notes=creation.notes.map((_,i)=>i===7?1:pioche(g,Math.random));cl.forEach((_,i)=>voir(i));$("#jo").click()}}
 function atelierCarte(z){
   creation.decor=creation.decor||etat.ambiance;const fichier=nomFichier()+"_Noel.png";
   z.innerHTML=`<canvas id="carte" width="1600" height="1000" role="img" aria-label="Aperçu de ta carte de vœux"></canvas><div class="outils"><fieldset><legend>Décor</legend><div class="choix">${[["nuit","Nuit étoilée"],["foret","Forêt"],["village","Village"]].map(([k,t])=>`<label><input type="radio" name="dc" value="${k}" ${k===creation.decor?"checked":""}>${t}</label>`).join("")}</div></fieldset>
@@ -1001,7 +1004,8 @@ function atelierCarte(z){
   const voir=()=>{if(quel!==creation.decor){quel=creation.decor;fond=document.createElement("canvas");fond.width=1600;fond.height=1000;Ciel.decor(fond.getContext("2d"),1600,1000,quel)}cx.globalAlpha=1;cx.drawImage(fond,0,0);
     cx.textBaseline="middle";cx.textAlign="left";cx.fillStyle="#fff";cx.shadowColor="#04101d";cx.shadowBlur=18;cx.font="800 118px Lexend,Verdana";cx.fillText("Joyeux Noël",80,130);cx.shadowBlur=0;
     tracerFlocon(cx,1330,230,190,creation.traits.length?creation.traits:[{c:"#fff",p:[[0,0],[.95,0]]},{c:"#fff",p:[[.4,0],[.62,.24]]},{c:"#fff",p:[[.65,0],[.82,.18]]}]);
-    cx.fillStyle="#f1f7fa";cx.globalAlpha=.94;cx.beginPath();cx.roundRect(70,800,1460,160,26);cx.fill();cx.globalAlpha=1;cx.fillStyle="#0c2233";let t=creation.texte,f=52;cx.font=`400 ${f}px Lexend,Verdana`;while(cx.measureText(t).width>1380&&f>24){f-=2;cx.font=`400 ${f}px Lexend,Verdana`}cx.fillText(t,110,850);cx.font="800 50px Lexend,Verdana";cx.fillStyle="#0a4637";cx.textAlign="right";cx.fillText(etat.prenom,1490,918)};
+    cx.fillStyle="#f1f7fa";cx.globalAlpha=.94;cx.beginPath();cx.roundRect(70,800,1460,160,26);cx.fill();cx.globalAlpha=1;cx.fillStyle="#0c2233";let t=creation.texte,f=52;cx.font=`400 ${f}px Lexend,Verdana`;while(cx.measureText(t).width>1380&&f>24){f-=2;cx.font=`400 ${f}px Lexend,Verdana`}cx.fillText(t,110,850);cx.font="800 50px Lexend,Verdana";cx.fillStyle="#0a4637";cx.textAlign="right";cx.fillText(etat.prenom,1490,918);
+    if(creation.compose){cx.textAlign="center";creation.notes.forEach((n,i)=>{const x=110+i*92,y=922-(n-4)*4;cx.fillStyle="#ffce73";cx.beginPath();cx.roundRect(x,y-19,84,38,19);cx.fill();cx.fillStyle="#0c2233";cx.font=`600 ${n===8?20:28}px Lexend,Verdana`;cx.fillText(n===8?"do aigu":n?NOTES[n][0]:"–",x+42,y+1)})}};
   inp.oninput=()=>{creation.texte=inp.value;voir()};$$("[name=dc]").forEach(i=>i.onchange=()=>{creation.decor=i.value;voir()});$("#mi").onclick=()=>{creation.msg=(creation.msg+1)%CONTENU.messagesCarte.length;inp.value=creation.texte=CONTENU.messagesCarte[creation.msg];voir()};
   $("#en").onclick=()=>cv.toBlob(async b=>{const m=t=>{if($("#ms"))$("#ms").textContent=t};
     if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:fichier,types:[{description:"Image",accept:{"image/png":[".png"]}}]});const w=await h.createWritable();await w.write(b);await w.close();m("Ta carte est enregistrée. Bravo !");return}catch(e){if(e.name==="AbortError"){m("Rien n'est enregistré. Tu peux recommencer.");return}}}
