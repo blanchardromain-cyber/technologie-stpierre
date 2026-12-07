@@ -180,12 +180,7 @@ function home(){S=null;meter();document.body.classList.remove('en-serie');
   ${e.jusqua?`<div class="meta">Ouvert jusqu’au ${new Date(e.jusqua+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</div>`:''}
   <div class="row" style="margin-top:auto"><button class="btn" data-go="${t.id}">S'entraîner</button>${errs?`<button class="btn alt" data-err="${t.id}">Revoir mes erreurs (${errs})</button>`:''}</div></article>`}).join('')}</div>
  ${fermes.length?`<h2 class="sep-ferme">Bientôt ouverts</h2><p style="margin:0 0 14px;color:var(--soft)">Ces thèmes sont fermés pour le moment. Ton professeur les ouvre au bon moment. En attendant, entraîne-toi sur les thèmes ouverts.</p><div class="grid">${fermes.map(t=>carteFermee(t,ouvEtat(t.id))).join('')}</div>`:''}
- <details><summary>Pour l'enseignant</summary>
- <p>Les thèmes reprennent les activités 1 à 8 de Culture numérique 6e et l'algorithmique prévue. Les illustrations sont des dessins originaux (fichier <code>illustrations.js</code>) : celles qui portent une information ont un texte alternatif, les autres sont décoratives. Le bouton « Moins d'images » les masque pour les élèves que les images distraient.</p>
- <p>Les questions sont dans le fichier <code>data.js</code> (un tableau THEMES). Pour un QCM, la bonne réponse est écrite en premier ; l'ordre est mélangé à l'affichage ; le mode adapté ne garde que les 3 premiers choix.</p>
- <p>La progression est gardée dans ce navigateur. Sans carte, aucune donnée n'est envoyée. Avec une carte du défi, seuls la classe, le code de la carte, le thème et le nombre de bonnes réponses sont envoyés (aucun nom). Sur un poste partagé, l'élève peut l'effacer.</p>
- <p><a href="prof.html">Page enseignant des défis</a></p>
- <button class="btn alt" id="reset">Effacer ma progression sur cet appareil</button><p id="resetMsg"></p></details>`;
+ <p style="margin-top:40px;border-top:2px solid var(--line);padding-top:12px"><button class="btn alt" id="reset">Effacer ma progression sur cet appareil</button></p>`;
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go,false));
  app.querySelectorAll('[data-err]').forEach(b=>b.onclick=()=>start(b.dataset.err,true));
  app.querySelectorAll('[data-lire]').forEach(b=>b.onclick=()=>speak(b.dataset.lire));
