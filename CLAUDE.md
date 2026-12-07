@@ -128,7 +128,9 @@ refuse de s'exécuter.
 sous-dossier Activités, Exercices, Synthèses ou Évaluations de sa séquence ; sans `cat`, elle
 tombe dans « Autres ». Une séquence de 3 capsules ou moins n'a pas de sous-dossiers. `ordre`
 fixe la progression (et « Ta prochaine mission ») ; `rang`, facultatif, ne change que la place
-dans le sous-dossier.
+dans le sous-dossier. Une capsule qui **n'envoie pas de copie** (synthèse, entraînement) ou qui
+ne concerne que certains élèves (rattrapage) porte `horsBilan:true` : sinon elle reste « à faire »
+pour toujours dans « Ton avancement ».
 
 L'impression d'une copie passe par `ficheTitre` / `ficheScoreTexte` /
 `ficheReponsesHTML` / `ficheEvalProfHTML` / `ficheCopieHTML` : déclarer la
