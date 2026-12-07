@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>L'Atelier du Père Noël en panne</title>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   À MODIFIER PAR LE PROFESSEUR
+   1. MOT_MAGIQUE : le mot donné à la classe au signal (majuscules et accents sans importance).
+   2. CONTENU : les textes, les objets, les indices et les niveaux.
+      Niveaux : [0] = étoile, [1] = cadeau, [2] = magie ; « adapte » = version adaptée.
+      Le prénom sert de graine : la capsule pioche dans les listes ci-dessous.
+      Plus une liste est longue, plus les parcours sont variés.
+   ═══════════════════════════════════════════════════════════════════════ */
+const MOT_MAGIQUE = "GRELOT";
+
+const CONTENU = {
+  "niveaux": ["Étoile", "Cadeau", "Magie"],
+
+  "defis": {
+    "1": { "nom": "Le bureau de l'atelier", "but": "Rallume les guirlandes", "picto": "ecran",
+           "gagne": "Les guirlandes s'allument !",
+           "retenir": "Un raccourci porte une petite flèche ↗. La barre des tâches garde les programmes utiles à portée de clic." },
+    "2": { "nom": "Les entrepôts du Pôle Nord", "but": "Illumine le sapin", "picto": "entrepot",
+           "gagne": "La neige tombe et le sapin s'illumine !",
+           "retenir": "Ce qui est à moi va dans P: (Perso). Ce qui est partagé va dans T: (Commun). Rien sur C: au collège." },
+    "3": { "nom": "Le poids des cadeaux", "but": "Réveille l'aurore boréale", "picto": "balance",
+           "gagne": "Une aurore boréale danse dans le ciel !",
+           "retenir": "o, Ko, Mo, Go : à chaque marche, on multiplie par 1 000." },
+    "4": { "nom": "Le courrier du Père Noël", "but": "Fais décoller le traîneau", "picto": "lettre",
+           "gagne": "Le traîneau décolle !",
+           "retenir": "Téléverser : de l'ordinateur vers le cloud. Télécharger : du cloud vers l'ordinateur." }
+  },
+
+  /* ─── DÉFI 1 : bureau simulé ─── */
+  "programmes": {
+    "navigateur":  { "nom": "Navigateur",           "role": "aller sur Internet" },
+    "explorateur": { "nom": "Explorateur",          "role": "ouvrir les dossiers" },
+    "texte":       { "nom": "Traitement de texte",  "role": "écrire une lettre" },
+    "dessin":      { "nom": "Dessin",               "role": "dessiner une carte" },
+    "calcul":      { "nom": "Calculatrice",         "role": "compter les cadeaux" },
+    "musique":     { "nom": "Musique",              "role": "écouter des chants" },
+    "meteo":       { "nom": "Météo",                "role": "savoir s'il va neiger" },
+    "horloge":     { "nom": "Horloge",              "role": "connaître l'heure du départ" },
+    "video":       { "nom": "Vidéo",                "role": "regarder un film" }
+  },
+  "elementsSansFleche": [
+    { "nom": "Photos des rennes", "ico": "dossier" },
+    { "nom": "Plans de jouets",   "ico": "dossier" },
+    { "nom": "Recettes",          "ico": "dossier" },
+    { "nom": "Liste.docx",        "ico": "docx" },
+    { "nom": "Renne.jpg",         "ico": "jpg" }
+  ],
+  "defi1": {
+    "textes": {
+      "epingler":     "Épingle « {nom} » à la barre des tâches.",
+      "epinglerRole": "Épingle à la barre des tâches le programme qui sert à {role}.",
+      "detacher":     "Détache « {nom} » de la barre des tâches.",
+      "detacherRole": "Détache de la barre des tâches le programme qui sert à {role}.",
+      "raccourci":    "Crée un raccourci de « {nom} » sur le bureau.",
+      "raccourciRole":"Crée sur le bureau un raccourci du programme qui sert à {role}.",
+      "fleche":       "Parmi les icônes du bureau, clique sur un raccourci.",
+      "flecheTous":   "Clique sur tous les raccourcis du bureau.",
+      "modele":       "Le chef des lutins veut cette barre des tâches. Épingle et détache pour l'obtenir."
+    },
+    "indices": {
+      "epingler":  ["La barre des tâches est la bande tout en bas du bureau.", "Fais un clic droit sur l'icône du programme (ou clique sur son bouton ☰).", "Dans le menu, choisis « Épingler à la barre des tâches »."],
+      "detacher":  ["Cherche l'icône en bas, dans la barre des tâches.", "Fais un clic droit dessus (ou clique sur son bouton ☰).", "Dans le menu, choisis « Détacher de la barre des tâches »."],
+      "raccourci": ["Ouvre d'abord le menu Windows, en bas à gauche.", "Fais un clic droit sur le programme dans la liste (ou clique sur son bouton ☰).", "Choisis « Envoyer vers », puis « Bureau (créer un raccourci) »."],
+      "fleche":    ["Regarde bien le coin en bas à gauche de chaque icône.", "Un dossier ou un fichier n'a pas de petit signe. Un raccourci en a un.", "Le signe est une petite flèche ↗."],
+      "modele":    ["Compare : quelle icône est en trop ? Laquelle manque ?", "Clic droit sur une icône de la barre pour la détacher.", "Clic droit sur une icône du bureau pour l'épingler."]
+    },
+    "niveaux": [
+      { "etapes": ["epingler", "epingler", "detacher", "raccourci", "fleche"], "parRole": false, "sansFleche": 2 },
+      { "etapes": ["epingler", "epingler", "detacher", "raccourci", "flecheTous"], "parRole": true, "sansFleche": 3 },
+      { "etapes": ["modele", "raccourci", "raccourci", "flecheTous"], "parRole": true, "sansFleche": 4 }
+    ],
+    "adapte": { "etapes": ["epingler", "detacher", "raccourci", "fleche"], "parRole": false, "sansFleche": 1 }
+  },
+
+  /* ─── DÉFI 2 : ranger dans le bon lecteur. « lieu » vaut P ou T ─── */
+  "lecteurs": {
+    "C": { "nom": "C: Disque du PC", "detail": "reste dans cet ordinateur", "ico": "disque" },
+    "P": { "nom": "P: Perso",        "detail": "c'est à moi",               "ico": "perso" },
+    "T": { "nom": "T: Commun",       "detail": "dossier de l'équipe, partagé", "ico": "commun" }
+  },
+  "defi2": {
+    "consigne": "Range chaque objet dans le bon entrepôt.",
+    "consigneC": "Vide le disque C: et range ces objets oubliés au bon endroit.",
+    "consigneAdapte": "Où ranges-tu cet objet ?",
+    "indices": ["Demande-toi : cet objet est-il pour moi, ou pour toute l'équipe ?", "Pour moi : P: (Perso). Pour l'équipe : T: (Commun).", "Au collège, on n'enregistre jamais sur C:."],
+    "retourC": "C: est le disque de cet ordinateur. Au collège, on n'y enregistre jamais : choisis P: ou T:.",
+    "retourP": "P: est ton espace à toi. Ici, toute l'équipe en a besoin : elle ne pourrait pas l'ouvrir.",
+    "retourT": "T: est partagé : tout le monde verrait cet objet. Il est pour toi, choisis un espace à toi.",
+    "simples": [
+      { "nom": "Ma lettre au Père Noël", "detail": "Elle est à moi.", "lieu": "P", "ico": "lettre" },
+      { "nom": "Mon brouillon de carte", "detail": "Je n'ai pas fini, c'est pour moi.", "lieu": "P", "ico": "jpg" },
+      { "nom": "Mes idées de surprises", "detail": "Personne ne doit les voir.", "lieu": "P", "ico": "cadeau" },
+      { "nom": "Mon carnet de lutin", "detail": "J'y écris pour moi.", "lieu": "P", "ico": "docx" },
+      { "nom": "La liste partagée des lutins", "detail": "Toute l'équipe la lit.", "lieu": "T", "ico": "docx" },
+      { "nom": "Le plan de vol du traîneau", "detail": "Tous les pilotes le consultent.", "lieu": "T", "ico": "pdf" },
+      { "nom": "Le menu du réveillon", "detail": "Chaque lutin veut le voir.", "lieu": "T", "ico": "pdf" },
+      { "nom": "L'affiche de la fête", "detail": "Elle est pour tout l'atelier.", "lieu": "T", "ico": "jpg" }
+    ],
+    "situations": [
+      { "nom": "Mot de remerciement", "detail": "Je le corrige demain, avant de le montrer.", "lieu": "P", "ico": "lettre" },
+      { "nom": "Début d'exposé", "detail": "Je termine ma partie tranquillement.", "lieu": "P", "ico": "docx" },
+      { "nom": "Photo de mon bonhomme de neige", "detail": "Un souvenir que je garde.", "lieu": "P", "ico": "jpg" },
+      { "nom": "Enregistrement de ma voix", "detail": "Je m'entraîne à chanter, chut !", "lieu": "P", "ico": "mp3" },
+      { "nom": "Chant de Noël", "detail": "La chorale des lutins en a besoin pour répéter.", "lieu": "T", "ico": "mp3" },
+      { "nom": "Carte des cheminées", "detail": "Les quatre pilotes la lisent avant le départ.", "lieu": "T", "ico": "pdf" },
+      { "nom": "Photo de groupe", "detail": "Chaque lutin veut la récupérer.", "lieu": "T", "ico": "jpg" },
+      { "nom": "Film de sécurité", "detail": "L'atelier entier doit le regarder.", "lieu": "T", "ico": "mp4" }
+    ],
+    "niveaux": [
+      { "liste": "simples", "combien": 4, "depuisC": false },
+      { "liste": "situations", "combien": 6, "depuisC": false },
+      { "liste": "situations", "combien": 6, "depuisC": true }
+    ],
+    "adapte": { "liste": "simples", "combien": 4 }
+  },
+
+  /* ─── DÉFI 3 : tailles. Une taille s'écrit [nombre, "unité"] ─── */
+  "defi3": {
+    "conversion": {
+      "consigne": "L'étiquette indique {a}. Ajoute des zéros pour écrire la même taille en {u}.",
+      "indices": ["L'échelle des unités : Go, puis Mo, puis Ko, puis o.", "À chaque marche descendue, on multiplie par 1 000.", "× 1 000, c'est trois zéros de plus. Compte les marches !"]
+    },
+    "classement": {
+      "consigne": "Aligne les fichiers du plus petit au plus grand.",
+      "indices": ["Regarde d'abord l'unité, le nombre ensuite.", "Ko est plus petit que Mo. Mo est plus petit que Go.", "Attention aux pièges : 1 000 Ko, c'est déjà 1 Mo."]
+    },
+    "chargement": {
+      "consigne": "Charge {n} cadeaux dans le traîneau. Il porte {c} au maximum.",
+      "indices": ["Un grand nombre n'est pas toujours lourd : regarde son unité.", "Les cadeaux les plus légers laissent de la place aux autres.", "Trop lourd ? Clique sur un cadeau du traîneau pour le reposer sur le quai."]
+    },
+    "nomsFichiers": {
+      "o":  ["petit-mot.txt", "code-porte.txt"],
+      "Ko": ["poeme.docx", "recette.pdf", "invitation.docx"],
+      "Mo": ["flocon.jpg", "grelots.mp3", "traineau.jpg", "chorale.mp3"],
+      "Go": ["grand-film.mp4", "dessin-anime.mp4"]
+    },
+    "nomsCadeaux": ["Album photo", "Jeu de luge", "Conte audio", "Livre d'images", "Chants d'hiver", "Puzzle", "Film de Noël"],
+    "niveaux": [
+      { "conversions": [[[2,"Mo"],"Ko"], [[4,"Mo"],"Ko"], [[5,"Mo"],"Ko"], [[7,"Mo"],"Ko"]],
+        "classements": [ [[40,"Ko"],[4,"Mo"],[2,"Go"]], [[300,"Ko"],[6,"Mo"],[1,"Go"]], [[75,"Ko"],[12,"Mo"],[3,"Go"]] ],
+        "chargements": [
+          { "capacite": [10,"Mo"], "combien": 3, "cadeaux": [[4,"Mo"],[900,"Ko"],[3,"Mo"],[25,"Mo"]] },
+          { "capacite": [8,"Mo"],  "combien": 3, "cadeaux": [[2,"Mo"],[700,"Ko"],[5,"Mo"],[30,"Mo"]] },
+          { "capacite": [20,"Mo"], "combien": 3, "cadeaux": [[9,"Mo"],[800,"Ko"],[6,"Mo"],[2,"Go"]] } ],
+        "jauge": true },
+      { "conversions": [[[3,"Go"],"Mo"], [[6,"Go"],"Mo"], [[8,"Ko"],"o"], [[9,"Ko"],"o"]],
+        "classements": [ [[850,"Ko"],[3,"Mo"],[45,"Mo"],[1,"Go"]], [[920,"Ko"],[2,"Mo"],[60,"Mo"],[2,"Go"]], [[700,"o"],[640,"Ko"],[5,"Mo"],[1,"Go"]] ],
+        "chargements": [
+          { "capacite": [1,"Go"], "combien": 3, "cadeaux": [[600,"Mo"],[300,"Mo"],[80,"Mo"],[700,"Mo"],[2,"Go"]] },
+          { "capacite": [2,"Go"], "combien": 3, "cadeaux": [[1,"Go"],[750,"Mo"],[200,"Mo"],[900,"Mo"],[3,"Go"]] } ],
+        "jauge": true },
+      { "conversions": [[[2,"Go"],"Ko"], [[3,"Go"],"Ko"], [[4,"Mo"],"o"], [[6,"Mo"],"o"]],
+        "classements": [ [[600,"o"],[900,"Ko"],[1,"Mo"],[1500,"Ko"],[2,"Mo"]], [[950,"o"],[80,"Ko"],[2,"Mo"],[2500,"Ko"],[1,"Go"]], [[500,"Ko"],[1,"Mo"],[1200,"Ko"],[999,"Mo"],[1,"Go"]] ],
+        "chargements": [
+          { "capacite": [5,"Mo"], "combien": 4, "cadeaux": [[2,"Mo"],[1500,"Ko"],[900,"Ko"],[400,"Ko"],[3,"Mo"],[4500,"Ko"]] },
+          { "capacite": [3,"Go"], "combien": 4, "cadeaux": [[1,"Go"],[1200,"Mo"],[500,"Mo"],[200,"Mo"],[2,"Go"],[1900,"Mo"]] } ],
+        "jauge": false }
+    ],
+    "adapte": { "conversions": [[[2,"Mo"],"Ko"], [[3,"Mo"],"Ko"]],
+      "classements": [ [[40,"Ko"],[2,"Mo"]], [[6,"Mo"],[1,"Go"]] ],
+      "chargements": [ { "capacite": [10,"Mo"], "combien": 1, "cadeaux": [[4,"Mo"],[25,"Mo"]] }, { "capacite": [5,"Mo"], "combien": 1, "cadeaux": [[900,"Ko"],[8,"Mo"]] } ],
+      "jauge": true }
+  },
+
+  /* ─── DÉFI 4 : courrier ─── */
+  "types": {
+    "docx": { "nom": "Texte", "ico": "docx" },
+    "jpg":  { "nom": "Image", "ico": "jpg" },
+    "mp3":  { "nom": "Musique", "ico": "mp3" },
+    "mp4":  { "nom": "Vidéo", "ico": "mp4" },
+    "pdf":  { "nom": "Document à imprimer", "ico": "pdf" }
+  },
+  "defi4": {
+    "tri": {
+      "consigne": "Dépose chaque fichier dans la boîte de son type.",
+      "consigneAdapte": "Dans quelle boîte va ce fichier ?",
+      "indices": ["Lis la fin du nom du fichier, après le point : c'est l'extension.", ".jpg se regarde, .mp3 s'écoute, .mp4 se regarde et s'écoute.", ".docx s'écrit dans un traitement de texte, .pdf est prêt à imprimer."],
+      "simples": {
+        "docx": ["bonjour.docx", "souhaits.docx", "merci.docx"], "jpg": ["renne.jpg", "bougie.jpg", "etoile.jpg"],
+        "mp3": ["clochettes.mp3", "ronde.mp3"], "mp4": ["glissade.mp4", "patinage.mp4"], "pdf": ["coloriage.pdf", "etiquettes.pdf"]
+      },
+      "pieges": [["photo-du-sapin.mp4","mp4"], ["chanson-des-lutins.docx","docx"], ["film-de-neige.jpg","jpg"], ["lettre-lue-par-un-lutin.mp3","mp3"], ["musique-a-jouer.pdf","pdf"], ["dessin-qui-bouge.mp4","mp4"], ["texte-en-couleur.jpg","jpg"]]
+    },
+    "enregistrer": {
+      "indices": ["Ce fichier a-t-il déjà un nom et une place ?", "« Enregistrer sous » : je choisis le nom et l'endroit. « Enregistrer » : je mets à jour le même fichier.", "La première fois : « Enregistrer sous ». Ensuite : « Enregistrer »."],
+      "phrases": ["Je voudrais beaucoup de neige.", "Prends soin de tes rennes !", "Un biscuit t'attend près du sapin.", "Je voudrais un Noël en famille.", "Merci pour tout ton travail."],
+      "situations": {
+        "premiere": { "texte": "Ta lettre n'a pas encore de nom. Mets-la à l'abri pour la première fois, dans ton espace à toi.", "commande": "sous", "lieu": "P" },
+        "maj":      { "texte": "Choisis une phrase à ajouter. Puis mets à jour le même fichier.", "commande": "enr" },
+        "copie":    { "texte": "Garde ta lettre et fais-en une copie avec un autre nom, dans ton espace à toi.", "commande": "sous", "lieu": "P", "nom": "Lettre_pour_les_rennes" },
+        "equipe":   { "texte": "Toute l'équipe des lutins veut lire une copie. Place-la dans l'espace partagé.", "commande": "sous", "lieu": "T", "nom": "Lettre_pour_l_equipe" }
+      }
+    },
+    "envoi": {
+      "indices": ["Le vocabulaire donne le sens : pense au point de départ et au point d'arrivée.", "Téléverser : de l'ordinateur vers le cloud. Télécharger : du cloud vers l'ordinateur.", "Prends le fichier, puis dépose-le dans l'autre fenêtre."],
+      "televerser": "Téléverse « {f} » pour l'envoyer au Père Noël.",
+      "telecharger": "Télécharge « {f} » pour l'avoir sur ton ordinateur.",
+      "autresPC": ["Brouillon.docx", "Mes_devoirs.docx", "Vacances.jpg"],
+      "surCloud": ["Reponse_du_lutin.pdf", "Bonne_nuit.mp3", "Carte_du_ciel.jpg"]
+    },
+    "niveaux": [
+      { "fichiers": 4, "pieges": false, "sauvegardes": ["premiere", "maj"], "transferts": ["televerser"], "fleches": true },
+      { "fichiers": 5, "pieges": false, "sauvegardes": ["premiere", "maj", "copie"], "transferts": ["telecharger", "televerser"], "fleches": true },
+      { "fichiers": 5, "pieges": true, "sauvegardes": ["premiere", "maj", "equipe"], "transferts": ["telecharger", "telecharger", "televerser"], "fleches": false }
+    ],
+    "adapte": { "fichiers": 3, "pieges": false, "sauvegardes": ["premiere", "maj"], "transferts": ["televerser"], "fleches": true }
+  },
+
+  "messagesCarte": ["Que cette fin d'année soit douce et joyeuse !", "De belles fêtes à toute la famille !", "Plein de neige, de rires et de chocolat !", "Merci d'être là. Passe de belles vacances !"]
+};
+/* ═══════════════ FIN DE LA PARTIE À MODIFIER ═══════════════ */
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<style>
+:root{
+  --nuit:#081a2b; --glacier:#153b57; --givre:#f1f7fa; --givre2:#dbe9f0; --encre:#0c2233; --doux:#3c5568;
+  --sapin:#0d5947; --sapin2:#0a4637; --ambre:#ffce73; --baie:#a3203a; --trait:#7f9bab;
+  --fs:clamp(18px,1.05vw + 6px,26px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--nuit);color:var(--encre);font:400 var(--fs)/1.45 Lexend,"Lexend Deca",Verdana,sans-serif;overflow-x:hidden}
+body.adapte{--fs:clamp(20px,1.2vw + 7px,29px);line-height:1.6;letter-spacing:.015em;word-spacing:.08em}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+svg{display:block}
+:focus-visible{outline:4px solid #ffb52e;outline-offset:2px;box-shadow:0 0 0 2px var(--encre)}
+[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.lecteur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#ciel{position:fixed;inset:0;width:100%;height:100%}
+#app{position:relative;min-height:100%;display:flex;flex-direction:column}
+
+/* Barre de réglages */
+.reglages{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:4px 14px;color:#fff}
+.reglages .nom{margin-right:auto;font-weight:600;text-shadow:0 1px 6px #000}
+.regl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border:2px solid #9fc0d1;border-radius:22px;background:#0b2438e6;color:#fff;font-size:max(16px,.8em)}
+.regl svg{width:22px;height:22px;flex:none}
+.regl[aria-pressed=true]{background:var(--ambre);border-color:var(--ambre);color:var(--encre);font-weight:600}
+.regl:hover{border-color:#fff}
+.profs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px;background:#2b1030;color:#fff;font-size:16px;align-items:center}
+.profs button{border:1px solid #fff;background:none;color:#fff;border-radius:6px;padding:4px 10px;min-height:34px}
+
+main{flex:1;display:flex;flex-direction:column}
+.bas{margin-top:auto}
+footer{color:#d5e6ef;font-size:15px;text-align:center;padding:1px 12px 3px;letter-spacing:0;word-spacing:0;background:#081a2bb3}
+
+/* Boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:8px 22px;border-radius:12px;border:3px solid var(--sapin);background:#fff;color:var(--sapin2);font-weight:600;text-align:center}
+.btn:hover{background:var(--givre2)}
+.btn.fort{background:var(--sapin);color:#fff;border-bottom-color:#062e24}
+.btn.fort:hover{background:var(--sapin2)}
+.btn.petit{min-height:46px;padding:4px 14px;border-width:2px;font-size:.88em}
+.btn svg{width:26px;height:26px;flex:none}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* Cartes d'accueil */
+.accueil{margin:auto;width:min(760px,94vw);background:var(--givre);border-radius:22px 22px 8px 8px;padding:clamp(18px,3vh,34px) clamp(18px,3vw,40px);box-shadow:0 18px 60px #000a;border-bottom:10px solid #b9d2df}
+.accueil h1{font-size:1.75em;font-weight:800;color:var(--sapin2)}
+.accueil p{margin:.5em 0}
+.accueil form{display:grid;gap:14px;margin-top:14px}
+.champ{display:grid;gap:4px;font-weight:600}
+.champ input{width:100%;min-height:58px;border:3px solid var(--glacier);border-radius:10px;padding:4px 16px;background:#fff;font-size:1.2em}
+.msg{min-height:1.5em;font-weight:600}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.choix{display:flex;flex-wrap:wrap;gap:10px}
+.choix label{position:relative;flex:1 1 150px;display:flex;align-items:center;gap:8px;border:3px solid var(--trait);border-radius:10px;background:#fff;padding:8px 12px;min-height:54px;cursor:pointer}
+.choix input{width:22px;height:22px;accent-color:var(--sapin);flex:none;margin:0}
+.choix label:has(:checked){border-color:var(--sapin);font-weight:600}
+.choix label:has(:focus-visible){outline:4px solid #ffb52e}
+.rangee{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* Carte des défis, posée sur la neige */
+.bandeau{width:min(1240px,97vw);margin:0 auto 8px;background:var(--givre);border-radius:18px;padding:10px 16px 12px;box-shadow:0 10px 40px #0009}
+.bandeau h2{font-size:1.25em;font-weight:800;color:var(--sapin2)}
+.lanternes{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lanterne{width:100%;height:100%;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:3px dashed var(--trait);background:#e6eff4;line-height:1.25}
+.lanterne svg{width:46px;height:46px;grid-row:span 2}
+.lanterne b{font-weight:600}
+.lanterne small{font-size:max(15px,.78em);color:var(--doux)}
+.lanterne.a-toi{border:4px solid var(--sapin);background:#fff}
+.lanterne.a-toi small{color:var(--sapin2);font-weight:600}
+.lanterne.fait{border:3px solid #c58a17;background:#fff3d6}
+.lanterne.fait small{color:#6a4500;font-weight:600}
+.lanterne[disabled]{cursor:default}
+
+/* Panneau d'un défi */
+.panneau{width:min(1320px,98vw);margin:0 auto;flex:1;display:flex;flex-direction:column;background:var(--givre);border-radius:16px;box-shadow:0 12px 50px #000b;padding:6px 14px 8px;min-height:0}
+.p-tete{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.p-tete h2{font-size:1.1em;font-weight:800;color:var(--sapin2);margin-right:auto}
+.niv{display:flex;gap:6px;flex-wrap:wrap}
+.niv button{display:flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--trait);background:#fff;border-radius:10px;padding:2px 12px;font-size:max(16px,.82em)}
+.niv button svg{width:22px;height:22px}
+.niv button[aria-pressed=true]{background:var(--glacier);border-color:var(--glacier);color:#fff;font-weight:600}
+.consigne{display:flex;gap:14px;align-items:center;margin:6px 0;padding:5px 12px;background:var(--glacier);color:#fff;border-radius:12px}
+.consigne h3{flex:1;font-size:1.16em;font-weight:600}
+.ecoute{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:10px;border:2px solid #fff;background:#fff;color:var(--encre);padding:2px 12px;font-size:.86em;font-weight:600}
+.ecoute svg{width:26px;height:26px}
+.jeu{flex:1;display:flex;flex-direction:column;min-height:260px;position:relative}
+.retour{margin-top:6px;min-height:62px;display:flex;align-items:center;gap:12px;border-radius:10px;padding:6px 14px;background:var(--givre2);border-left:8px solid var(--trait)}
+.retour svg{width:32px;height:32px;flex:none}
+.retour span{flex:1}
+.retour.ok{border-left-color:var(--sapin);background:#d8f0e4}
+.retour.non{border-left-color:#b06a00;background:#fff0d2}
+.p-pied{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;justify-content:space-between}
+.halo{outline:5px dashed #c47a00!important;outline-offset:3px}
+
+/* Objets à déplacer et zones */
+.objet{display:inline-flex;align-items:center;gap:10px;text-align:left;background:#fff;border:2px solid var(--glacier);border-bottom-width:5px;border-radius:10px;padding:6px 12px;min-height:56px;line-height:1.2;touch-action:none;user-select:none;max-width:100%}
+.objet svg{width:38px;height:38px;flex:none;pointer-events:none}
+.objet b{font-weight:600;display:block;overflow-wrap:anywhere}
+.objet small{font-size:max(15px,.8em);color:var(--doux);display:block}
+.objet[aria-pressed=true]{background:var(--ambre);border-color:var(--encre)}
+.objet[aria-pressed=true] small{color:var(--encre)}
+.objet.fixe{border-style:solid;border-color:var(--sapin);border-bottom-width:2px;min-height:44px;padding:3px 10px;cursor:default}
+.objet.fixe small{display:none}
+.objet.fixe svg{width:28px;height:28px}
+.fantome{position:fixed!important;z-index:50;pointer-events:none;opacity:.94;transform:rotate(-3deg);box-shadow:0 14px 30px #0007;margin:0}
+.en-vol{opacity:.35}
+.quai{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;justify-content:center;padding:4px 4px 8px;min-height:68px}
+.zones{flex:1;display:grid;gap:12px;grid-template-columns:repeat(var(--nz,3),minmax(0,1fr));min-height:130px}
+.zone{border:3px solid var(--glacier);border-radius:14px;background:#e3eef4;display:flex;flex-direction:column;min-width:0}
+.c-en-haut{grid-template:auto 1fr/1fr 1fr}.c-en-haut [data-z=C]{grid-column:1/-1}.c-en-haut .zone-tete{min-height:50px;padding:3px 12px}.c-en-haut .zone-liste{padding:6px;min-height:50px}.c-en-haut .objet{flex:0 1 auto;max-width:32.5%;padding:3px 8px;gap:8px;min-height:48px;font-size:.92em}.c-en-haut .objet.fixe{max-width:100%;min-height:40px}.c-en-haut .objet svg{width:30px;height:30px}
+.zone-tete{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:10px 10px 0 0;background:var(--glacier);color:#fff;padding:8px 12px;min-height:60px;text-align:left;line-height:1.2}
+.zone-tete svg{width:44px;height:44px;flex:none}
+.zone-tete b{font-weight:600;display:block}
+.zone-tete small{font-size:max(15px,.78em)}
+.zone-liste{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:10px;min-height:60px}
+.zone.survol,.survol{outline:5px solid #ffb52e;outline-offset:-2px}
+.prete .zone:not(.interdite){border-style:dashed;background:#fff7e2}
+.zone.interdite .zone-tete{background:#5b6b76}
+
+.adapte .objet svg,.adapte .zone-tete svg{width:60px;height:60px}.adapte .objet.fixe svg{width:40px;height:40px}.adapte .zone-liste .objet{padding:4px 10px}
+.adapte .ic>button.i svg.g{width:60px;height:60px}.adapte .barre .ic>button.i svg.g{width:46px;height:46px}.adapte .fl{width:30px;height:30px}
+
+/* Faux bureau */
+.bureau{flex:1;position:relative;display:flex;flex-direction:column;border:6px solid #22384a;border-radius:12px;overflow:hidden;background:linear-gradient(170deg,#2d6a86,#8fc0cd 70%,#e9f3f5 71%);min-height:255px}
+.icones{flex:1;display:flex;flex-wrap:wrap;gap:10px;padding:10px;align-content:flex-start}
+.ic{position:relative;width:136px}
+.ic>button.i{width:100%;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;border-radius:8px;background:#0c2233b8;color:#fff;padding:6px 4px;font-size:max(16px,.78em);line-height:1.15;touch-action:none;user-select:none}
+.ic>button.i:hover{border-color:#fff}
+.ic>button.i .pic{position:relative;pointer-events:none}
+.ic>button.i svg.g{width:52px;height:52px}
+.fl{position:absolute;left:-8px;bottom:-4px;width:24px;height:24px}
+.ic.choisi>button.i{border-color:var(--ambre);background:#0c2233}
+.ic.trouve>button.i{border:3px solid var(--ambre)}
+.ic .m{position:absolute;right:2px;top:2px;width:40px;height:40px;border-radius:8px;border:2px solid #fff;background:#0c2233;color:#fff;font-size:20px;line-height:1;padding:0}
+.barre{display:flex;align-items:center;gap:6px;background:#0f2231;padding:6px 8px;min-height:72px;color:#fff;position:relative}
+.barre .win{width:58px;height:58px;border-radius:8px;border:2px solid #8fb4c6;background:#1b3a50;display:grid;place-items:center}
+.barre .win svg{width:34px;height:34px}
+.barre .ic{width:62px}
+.barre .ic>button.i{min-height:58px;padding:4px;background:#24465d;justify-content:center}
+.barre .ic>button.i svg.g{width:42px;height:42px}
+.barre .ic .m{top:-34px;right:11px}
+.barre .heure{margin-left:auto;font-size:17px;text-align:right;line-height:1.15;padding-right:4px;letter-spacing:0}
+.menuwin{position:absolute;left:8px;bottom:76px;z-index:4;background:#fff;border-radius:12px;box-shadow:0 10px 40px #000a;padding:12px;width:min(600px,94%)}
+.menuwin h4{margin:0 0 6px;font-weight:600}
+.menuwin .liste{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.menuwin .ic{width:100%}
+.menuwin .ic>button.i{flex-direction:row;justify-content:flex-start;min-height:54px;background:#e6eff4;color:var(--encre);padding:4px 48px 4px 10px;text-align:left;gap:12px}
+.menuwin .ic>button.i svg.g{width:38px;height:38px}
+.menuwin .ic.choisi>button.i{background:var(--ambre);border-color:var(--encre)}
+.menuwin .ic .m{top:8px;right:6px}
+.ctx{position:fixed;z-index:30;background:#fff;border:2px solid var(--encre);border-radius:10px;box-shadow:0 12px 40px #0008;padding:6px;min-width:290px;max-width:94vw}
+.ctx button{display:flex;justify-content:space-between;gap:16px;width:100%;min-height:48px;border:0;background:#fff;text-align:left;padding:6px 12px;border-radius:6px}
+.ctx button:hover,.ctx button:focus-visible{background:var(--givre2)}
+.modele{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-weight:600;flex-wrap:wrap}
+.modele span.b{display:flex;gap:8px;background:#0f2231;border-radius:8px;padding:6px 10px}
+.modele svg{width:40px;height:40px}
+
+/* Balance, rangée, traîneau */
+.conv{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.conv .machine{display:grid;gap:14px;justify-items:center;text-align:center}
+.nombre{font-size:1.9em;font-weight:800;background:#fff;border:3px solid var(--glacier);border-radius:12px;padding:4px 18px;font-variant-numeric:tabular-nums}
+.signe{font-size:1.8em;min-width:1.2em}
+.nombre i{font-style:normal;color:var(--baie)}
+.fleau{transform-box:view-box;transform-origin:200px 60px;transition:transform .9s ease-in-out}
+.calme .fleau,.calme *{transition:none!important}
+.places{display:grid;grid-template-columns:repeat(var(--nz),minmax(0,1fr));gap:10px;flex:1;min-height:150px}
+.traineau-zone{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
+.jauge{height:26px;border-radius:13px;border:3px solid var(--encre);background:#fff;overflow:hidden;margin:4px 0 0}
+.jauge div{height:100%;background:var(--sapin);transition:width .4s}
+.jauge.trop div{background:repeating-linear-gradient(45deg,#a3203a 0 12px,#7a1329 12px 24px)}
+
+/* Lettre */
+.fenetre{flex:1;display:flex;flex-direction:column;border:4px solid #22384a;border-radius:12px;background:#fff;overflow:hidden;position:relative;min-height:270px}
+.titre-f{background:#22384a;color:#fff;padding:5px 14px;display:flex;gap:10px;align-items:center;font-size:.9em}
+.titre-f svg{width:28px;height:28px}
+.menus{display:flex;gap:4px;background:#e6eff4;padding:5px 8px;border-bottom:2px solid var(--trait);position:relative;flex-wrap:wrap}
+.menus>button{border:2px solid var(--glacier);background:#fff;border-radius:8px;min-height:46px;padding:2px 18px;font-weight:600}
+.deroule{position:absolute;top:56px;left:8px;z-index:5}
+.deroule.ctx{position:absolute}
+.feuille{flex:1;padding:14px 8%;background:linear-gradient(#fff,#fff) padding-box}
+.feuille p{margin:.35em 0;overflow-wrap:anywhere}
+.phrases{display:flex;flex-wrap:wrap;gap:8px;margin:.4em 0}
+.dialogue{position:absolute;inset:0;background:#0c2233a6;display:grid;place-items:center;z-index:8;padding:8px;overflow:auto}
+.dialogue>div{background:var(--givre);border:3px solid var(--encre);border-radius:12px;padding:12px 18px;width:min(720px,100%);display:grid;gap:10px}
+.dialogue h4{margin:0;font-weight:800}
+
+/* Atelier créatif */
+.onglets{display:flex;gap:8px;flex-wrap:wrap}
+.onglets button{min-height:50px;border:3px solid var(--glacier);background:#fff;border-radius:10px 10px 0 0;padding:4px 18px;font-weight:600;border-bottom:0}
+.onglets button[aria-selected=true]{background:var(--glacier);color:#fff}
+.creatif{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;padding-top:10px;border-top:5px solid var(--glacier)}
+.creatif canvas{width:100%;border-radius:12px;display:block;background:#0b2438}
+#flocon{max-width:min(100%,52vh);aspect-ratio:1;margin:auto;touch-action:none;cursor:crosshair}
+.creatif.carte{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.creatif.carte .choix label{flex:1 1 120px;min-height:46px;padding:4px 8px}.creatif.carte .outils{gap:8px}
+.outils{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.couleurs{display:flex;gap:8px;flex-wrap:wrap}
+.cloches{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;grid-column:1/-1}
+.cloche{position:relative;height:min(38vh,330px);border-radius:12px;background:linear-gradient(#1f5171,#0b2438);border:3px solid var(--encre);touch-action:none;cursor:pointer}
+.cloche .boule{position:absolute;left:8%;right:8%;height:11%;border-radius:40px;background:var(--ambre);display:grid;place-items:center;font-weight:600;font-size:max(15px,.85em);letter-spacing:0}
+.cloche.joue .boule{background:#fff}
+
+@media (max-width:1000px){
+  .lanternes{grid-template-columns:1fr 1fr}
+  .creatif,.conv,.traineau-zone{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .lanternes{grid-template-columns:1fr}
+  .zones,.places{grid-template-columns:1fr}.c-en-haut{grid-template:none/1fr}.c-en-haut .objet{max-width:100%}
+  .regl span{display:none}.regl{padding:4px 12px}
+  .ic{width:126px}.menuwin .liste{grid-template-columns:1fr}
+  .consigne,.retour{flex-wrap:wrap}.retour span{flex:1 1 200px}.retour .btn{width:100%}.barre .heure{display:none}
+  .cloches{gap:3px}.cloche .boule{left:0;right:0}
+}
+</style>
+</head>
+<body>
+<canvas id="ciel" aria-hidden="true"></canvas>
+<div id="app">
+  <div class="reglages" role="group" aria-label="Réglages">
+    <span class="nom" id="nomCapsule"></span>
+    <button class="regl" id="rSon" type="button"></button>
+    <button class="regl" id="rAdapte" type="button"></button>
+    <button class="regl" id="rCalme" type="button"></button>
+  </div>
+  <div class="profs" id="profs" hidden></div>
+  <main id="scene"></main>
+  <div class="lecteur" id="annonce" role="status" aria-live="polite"></div>
+  <footer>Romain Blanchard, professeur de Technologie</footer>
+</div>
+<script>
+"use strict";
+/* ═══════════ Outils ═══════════ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ech=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const simple=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").trim().toLowerCase();
+const typo=s=>String(s).replace(/ ([?!:;»])/g," $1").replace(/« /g,"« ").replace(/(\d) (\d{3})/g,"$1 $2").replace(/(\d) (o|Ko|Mo|Go)\b/g,"$1 $2");
+const nb=n=>String(n).replace(/\B(?=(\d{3})+$)/g," ");
+const OCT={o:1,Ko:1e3,Mo:1e6,Go:1e9}, poids=t=>t[0]*OCT[t[1]], taille=t=>nb(t[0])+" "+t[1];
+const remplir=(t,o)=>t.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const params=new URLSearchParams(location.search), PROF=params.get("prof")==="1";
+
+/* Hasard déterministe : même prénom = même parcours */
+function hasard(cle){let h=2166136261;for(const c of simple(etat.prenom)+"|"+cle){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function melange(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pioche=(a,r)=>a[Math.floor(r()*a.length)];
+
+/* ═══════════ État. Le prénom reste en mémoire : il n'est jamais enregistré ni envoyé ═══════════ */
+const CLE="noel6e_progres";
+const etat={prenom:"",ouvert:false,fait:[],ambiance:"nuit",adapte:false,muet:false,calme:matchMedia("(prefers-reduced-motion: reduce)").matches,finalVu:false};
+try{const s=JSON.parse(sessionStorage.getItem(CLE)||"{}");
+  for(const k of ["ouvert","ambiance","adapte","muet","finalVu"])if(k in s&&typeof s[k]===typeof etat[k])etat[k]=s[k];
+  if(Array.isArray(s.fait))etat.fait=s.fait.filter(n=>[1,2,3,4].includes(n));
+  if(!["nuit","foret","village"].includes(etat.ambiance))etat.ambiance="nuit"}catch(e){}
+if(params.get("mode")==="adapte")etat.adapte=true;
+function garder(){try{const {prenom,calme,...s}=etat;sessionStorage.setItem(CLE,JSON.stringify(s))}catch(e){}}
+const obligatoires=()=>etat.adapte?[1,2,4]:[1,2,3,4];
+const prochain=()=>obligatoires().find(n=>!etat.fait.includes(n));
+
+/* ═══════════ Dessins (SVG maison) ═══════════ */
+const page=(c,d)=>`<path d="M9 3h21l10 10v32H9z" fill="#fff" stroke="#0c2233" stroke-width="2"/><path d="M30 3v10h10" fill="#dbe9f0" stroke="#0c2233" stroke-width="2"/><rect x="5" y="27" width="32" height="14" rx="3" fill="${c}"/>${d}`;
+const ext=(t,c,s="")=>page(c,`${s}<text x="21" y="38" text-anchor="middle" font-family="Verdana" font-weight="700" font-size="10.5" fill="#fff">${t}</text>`);
+const ICO={
+ navigateur:'<circle cx="24" cy="24" r="20" fill="#1f7fb5" stroke="#fff" stroke-width="2"/><ellipse cx="24" cy="24" rx="9" ry="20" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M4 24h40M8 14h32M8 34h32" stroke="#fff" stroke-width="2.5"/>',
+ explorateur:'<path d="M3 11h16l4 5h22v25H3z" fill="#e0a12b" stroke="#fff" stroke-width="2"/><path d="M3 21h42v20H3z" fill="#ffd375"/><path d="M15 41v-9h18v9" fill="#2a7dab"/>',
+ dossier:'<path d="M3 11h16l4 5h22v25H3z" fill="#d18f1c"/><path d="M3 20h42v21H3z" fill="#ffd375"/>',
+ texte:'<rect x="5" y="4" width="38" height="40" rx="5" fill="#2456a8" stroke="#fff" stroke-width="2"/><path d="M13 14h22M13 21h22M13 28h22M13 35h13" stroke="#fff" stroke-width="3.5"/>',
+ dessin:'<path d="M24 5c13 0 20 8 20 17 0 8-7 9-12 8-5 0-4 5-2 8 1 3-2 6-7 5C11 42 4 34 4 24 4 13 12 5 24 5z" fill="#f6e3c5" stroke="#0c2233" stroke-width="2"/><circle cx="14" cy="20" r="4" fill="#a3203a"/><circle cx="24" cy="13" r="4" fill="#0d5947"/><circle cx="34" cy="19" r="4" fill="#1f7fb5"/><circle cx="14" cy="31" r="4" fill="#d18f1c"/>',
+ calcul:'<rect x="8" y="3" width="32" height="42" rx="5" fill="#455c6d" stroke="#fff" stroke-width="2"/><rect x="13" y="8" width="22" height="9" fill="#cdeccf"/><g fill="#fff"><rect x="13" y="21" width="6" height="5"/><rect x="21" y="21" width="6" height="5"/><rect x="29" y="21" width="6" height="5" fill="#ffce73"/><rect x="13" y="29" width="6" height="5"/><rect x="21" y="29" width="6" height="5"/><rect x="29" y="29" width="6" height="12" fill="#ffce73"/><rect x="13" y="36" width="14" height="5"/></g>',
+ musique:'<rect x="4" y="4" width="40" height="40" rx="9" fill="#a3203a" stroke="#fff" stroke-width="2"/><path d="M19 33V14l16-4v19" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="15" cy="33" r="5" fill="#fff"/><circle cx="31" cy="29" r="5" fill="#fff"/>',
+ meteo:'<rect x="4" y="4" width="40" height="40" rx="9" fill="#4d9cc4" stroke="#fff" stroke-width="2"/><circle cx="31" cy="17" r="7" fill="#ffce73"/><path d="M12 32a7 7 0 0 1 2-13 9 9 0 0 1 17 3 5 5 0 0 1 2 10z" fill="#fff"/><path d="M16 36v4M24 36v4M32 36v4" stroke="#fff" stroke-width="3"/>',
+ horloge:'<circle cx="24" cy="24" r="20" fill="#f1f7fa" stroke="#0d5947" stroke-width="5"/><path d="M24 11v14l9 6" fill="none" stroke="#0c2233" stroke-width="4" stroke-linecap="round"/>',
+ video:'<rect x="3" y="9" width="42" height="30" rx="6" fill="#5b3a86" stroke="#fff" stroke-width="2"/><path d="M19 16l14 8-14 8z" fill="#fff"/>',
+ docx:ext(".docx","#2456a8",'<path d="M14 11h11M14 17h19M14 22h19" stroke="#2456a8" stroke-width="2.5"/>'),
+ jpg:ext(".jpg","#0d5947",'<circle cx="17" cy="11" r="3" fill="#d18f1c"/><path d="M12 24l8-9 5 5 4-3 6 7z" fill="#0d5947"/>'),
+ mp3:ext(".mp3","#a3203a",'<path d="M20 21v-11l9-2v10" fill="none" stroke="#a3203a" stroke-width="2.5"/><circle cx="18" cy="21" r="3" fill="#a3203a"/><circle cx="27" cy="18" r="3" fill="#a3203a"/>'),
+ mp4:ext(".mp4","#5b3a86",'<path d="M17 9l13 7-13 7z" fill="#5b3a86"/>'),
+ pdf:ext(".pdf","#8a4a00",'<path d="M16 13v-5h12v5M14 13h18v9H14zM18 19h10v5H18z" fill="none" stroke="#8a4a00" stroke-width="2.4"/>'),
+ txt:ext(".txt","#455c6d",'<path d="M14 11h11M14 17h19M14 22h12" stroke="#455c6d" stroke-width="2.5"/>'),
+ lettre:'<rect x="3" y="10" width="42" height="29" rx="3" fill="#fff" stroke="#0c2233" stroke-width="2"/><path d="M4 12l20 15 20-15" fill="none" stroke="#0c2233" stroke-width="2"/><circle cx="24" cy="27" r="6" fill="#a3203a"/>',
+ cadeau:'<rect x="6" y="19" width="36" height="25" fill="#a3203a"/><rect x="4" y="13" width="40" height="9" fill="#c8324a"/><path d="M21 13h6v31h-6z" fill="#ffce73"/><path d="M24 13C16 13 13 4 18 4s6 9 6 9 1-9 6-9 2 9-6 9z" fill="none" stroke="#d18f1c" stroke-width="3"/>',
+ ecran:'<rect x="3" y="6" width="42" height="28" rx="3" fill="#153b57"/><rect x="7" y="10" width="34" height="17" fill="#8fc0cd"/><path d="M7 27h34v4H7z" fill="#ffce73"/><path d="M19 34h10l3 8H16z" fill="#455c6d"/>',
+ entrepot:'<path d="M3 20L24 6l21 14v24H3z" fill="#8f4a2a"/><path d="M1 20L24 4l23 16-3 4L24 10 4 24z" fill="#fff" stroke="#7f9bab"/><rect x="13" y="25" width="22" height="19" fill="#ffce73"/><path d="M13 31h22M13 37h22" stroke="#8f4a2a" stroke-width="2"/>',
+ balance:'<path d="M24 8v32M12 42h24M8 14h32" stroke="#153b57" stroke-width="4" stroke-linecap="round"/><path d="M2 28l7-13 7 13zM32 28l7-13 7 13z" fill="#ffce73" stroke="#153b57" stroke-width="2"/>',
+ disque:'<rect x="3" y="12" width="42" height="25" rx="4" fill="#9fb2bf" stroke="#fff" stroke-width="2"/><path d="M8 29h23" stroke="#0c2233" stroke-width="3"/><circle cx="38" cy="29" r="3" fill="#0d5947"/>',
+ perso:'<circle cx="24" cy="14" r="10" fill="#ffce73" stroke="#fff" stroke-width="2"/><path d="M5 45c0-13 8-18 19-18s19 5 19 18z" fill="#ffce73" stroke="#fff" stroke-width="2"/>',
+ commun:'<g fill="#cfe6ef" stroke="#153b57" stroke-width="1.5"><circle cx="11" cy="17" r="7"/><path d="M1 43c0-11 4-16 10-16s10 5 10 16z"/><circle cx="37" cy="17" r="7"/><path d="M27 43c0-11 4-16 10-16s10 5 10 16z"/><circle cx="24" cy="13" r="8" fill="#fff"/><path d="M12 45c0-13 5-20 12-20s12 7 12 20z" fill="#fff"/></g>',
+ pc:'<rect x="3" y="6" width="42" height="28" rx="3" fill="#dbe9f0"/><rect x="7" y="10" width="34" height="20" fill="#153b57" stroke="#fff"/><path d="M19 34h10l3 8H16z" fill="#dbe9f0"/>',
+ nuage:'<path d="M12 40a11 11 0 0 1 0-22 14 14 0 0 1 26-2 12 12 0 0 1 0 24z" fill="#fff" stroke="#7f9bab" stroke-width="2"/>',
+ windows:'<path d="M4 4h18v18H4zM26 4h18v18H26zM4 26h18v18H4zM26 26h18v18H26z" fill="#7ad0ff"/>',
+ etoile:'<path d="M24 3l6 14 15 1-12 10 4 15-13-8-13 8 4-15L3 18l15-1z" fill="#ffce73" stroke="#6a4500" stroke-width="2"/>',
+ magie:'<path d="M6 43L30 19" stroke="#8f4a2a" stroke-width="6" stroke-linecap="round"/><path d="M34 3l2 8 8 2-8 3-2 8-3-8-8-3 8-2zM13 5l1 5 5 1-5 2-1 5-2-5-5-2 5-1zM40 28l1 5 5 1-5 2-1 5-2-5-5-2 5-1z" fill="#ffce73" stroke="#6a4500" stroke-width="1"/>',
+ voix:'<path d="M5 18h9l12-10v32L14 30H5z" fill="currentColor"/><path d="M32 16c4 4 4 12 0 16M37 10c8 8 8 20 0 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+ muet:'<path d="M5 18h9l12-10v32L14 30H5z" fill="currentColor"/><path d="M32 17l13 14M45 17L32 31" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+ ampoule:'<path d="M24 4a15 15 0 0 1 9 27v5H15v-5A15 15 0 0 1 24 4z" fill="#ffce73" stroke="#6a4500" stroke-width="2"/><path d="M17 40h14M19 45h10" stroke="#0c2233" stroke-width="3"/>',
+ oui:'<circle cx="24" cy="24" r="21" fill="#0d5947"/><path d="M13 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+ cherche:'<circle cx="20" cy="20" r="14" fill="#fff" stroke="#8a4a00" stroke-width="5"/><path d="M31 31l12 12" stroke="#8a4a00" stroke-width="7" stroke-linecap="round"/>',
+ aide:'<circle cx="24" cy="15" r="6" fill="currentColor"/><path d="M6 24h36M24 24v10M24 33l-9 11M24 33l9 11" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>',
+ calme:'<path d="M14 8v32M34 8v32" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>',
+ note:'<path d="M19 35V10l20-4v24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="13" cy="35" r="7" fill="currentColor"/><circle cx="33" cy="30" r="7" fill="currentColor"/>',
+ flocon:'<path d="M24 3v42M6 13l36 22M42 13L6 35M17 6l7 7 7-7M17 42l7-7 7 7M5 21l9-2-3-9M43 27l-9 2 3 9M43 21l-9-2 3-9M5 27l9 2-3 9" fill="none" stroke="currentColor" stroke-width="3"/>'
+};
+const ico=(n,c="")=>`<svg viewBox="0 0 48 48" class="${c}" aria-hidden="true">${ICO[n]||""}</svg>`;
+const FLECHE='<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#fff" stroke="#0c2233" stroke-width="1.5"/><path d="M7 17L16 8M9 7h8v8" fill="none" stroke="#1557a0" stroke-width="3"/></svg>';
+
+/* ═══════════ Son : boîte à musique (Web Audio), mélodies du domaine public ═══════════ */
+const Son={ctx:null,sortie:null,morceau:null,minuteur:0,
+ pret(){try{if(!this.ctx){this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.sortie=this.ctx.createGain();this.sortie.connect(this.ctx.destination)}
+   if(this.ctx.state==="suspended")this.ctx.resume();this.sortie.gain.value=etat.muet?0:.55;return true}catch(e){return false}},
+ tinte(midi,quand=0,vol=.3,dest){if(!this.ctx)return;const c=this.ctx,t=c.currentTime+quand,f=440*2**((midi-69)/12);
+   [[1,1,1.5],[3,.22,.5],[5.4,.07,.2]].forEach(([m,v,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*m;
+     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+     o.connect(g).connect(dest||this.sortie);o.start(t);o.stop(t+d+.05)})},
+ stop(){clearTimeout(this.minuteur);if(this.morceau){const m=this.morceau;this.morceau=null;try{m.gain.cancelScheduledValues(0);m.gain.setTargetAtTime(0,this.ctx.currentTime,.12);setTimeout(()=>m.disconnect(),900)}catch(e){}}},
+ jouer(nom,apres){this.stop();if(!this.pret())return;const {tempo,notes}=AIRS[nom],g=this.ctx.createGain();g.connect(this.sortie);this.morceau=g;
+   let t=.1;for(const [n,d] of notes){if(n){this.tinte(n+12,t,.26,g);if(d>=1)this.tinte(n-12,t,.1,g)}t+=d*60/tempo}
+   this.minuteur=setTimeout(()=>{if(this.morceau===g&&apres)apres()},(t+.8)*1000)},
+ effet(n){if(!this.pret())return;({prend:()=>this.tinte(84,0,.12),pose:()=>{this.tinte(76,0,.2);this.tinte(83,.09,.2)},
+   cherche:()=>{this.tinte(64,0,.16);this.tinte(62,.14,.14)},carillon:()=>[72,76,79,84,79,84,88,91].forEach((m,i)=>this.tinte(m,i*.13,.28))})[n]()}
+};
+const air=s=>s.split(" ").map(x=>{const [n,d]=x.split(":");return[+n,+d]});
+const AIRS={
+ // « Vive le vent » et « Jingle Bells » : même air (Pierpont, 1857)
+ vent:{tempo:176,notes:air("64:1 64:1 64:2 64:1 64:1 64:2 64:1 67:1 60:1.5 62:.5 64:4 65:1 65:1 65:1.5 65:.5 65:1 64:1 64:1 64:.5 64:.5 64:1 62:1 62:1 64:1 62:2 67:2 64:1 64:1 64:2 64:1 64:1 64:2 64:1 67:1 60:1.5 62:.5 64:4 65:1 65:1 65:1.5 65:.5 65:1 64:1 64:1 64:.5 64:.5 67:1 67:1 65:1 62:1 60:4")},
+ divin:{tempo:126,notes:air("60:1 65:1 65:1 69:.5 65:.5 60:1 65:1 65:2 65:1 65:.5 67:.5 69:1 70:.5 69:.5 67:1 65:1 67:1 60:1 60:1 65:1 65:1 69:.5 65:.5 60:1 65:1 65:2 65:1 65:.5 67:.5 69:1 70:.5 69:.5 67:1 72:1 65:2")},
+ sapin:{tempo:100,notes:air("60:.5 65:.75 65:.25 65:1 67:.5 69:.75 69:.25 69:1 69:.5 67:.5 69:.5 70:1 64:1 67:1 65:1 0:.5 72:.5 72:.5 69:.5 74:1 72:.5 72:.75 70:.25 70:1 70:.5 70:.5 67:.5 72:1 70:.5 70:.75 69:.25 69:1 60:.5 65:.75 65:.25 65:1 67:.5 69:.75 69:.25 69:1 69:.5 67:.5 69:.5 70:1 64:1 67:1 65:2")}
+};
+const AIR_AMBIANCE={nuit:"vent",foret:"sapin",village:"divin"};
+
+/* ═══════════ Voix du navigateur : le prénom n'est jamais lu (une voix peut être distante) ═══════════ */
+const pourVoix=t=>t.replace(/\s/g," ").replace(/↗/g,"").replace(/☰/g,"menu").replace(/\.(docx|jpg|mp3|mp4|pdf|txt)\b/g,(_,e)=>" point "+e.split("").join(" "))
+  .replace(/\b([CPT]):/g,"$1").replace(/(\d) (?=\d{3})/g,"$1").replace(/\bKo\b/g,"kilo-octets").replace(/\bMo\b/g,"mégaoctets").replace(/\bGo\b/g,"gigaoctets").replace(/(\d|,) o\b/g,"$1 octets").replace(/^o,/,"octets,").replace(/puis o\./,"puis octets.").replace(/_/g," ")
+  .replace(/×/g,"multiplié par").replace(/[«»]/g,"").replace(/\p{Extended_Pictographic}/gu,"");
+function parler(t){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(pourVoix(t));u.lang="fr-FR";u.rate=.92;
+  const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("fr"));u.voice=v.find(x=>x.localService)||v[0]||null;speechSynthesis.speak(u)}
+const taire=()=>{if("speechSynthesis"in window)speechSynthesis.cancel()};
+const lireAuto=t=>{if(etat.adapte&&!etat.muet)parler(t)};
+function annoncer(t){$("#annonce").textContent="";setTimeout(()=>$("#annonce").textContent=t,40)}
+
+/* ═══════════ Scène dessinée ═══════════ */
+const Ciel=(()=>{
+ const cv=$("#ciel"),g=cv.getContext("2d");let W=0,H=0,couches={},cle="",tPrec=0,tFinal=-1,tVol=-1,flocons=[],feux=[],dernierFeu=0,points=[],camera=0;
+ const lum=[0,0,0,0,0]; // intensité 1..4 de chaque élément rallumé
+ const COUL=["#ffce73","#ff6b6b","#7be0b0","#7cc8ff","#f3a6ff"];
+ const alea=s=>()=>{s=s*16807%2147483647;return s/2147483647};
+ const perle={};function lueur(c,cx,x,y,r,a){if(!perle[c]){const p=document.createElement("canvas");p.width=p.height=64;const q=p.getContext("2d"),d=q.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,"#fff");d.addColorStop(.16,c);d.addColorStop(.4,c+"55");d.addColorStop(1,c+"00");q.fillStyle=d;q.fillRect(0,0,64,64);perle[c]=p}
+   cx.globalAlpha=Math.max(0,Math.min(1,a));cx.drawImage(perle[c],x-r,y-r,2*r,2*r)}
+ const echelle=(w,h)=>Math.min(h/800,w/1100);
+ function sol(cx,w,h){const s=echelle(w,h);cx.setTransform(s,0,0,s,w/2,h)}
+ function toile(w,h,f,transp){const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"),w,h);return c}
+ const PALETTE={nuit:["#050f22","#123660","#3f6f93"],foret:["#04141a","#0e3a42","#3e7d7a"],village:["#100f2a","#2c2f62","#8a6f94"]};
+ function dessineCiel(cx,w,h,amb){const d=cx.createLinearGradient(0,0,0,h*.75),p=PALETTE[amb];d.addColorStop(0,p[0]);d.addColorStop(.6,p[1]);d.addColorStop(1,p[2]);cx.fillStyle=d;cx.fillRect(0,0,w,h);
+   const r=alea(77),n=amb==="nuit"?260:130;cx.fillStyle="#fff";for(let i=0;i<n;i++){cx.globalAlpha=.25+r()*.7;const t=.5+r()*1.4;cx.beginPath();cx.arc(r()*w,r()*h*.62,t,0,7);cx.fill()}cx.globalAlpha=1;
+}
+ const posLune=(w,h)=>[w*.84,h*.22,Math.min(h*.115,w*.09)];
+ function lune(cx,w,h){const [x,y,r]=posLune(w,h);let d=cx.createRadialGradient(x,y,r*.8,x,y,r*3);d.addColorStop(0,"#fff4d055");d.addColorStop(1,"#fff4d000");cx.fillStyle=d;cx.fillRect(x-3*r,y-3*r,6*r,6*r);
+   cx.fillStyle="#fbf3d8";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.fillStyle="#e6dbb7";for(const [a,b,c] of[[-.35,-.2,.2],[.3,.25,.26],[.15,-.45,.12],[-.2,.45,.13]]){cx.beginPath();cx.arc(x+a*r,y+b*r,c*r,0,7);cx.fill()}}
+ function colline(cx,pts,c1,c2,haut){const d=cx.createLinearGradient(0,-haut,0,0);d.addColorStop(0,c1);d.addColorStop(1,c2);cx.fillStyle=d;cx.beginPath();cx.moveTo(-2600,60);cx.lineTo(-2600,pts[0][1]);
+   for(let i=0;i<pts.length-1;i++){const [x,y]=pts[i],[X,Y]=pts[i+1];cx.quadraticCurveTo(x,y,(x+X)/2,(y+Y)/2)}cx.lineTo(2600,pts.at(-1)[1]);cx.lineTo(2600,60);cx.fill()}
+ function sapin(cx,x,y,t,c="#0f3a35",neige=true){for(let i=0;i<4;i++){const w=t*(.5-.1*i),b=y-t*(.1+.24*i),s=b-t*.36;cx.fillStyle=c;cx.beginPath();cx.moveTo(x,s);cx.quadraticCurveTo(x+w*.35,b-t*.08,x+w,b);cx.quadraticCurveTo(x+w*.5,b+t*.05,x,b+t*.02);cx.quadraticCurveTo(x-w*.5,b+t*.05,x-w,b);cx.quadraticCurveTo(x-w*.35,b-t*.08,x,s);cx.fill();
+   if(neige){cx.fillStyle="#d5e6ef";cx.beginPath();cx.moveTo(x,s);cx.quadraticCurveTo(x+w*.25,b-t*.12,x+w*.62,b-t*.045);cx.quadraticCurveTo(x+w*.3,b-t*.05,x+w*.12,b-t*.1);cx.quadraticCurveTo(x-w*.1,b-t*.06,x-w*.4,b-t*.08);cx.quadraticCurveTo(x-w*.18,b-t*.14,x,s);cx.fill()}}
+   cx.fillStyle="#3b2418";cx.fillRect(x-t*.045,y-t*.08,t*.09,t*.1)}
+ function maisonnette(cx,x,y,l,c,allume){const h=l*.62;cx.fillStyle=c;cx.fillRect(x,y-h,l,h);cx.fillStyle="#e3eff5";cx.beginPath();cx.moveTo(x-l*.12,y-h+4);cx.lineTo(x+l/2,y-h-l*.55);cx.lineTo(x+l*1.12,y-h+4);cx.fill();cx.fillStyle=allume;for(const k of[.18,.58])cx.fillRect(x+l*k,y-h*.7,l*.22,h*.34)}
+ const M={x:-470,y:-262,l:430,h:140}; // atelier
+ const T={x:150,y:-250,t:330};        // grand sapin
+ function paysage(cx,w,h,amb){sol(cx,w,h);
+   colline(cx,[[-2600,-380],[-900,-430],[-640,-520],[-380,-400],[-60,-470],[240,-390],[560,-500],[860,-410],[1400,-460],[2600,-380]],"#4f7c97","#274f6a",520);
+   if(amb==="foret"){const r=alea(9);for(let i=0;i<64;i++){const x=-1500+i*47+r()*30;sapin(cx,x,-285-r()*28,110+r()*120,i%2?"#0c302f":"#134440")}}
+   if(amb==="village"){[[-1180,80],[-980,96],[-760,84],[-30,92],[300,86],[430,104],[610,82],[760,98],[960,90],[1180,80]].forEach(([x,l],i)=>maisonnette(cx,x,-296+(i%3)*6,l,["#5b3a4a","#43506b","#6a4638"][i%3],"#233246"));
+     cx.fillStyle="#4a4f6b";cx.fillRect(520,-450,44,160);cx.fillStyle="#e3eff5";cx.beginPath();cx.moveTo(512,-448);cx.lineTo(542,-540);cx.lineTo(572,-448);cx.fill()}
+   if(amb==="nuit")[[-1150,130],[-1060,170],[-720,150],[640,160],[740,120],[900,180],[1050,140]].forEach(([x,t])=>sapin(cx,x,-275,t,"#123f46"));
+   colline(cx,[[-2600,-250],[-900,-310],[-500,-268],[-100,-262],[260,-290],[700,-262],[1200,-310],[2600,-260]],"#cfe2ec","#87acc2",310);
+   // atelier
+   const {x,y,l,h:ha}=M;cx.fillStyle="#4a2b1d";cx.fillRect(x,y-ha,l,ha);cx.strokeStyle="#321b11";cx.lineWidth=3;for(let i=1;i<7;i++){cx.beginPath();cx.moveTo(x,y-i*20);cx.lineTo(x+l,y-i*20);cx.stroke()}
+   cx.fillStyle="#6d4a39";cx.fillRect(x+320,y-ha-150,42,90);cx.fillStyle="#eaf4f9";cx.beginPath();cx.roundRect(x+313,y-ha-160,56,18,9);cx.fill();
+   cx.fillStyle="#2e1a13";cx.beginPath();cx.moveTo(x-34,y-ha+10);cx.lineTo(x+50,y-ha-96);cx.lineTo(x+l-50,y-ha-96);cx.lineTo(x+l+34,y-ha+10);cx.fill();
+   cx.fillStyle="#eaf4f9";cx.beginPath();cx.moveTo(x-38,y-ha+2);cx.quadraticCurveTo(x+12,y-ha-60,x+44,y-ha-106);cx.quadraticCurveTo(x+l/2,y-ha-122,x+l-44,y-ha-106);cx.quadraticCurveTo(x+l-12,y-ha-60,x+l+38,y-ha+2);
+   for(let i=0;i<9;i++){const X=x+l+38-(i+.5)*(l+76)/9,X2=x+l+38-(i+1)*(l+76)/9;cx.quadraticCurveTo(X,y-ha+(i%2?22:8),X2,y-ha-2)}cx.fill();
+   // pignon central et horloge
+   cx.fillStyle="#4a2b1d";cx.beginPath();cx.moveTo(x+140,y-ha);cx.lineTo(x+215,y-ha-112);cx.lineTo(x+290,y-ha);cx.fill();cx.strokeStyle="#f4fafd";cx.lineWidth=17;cx.lineJoin="round";cx.lineCap="round";cx.beginPath();cx.moveTo(x+132,y-ha+2);cx.lineTo(x+215,y-ha-118);cx.lineTo(x+298,y-ha+2);cx.stroke();
+   cx.fillStyle="#1b2c3a";for(const a of[28,90,308,370]){cx.beginPath();cx.roundRect(x+a,y-104,44,56,5);cx.fill();cx.strokeStyle="#8a5a3c";cx.lineWidth=5;cx.stroke()}cx.beginPath();cx.arc(x+215,y-ha-40,19,0,7);cx.fill();cx.stroke();
+   cx.fillStyle="#7c1f30";cx.beginPath();cx.roundRect(x+183,y-92,64,94,[32,32,0,0]);cx.fill();cx.strokeStyle="#b98a5f";cx.lineWidth=5;cx.stroke();cx.fillStyle="#ffce73";cx.beginPath();cx.arc(x+234,y-40,4,0,7);cx.fill();
+   cx.fillStyle="#6d4a39";cx.fillRect(x-112,y-90,10,96);cx.fillStyle="#dfb98c";cx.beginPath();cx.roundRect(x-166,y-112,118,40,6);cx.fill();cx.fillStyle="#f4fafd";cx.beginPath();cx.roundRect(x-170,y-120,126,12,6);cx.fill();cx.fillStyle="#3a1f14";cx.font="800 24px Lexend,Verdana";cx.textAlign="center";cx.fillText("Atelier",x-107,y-82);
+   cx.fillStyle="#eaf4f9";cx.beginPath();cx.ellipse(x+80,y+4,130,15,0,0,7);cx.ellipse(x+350,y+4,130,15,0,0,7);cx.fill();
+   sapin(cx,T.x,T.y,T.t,"#11473d");cx.fillStyle="#e3eff6";cx.beginPath();cx.ellipse(T.x,T.y+2,90,14,0,0,7);cx.fill();
+   // neige au premier plan
+   colline(cx,[[-2600,-170],[-800,-205],[-420,-160],[0,-190],[420,-165],[820,-210],[2600,-170]],"#f0f7fb","#a9c5d6",210);cx.setTransform(1,0,0,1,0,0)}
+ function guirlandes(cx,w,h,amb){sol(cx,w,h);const {x,y,l,h:ha}=M;cx.globalCompositeOperation="lighter";
+   for(const a of[28,90,308,370]){lueur("#ffb347",cx,x+a+22,y-76,95,.5);cx.globalAlpha=1;cx.fillStyle="#ffc660";cx.fillRect(x+a+3,y-101,38,50)}
+   cx.fillStyle="#ffc660";cx.beginPath();cx.arc(x+215,y-ha-40,16,0,7);cx.fill();cx.globalCompositeOperation="source-over";cx.globalAlpha=1;
+   cx.strokeStyle="#4a2b1d";cx.lineWidth=3;for(const a of[28,90,308,370]){cx.beginPath();cx.moveTo(x+a+22,y-101);cx.lineTo(x+a+22,y-51);cx.moveTo(x+a+3,y-76);cx.lineTo(x+a+41,y-76);cx.stroke()}
+   cx.globalCompositeOperation="lighter";for(let i=0;i<=30;i++){const k=i/30;lueur(COUL[i%5],cx,x-34+k*(l+68),y-ha+10+Math.abs(Math.sin(k*Math.PI*6))*16,15,1)}
+   for(let i=0;i<=8;i++){const k=i/8;lueur(COUL[i%5],cx,x+132+83*k,y-ha+2-120*k,13,1);lueur(COUL[(i+2)%5],cx,x+298-83*k,y-ha+2-120*k,13,1)}
+   cx.globalAlpha=1;cx.setTransform(1,0,0,1,0,0)}
+ function boules(cx,w,h,amb){sol(cx,w,h);cx.globalCompositeOperation="lighter";const {x,y,t}=T;let n=0;lueur("#ffce73",cx,x,y-t*.45,t*.75,.28);
+   for(let e=0;e<8;e++){const b=y-t*(.1+.12*e),la=t*(.43-.052*e);for(let i=0;i<=6-Math.floor(e/2);i++){const k=i/(6-Math.floor(e/2))*2-1;lueur(COUL[n++%5],cx,x+k*la*.85,b-(1-k*k)*-8,13,1)}}
+   lueur("#ffce73",cx,x,y-t*1.18,46,1);cx.globalCompositeOperation="source-over";cx.globalAlpha=1;cx.fillStyle="#fff3c4";cx.beginPath();for(let i=0;i<10;i++){const r=i%2?9:22,a=i*Math.PI/5-Math.PI/2;cx.lineTo(x+r*Math.cos(a),y-t*1.18+r*Math.sin(a))}cx.fill();
+   if(amb==="village"){cx.fillStyle="#ffc660";[[-1180,80],[-980,96],[-760,84],[-30,92],[300,86],[430,104],[610,82],[760,98],[960,90],[1180,80]].forEach(([X,L],i)=>{const Y=-296+(i%3)*6,Hh=L*.62;for(const k of[.18,.58])cx.fillRect(X+L*k,Y-Hh*.7,L*.22,Hh*.34)})}
+   cx.setTransform(1,0,0,1,0,0)}
+ function aurore(cx,w,h,t,a){cx.save();cx.globalCompositeOperation="lighter";const pas=5,n=Math.ceil(w/pas);for(const [b,c,v,hh] of[[.3,"#3dffb0",.00021,.26],[.23,"#57c8ff",.00016,.2],[.36,"#c08bff",.00012,.15]]){for(let i=0;i<=n;i++){const k=i/n,y=h*(b+.05*Math.sin(k*7+t*v*3)+.03*Math.sin(k*17-t*v*5)),H2=h*hh*(.7+.3*Math.sin(k*23+t*v*9));
+     const key=c+Math.round(h*hh);if(!perle[key])perle[key]=toile(1,64,q=>{const d=q.createLinearGradient(0,0,0,64);d.addColorStop(0,c+"00");d.addColorStop(.75,c+"70");d.addColorStop(1,c+"00");q.fillStyle=d;q.fillRect(0,0,1,64)});
+     cx.globalAlpha=a*(.62+.3*Math.sin(k*11+t*v*6));cx.drawImage(perle[key],i*pas,Math.round(y-H2),pas,Math.round(H2))}}cx.restore()}
+ function renne(cx,x,y,s,c,ph){cx.save();cx.translate(x,y);cx.scale(s,s);cx.fillStyle=cx.strokeStyle=c;cx.lineCap="round";cx.lineJoin="round";cx.beginPath();cx.ellipse(0,0,25,11,-.05,0,7);cx.fill();
+   cx.lineWidth=11;cx.beginPath();cx.moveTo(17,-3);cx.lineTo(29,-21);cx.stroke();cx.beginPath();cx.ellipse(37,-25,12,6.5,.25,0,7);cx.fill();
+   cx.lineWidth=4.5;const k=Math.sin(ph)*9;for(const [a,b,d] of[[16,20+k,8],[12,10-k,8],[-16,-24-k,7],[-19,-30+k,7]]){cx.beginPath();cx.moveTo(a,6);cx.lineTo((a+b)/2+4,17);cx.lineTo(b,27+d*.2);cx.stroke()}
+   cx.lineWidth=2.6;cx.beginPath();cx.moveTo(31,-30);cx.quadraticCurveTo(22,-42,30,-54);cx.moveTo(26,-42);cx.lineTo(17,-47);cx.moveTo(33,-31);cx.quadraticCurveTo(34,-44,43,-51);cx.moveTo(36,-43);cx.lineTo(47,-41);cx.stroke();cx.beginPath();cx.moveTo(-24,-4);cx.lineTo(-31,-9);cx.lineWidth=5;cx.stroke();cx.restore()}
+ function attelage(cx,x,y,s,ph,ombre,ang=0){cx.save();cx.translate(x,y);cx.rotate(ang);cx.scale(s,s);const c=ombre?"#10192e":"#5a3926",R=ombre?"#10192e":"#a3203a",O=ombre?"#10192e":"#ffce73",V=ombre?"#10192e":"#0d5947",P=ombre?"#10192e":"#f5dcc3",B=ombre?"#10192e":"#fff";
+   cx.strokeStyle=ombre?c:"#8a6a3c";cx.lineWidth=2;cx.beginPath();cx.moveTo(45,2);cx.lineTo(250,-6);cx.stroke();renne(cx,115,0,.95,c,ph);renne(cx,180,-3,.95,c,ph+1.6);renne(cx,245,-6,.95,c,ph+3.1);
+   if(!ombre){cx.fillStyle="#ff5a5a";cx.beginPath();cx.arc(291,-29,4.5,0,7);cx.fill()}
+   cx.fillStyle=V;cx.beginPath();cx.ellipse(-38,-30,30,28,0,0,7);cx.fill();cx.fillStyle=R;cx.beginPath();cx.ellipse(4,-24,20,25,0,0,7);cx.fill();cx.fillStyle=P;cx.beginPath();cx.arc(7,-53,11,0,7);cx.fill();cx.fillStyle=B;cx.beginPath();cx.ellipse(11,-44,10,11,0,0,7);cx.fill();cx.fillStyle=R;cx.beginPath();cx.moveTo(-5,-58);cx.lineTo(18,-60);cx.quadraticCurveTo(4,-82,-18,-70);cx.fill();cx.fillStyle=B;cx.beginPath();cx.arc(-18,-69,5,0,7);cx.fill();
+   cx.fillStyle=R;cx.beginPath();cx.moveTo(-74,-34);cx.quadraticCurveTo(-58,-10,-20,-14);cx.lineTo(24,-12);cx.quadraticCurveTo(44,-12,46,-34);cx.quadraticCurveTo(58,8,20,14);cx.lineTo(-46,14);cx.quadraticCurveTo(-74,8,-74,-34);cx.fill();
+   cx.strokeStyle=O;cx.lineWidth=5;cx.lineCap="round";cx.beginPath();cx.moveTo(-72,27);cx.lineTo(40,27);cx.quadraticCurveTo(62,26,58,8);cx.moveTo(-38,14);cx.lineTo(-42,27);cx.moveTo(14,14);cx.lineTo(18,27);cx.stroke();cx.restore()}
+ function preparer(){const k=[W,H,etat.ambiance].join();if(k===cle)return;cle=k;couches={ciel:toile(W,H,(c,w,h)=>dessineCiel(c,w,h,etat.ambiance)),lune:toile(W,H,lune),sol:toile(W,H,(c,w,h)=>paysage(c,w,h,etat.ambiance)),eteint:toile(W,H,(c,w,h)=>{paysage(c,w,h,etat.ambiance);c.globalCompositeOperation="source-atop";c.fillStyle="#061626a6";c.fillRect(0,0,w,h)}),g1:toile(W,H,(c,w,h)=>guirlandes(c,w,h,etat.ambiance)),g2:toile(W,H,(c,w,h)=>boules(c,w,h,etat.ambiance))};
+   const r=alea(5);flocons=Array.from({length:130},()=>[r()*W,r()*H,1+r()*2.6,r()*6]);if(tFinal>=0)ecrire()}
+ // « Joyeux Noël PRÉNOM ! » en ampoules
+ function ecrire(){points=[];const lignes=[["Joyeux Noël",W*.04,H*.185,W*.62,H*.15],[etat.prenom+" !",W*.04,H*.4,W*.7,H*.25]];lignes.forEach(([txt,x,y,lm,hm],li)=>{const c=document.createElement("canvas");c.width=W;c.height=H;const q=c.getContext("2d",{willReadFrequently:true});let f=hm;q.font=`800 ${f}px Lexend,Verdana`;const m=q.measureText(txt).width;f=Math.min(f,f*lm/m);q.font=`800 ${f}px Lexend,Verdana`;q.textBaseline="middle";q.fillStyle="#fff";q.fillText(txt,x,y);
+     const pas=Math.max(4,f/17),m0=Math.ceil(pas*2),x0=Math.floor(x-m0),y0=Math.max(0,Math.floor(y-f*.75)),lw=Math.ceil(q.measureText(txt).width+2*m0),lh=Math.ceil(f*1.5),d=q.getImageData(0,0,W,H).data;
+     points.push({x:x0,y:y0,c:toile(lw,lh,o=>{for(let Y=y0;Y<y0+lh&&Y<H;Y+=pas)for(let X=x-4;X<x0+lw&&X<W;X+=pas)if(d[(Math.round(Y)*W+Math.round(X))*4+3]>120)lueur(li?"#ffb01f":"#7cc8ff",o,X-x0,Y-y0,pas*1.35,1)})})})}
+ function feu(t,x,y,c,fige){const n=56,v=Math.min(W,H)*.00021;const p=[];for(let i=0;i<n;i++){const a=i/n*6.283,k=(i%3===0?.55:i%3===1?.8:1);p.push([Math.cos(a)*v*k,Math.sin(a)*v*k])}feux.push({t,x,y,c,p,fige})}
+ function image(t){
+   const dt=Math.min(60,Math.max(0,t-tPrec));tPrec=t;preparer();const bouge=!etat.calme&&(!etat.adapte||tFinal>=0||ecranCourant==="reussite");
+   for(let i=1;i<5;i++){const but=etat.fait.includes(i)||tFinal>=0?1:0;lum[i]=bouge?lum[i]+(but-lum[i])*Math.min(1,dt/700):but}
+   const T0=bouge?t:4000;g.globalAlpha=1;g.drawImage(couches.ciel,0,0);
+   if(lum[3]>.02)aurore(g,W,H,T0,lum[3]);g.globalAlpha=1;{const [x,y,q]=posLune(W,H),a=Math.max(0,Math.floor(x-3*q)),b=Math.max(0,Math.floor(y-3*q)),l=Math.min(W-a,Math.ceil(6*q)),k=Math.min(H-b,Math.ceil(6*q));g.drawImage(couches.lune,a,b,l,k,a,b,l,k)};
+   const but=(tFinal>=0?.17:["carte","reussite"].includes(ecranCourant)?-.08:0)*H;camera=bouge?camera+(but-camera)*Math.min(1,dt/600):but;const dy=Math.round(camera);
+   const s=echelle(W,H),X=u=>W/2+u*s,Y=u=>H+u*s+dy;
+   if(tFinal>=0){const e=t-tFinal;
+     // traîneau devant la lune
+     const [lx,ly,lr]=posLune(W,H);const sc=lr/135;if(bouge){const k=((e%38000)-1500)/11000;if(k>0&&k<1.15){const x=-W*.1+k*W*1.2;attelage(g,x,ly+lr*.1+Math.sin(k*9)*lr*.12+(1-k)*H*.08,sc,t/110,true,-.06)}}else attelage(g,lx-lr*.85,ly+lr*.15,sc*.95,0,true,-.06);}
+   g.globalAlpha=1;g.drawImage(couches.sol,0,dy);if(lum[1]<.98){g.globalAlpha=1-lum[1];g.drawImage(couches.eteint,0,dy)}
+   if(dy<0){g.globalAlpha=1;g.fillStyle=lum[1]>.5?"#a9c5d6":"#3f5567";g.fillRect(0,H+dy-1,W,1-dy)}
+   g.globalAlpha=lum[1];if(lum[1]>.02)g.drawImage(couches.g1,0,dy);g.globalAlpha=lum[2];if(lum[2]>.02)g.drawImage(couches.g2,0,dy);g.globalAlpha=1;
+   if(tFinal>=0){const e=t-tFinal;points.forEach((l,li)=>{const k=bouge?Math.min(1,Math.max(0,(e-(li?4200:900))/2600)):1,L=Math.round(l.c.width*k);if(L>0){g.globalAlpha=bouge?.9+.1*Math.sin(t/600+li*2):1;g.drawImage(l.c,0,0,L,l.c.height,l.x,l.y,L,l.c.height)}});g.globalAlpha=1}
+   // traîneau au sol, en vol, ou parti
+   if(tFinal<0){if(!etat.fait.includes(4))attelage(g,X(345),Y(-236),s*.92,0,false);
+     else if(tVol>=0&&bouge){const k=(t-tVol-700)/6500;if(k<1.2){const u=Math.max(0,k);attelage(g,X(345)+u*u*W*.5,Y(-236)-Math.pow(u,1.4)*H*.62,s*(.92-.35*Math.min(1,u)),t/90,false,-.38*Math.min(1,u*3))}}
+     else if(!bouge)attelage(g,W*.62,H*.2,s*.6,1,false,-.2)}
+   // fumée et neige
+   if(lum[1]>.1&&bouge){g.fillStyle="#cfdfe9";for(let i=0;i<6;i++){const k=((t/5200+i/6)%1);g.globalAlpha=.22*(1-k)*lum[1];g.beginPath();g.arc(X(M.x+341)+Math.sin(k*5+i)*14*s+k*50*s,Y(M.y-M.h-170)-k*130*s,(9+k*26)*s,0,7);g.fill()}}
+   if(lum[2]>.02){g.fillStyle="#fff";for(const f of flocons){if(bouge){f[1]+=dt*.022*f[2];f[0]+=Math.sin(t/1600+f[3])*.25;if(f[1]>H){f[1]=-6;f[0]=Math.random()*W}}g.globalAlpha=lum[2]*.85;g.beginPath();g.arc(f[0],f[1],f[2],0,7);g.fill()}}
+   // feux d'artifice doux : éclosion lente, jamais plus d'un départ par seconde, aucun éclair plein écran
+   if(tFinal>=0){const e=t-tFinal;if(bouge&&e>6500&&t-dernierFeu>(e<95000?1150:5200)){dernierFeu=t;feu(t,W*(.1+Math.random()*.8),H*(.08+Math.random()*.36),COUL[Math.floor(Math.random()*5)])}
+     g.save();g.globalCompositeOperation="lighter";feux=feux.filter(f=>f.fige||t-f.t<3400);for(const f of feux){const a=f.fige?1500:t-f.t,d=1500*(1-Math.exp(-a/900)),op=f.fige?.8:Math.min(1,a/350)*Math.max(0,1-a/3400);for(const [vx,vy] of f.p)for(let q=0;q<3;q++){const D=d*(1-q*.09);lueur(f.c,g,f.x+vx*D,f.y+vy*D+a*a*.0000045*H/700*(1-q*.1),(7-q*1.8)*Math.max(.8,s),op*(1-q*.3))}}g.restore()}
+   g.globalAlpha=1}
+ let cache=false,dernier=0,demande=false;
+ function boucle(t){if(etat.calme&&!demande){requestAnimationFrame(boucle);return}demande=false;const pas=cache?250:30;if(t-dernier>=pas||etat.calme){dernier=t;image(t)}requestAnimationFrame(boucle)}
+ function taille_(){const k=Math.min(1,1600/innerWidth);W=cv.width=Math.max(320,Math.round(innerWidth*k));H=cv.height=Math.max(300,Math.round(innerHeight*k));maj()}
+ function maj(){demande=true;if(etat.calme&&W)image(performance.now())}
+ addEventListener("resize",taille_);
+ return{demarrer(){taille_();requestAnimationFrame(boucle);document.fonts&&document.fonts.ready.then(()=>{cle="";maj()})},maj,
+  discret(v){cache=v},decoller(){tVol=performance.now();maj()},
+  final(){tFinal=performance.now();feux=[];dernierFeu=0;tVol=-1;preparer();ecrire();if(etat.calme)[[.12,.5,0],[.33,.1,1],[.55,.52,2],[.72,.47,3],[.94,.48,4]].forEach(([x,y,c])=>feu(tFinal,W*x,H*y,COUL[c],true));maj()},
+  finFinal(){tFinal=-1;feux=[];maj()},enFinal:()=>tFinal>=0,
+  // décor réutilisé par la carte de vœux
+  decor(cx,w,h,amb){const c=cx.canvas;dessineCiel(cx,w,h,amb);aurore(cx,w,h,4000,.6);for(const f of[paysage,guirlandes,boules])cx.drawImage(toile(w,h,(q,a,b)=>f(q,a,b,amb)),0,0);attelage(cx,w*.47,h*.27,w/2900,1,false,-.12);const r=alea(31);cx.fillStyle="#fff";for(let i=0;i<150;i++){cx.globalAlpha=.8;cx.beginPath();cx.arc(r()*w,r()*h,1.5+r()*3.5,0,7);cx.fill()}cx.globalAlpha=1}}
+})();
+
+/* ═══════════ Réglages permanents ═══════════ */
+function majReglages(){
+  document.body.classList.toggle("adapte",etat.adapte);document.body.classList.toggle("calme",etat.calme);
+  const r=(id,i,t,p)=>{const b=$(id);b.innerHTML=ico(i)+`<span>${t}</span>`;b.setAttribute("aria-pressed",p);b.setAttribute("aria-label",t);b.title=t};
+  r("#rSon",etat.muet?"muet":"voix","Couper le son",etat.muet);r("#rAdapte","aide","Version adaptée",etat.adapte);r("#rCalme","calme","Moins d'animations",etat.calme);
+  if(Son.sortie)Son.sortie.gain.value=etat.muet?0:.55}
+$("#rSon").onclick=()=>{etat.muet=!etat.muet;if(etat.muet)taire();else Son.pret();garder();majReglages()};
+$("#rCalme").onclick=()=>{etat.calme=!etat.calme;majReglages();if(Ciel.enFinal()&&ecranCourant==="final")Ciel.final();Ciel.maj()};
+$("#rAdapte").onclick=()=>{etat.adapte=!etat.adapte;garder();majReglages();annoncer(etat.adapte?"Version adaptée activée":"Version standard activée");
+  if(ecranCourant==="defi")ouvrirDefi(defiCourant.n,0);else if(ecranCourant==="carte")ecranCarte();else if(ecranCourant==="reussite")ecranReussite(defiCourant.n)};
+
+/* ═══════════ Écrans ═══════════ */
+const scene=$("#scene");let ecranCourant="",defiCourant=null;
+let surCtrlS=null;
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&ecranCourant==="defi"){e.preventDefault();if(surCtrlS)surCtrlS()}});
+function afficher(nom,html){surCtrlS=null;ecranCourant=nom;$("#profs").hidden=!PROF||nom==="final";fermerMenu();taire();scene.innerHTML=html;$("#nomCapsule").textContent=["verrou","prenom","final"].includes(nom)?"":"L'Atelier du Père Noël en panne";Ciel.discret(["defi","creatif"].includes(nom));Ciel.maj();scrollTo(0,0);
+  const h=$("[data-titre]",scene);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+const boutonEcoute=`<button class="ecoute" type="button" data-ecoute>${ico("voix")}Écouter</button>`;
+scene.addEventListener("click",e=>{const b=e.target.closest("[data-ecoute]");if(b){const z=b.closest("[data-a-lire]");parler(z.dataset.aLire)}});
+
+function ecranVerrou(){
+  afficher("verrou",`<div class="accueil" data-a-lire="L'atelier du Père Noël est en panne. Attends le signal du professeur, puis écris le mot magique.">
+    <h1 data-titre>L'Atelier du Père Noël est en panne</h1>
+    <p>Tout est éteint. Attends le signal du professeur, puis écris le mot magique.</p>
+    <form id="f"><label class="champ">Mot magique<input id="mot" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30"></label>
+    <div class="msg" id="m" role="status"></div><div class="rangee"><button class="btn fort">Ouvrir l'atelier</button>${boutonEcoute}</div></form></div>`);
+  $("#mot").focus();
+  $("#f").onsubmit=e=>{e.preventDefault();if(simple($("#mot").value)===simple(MOT_MAGIQUE)){etat.ouvert=true;garder();Son.pret();Son.effet("carillon");ecranPrenom()}
+    else{$("#m").textContent="La porte ne s'ouvre pas encore. Attends le signal et vérifie l'orthographe du mot.";$("#mot").select()}}}
+
+function ecranPrenom(){
+  const repris=etat.fait.length;
+  afficher("prenom",`<div class="accueil" data-a-lire="Écris ton prénom, choisis ton décor, puis entre dans l'atelier. Ton prénom reste sur cet ordinateur.">
+    <h1 data-titre>Les lutins ont besoin de toi</h1>
+    <form id="f"><label class="champ">Ton prénom<input id="pre" autocomplete="off" spellcheck="false" maxlength="18" required></label>
+    <fieldset><legend>Ton décor</legend><div class="choix">${[["nuit","Nuit étoilée"],["foret","Forêt"],["village","Village"]].map(([k,t])=>`<label><input type="radio" name="amb" value="${k}" ${etat.ambiance===k?"checked":""}>${t}</label>`).join("")}</div></fieldset>
+    ${repris?`<p><b>Une partie est déjà commencée sur cet onglet.</b> <button type="button" class="btn petit" id="zero">Repartir de zéro</button></p>`:""}
+    <div class="rangee"><button class="btn fort">${repris?"Reprendre la partie":"Entrer dans l'atelier"}</button>${boutonEcoute}</div>
+    <p style="margin:0;font-size:max(16px,.82em)">Ton prénom reste dans cette page. Il n'est ni enregistré, ni envoyé.</p></form></div>`);
+  if(PROF)$("#pre").value="Prof";$("#pre").focus();
+  $$("[name=amb]").forEach(i=>i.onchange=()=>{etat.ambiance=i.value;garder();Ciel.maj()});
+  if(repris)$("#zero").onclick=()=>{etat.fait=[];etat.finalVu=false;garder();ecranPrenom()};
+  $("#f").onsubmit=e=>{e.preventDefault();const p=$("#pre").value.replace(/\s+/g," ").trim();if(!p){$("#pre").value="";$("#pre").focus();return}
+    etat.prenom=p[0].toUpperCase()+p.slice(1);Son.pret();Son.jouer(AIR_AMBIANCE[etat.ambiance]);ecranCarte()}}
+
+function ecranCarte(){
+  Ciel.finFinal();const suite=prochain(),fini=!suite;
+  const t=fini?"L'atelier brille. Tout est prêt pour le grand final !":etat.fait.length?"Choisis la suite du voyage.":"L'atelier est éteint. Réussis un défi pour rallumer la première lumière.";
+  afficher("carte",`<div class="bas"><section class="bandeau" data-a-lire="${ech(t)}"><div class="rangee"><h2 data-titre style="flex:1 1 300px">${ech(typo(t))}</h2>${fini?`<button class="btn fort" id="fin">Lancer le grand final</button>${etat.finalVu?'<button class="btn" id="bon">Atelier créatif</button>':""}`:`<button class="btn fort" id="go">Commencer le défi ${suite}</button>`}${boutonEcoute}</div><ol class="lanternes">${[1,2,3,4].map(n=>{const d=CONTENU.defis[n],fait=etat.fait.includes(n),lib=etat.adapte&&n===3,ouvert=fait||n===suite||lib||(fini);
+    return`<li><button type="button" class="lanterne ${fait?"fait":n===suite?"a-toi":""}" data-n="${n}" ${ouvert?"":"disabled"}>${ico(d.picto)}<b>${n}. ${ech(d.nom)}</b><small>${fait?"✓ Allumé, rejouer":n===suite?"À toi : "+ech(d.but.toLowerCase()):lib?"Facultatif":"Pas encore ouvert"}</small></button></li>`}).join("")}</ol></section></div>`);
+  $$(".lanterne").forEach(b=>b.onclick=()=>ouvrirDefi(+b.dataset.n,0));
+  if(fini){$("#fin").onclick=ecranFinal;if($("#bon"))$("#bon").onclick=()=>ecranCreatif("flocon")}else $("#go").onclick=()=>ouvrirDefi(suite,0);
+  lireAuto(t)}
+
+/* ── Moteur commun des défis : une suite d'écrans, une consigne par écran ── */
+const FABRIQUES={};
+function ouvrirDefi(n,niv){Son.stop();defiCourant={n,niv,i:0,ecrans:FABRIQUES[n](niv)};montrerEcran()}
+function montrerEcran(){
+  const D=defiCourant,d=CONTENU.defis[D.n],E=D.ecrans[D.i],c=typo(E.consigne);let idx=0,fini=false;
+  afficher("defi",`<section class="panneau"><div class="p-tete"><h2>${D.n}. ${ech(d.nom)}</h2>${etat.adapte?"":`<div class="niv" role="group" aria-label="Niveau">${CONTENU.niveaux.map((x,i)=>`<button type="button" data-niv="${i}" aria-pressed="${i===D.niv}">${ico(["etoile","cadeau","magie"][i])}${ech(x)}</button>`).join("")}</div>`}</div>
+    <div class="consigne" data-a-lire="${ech(E.consigne)}"><h3 data-titre>${ech(c)}</h3>${boutonEcoute}</div>
+    <div class="jeu" id="jeu"></div>
+    <div class="retour" id="ret">${ico("ampoule")}<span>${ech(typo(E.accueil||"Prends ton temps. Tu peux essayer autant de fois que tu veux."))}</span></div>
+    <div class="p-pied"><div class="rangee"><button class="btn petit" id="ind">${ico("ampoule")}Un indice</button></div><div class="rangee"><button class="btn petit" id="car">Retour à l'atelier</button><button class="btn petit" id="pas">Passer ce défi</button></div></div></section>`);
+  const dire=(t,k,i)=>{const r=$("#ret");r.className="retour "+(k||"");r.innerHTML=ico(i||(k==="ok"?"oui":k==="non"?"cherche":"ampoule"))+`<span>${ech(typo(t))}</span>`;annoncer(t);lireAuto(t)};
+  const api={info:t=>dire(t),non:t=>{if(!fini){dire(t,"non");Son.effet("cherche")}},bien:t=>{if(!fini){dire(t,"ok");Son.effet("pose")}},
+    ok:t=>{if(fini)return;fini=true;dire(t,"ok");Son.effet("pose");$("#ind").disabled=true;const b=document.createElement("button");b.className="btn fort";b.id="suite";b.textContent=D.i<D.ecrans.length-1?"Continuer":"Allumer !";
+      b.onclick=()=>{if(b.disabled)return;b.disabled=true;if(D.i<D.ecrans.length-1){D.i++;montrerEcran()}else gagner(D.n)};$("#ret").append(b);b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})},get fini(){return fini}};
+  const jeu=E.monter($("#jeu"),api)||{};
+  $("#ind").onclick=()=>{const t=E.indices[Math.min(idx,E.indices.length-1)];idx++;dire(t);if(idx>=E.indices.length&&jeu.montrer)jeu.montrer();if(idx<E.indices.length)$("#ind").lastChild.textContent="Un autre indice"};
+  $("#car").onclick=ecranCarte;$("#pas").onclick=()=>gagner(D.n,true);
+  $$("[data-niv]").forEach(b=>b.onclick=()=>ouvrirDefi(D.n,+b.dataset.niv));
+  lireAuto(E.consigne)}
+function gagner(n,passe){const neuf=!etat.fait.includes(n);if(neuf)etat.fait.push(n);garder();if(n===4&&neuf)Ciel.decoller();ecranReussite(n,passe);Son.effet("carillon")}
+function ecranReussite(n,passe){
+  const d=CONTENU.defis[n],suite=prochain(),niv=defiCourant.niv,plus=!passe&&!etat.adapte&&niv<2;defiCourant.n=n;
+  const t=(passe?"Les lutins ont terminé pour toi. ":"")+d.gagne;
+  afficher("reussite",`<div class="bas"><section class="bandeau" data-a-lire="${ech(t+" À retenir : "+d.retenir)}"><h2 data-titre>${ech(typo(t))}</h2><p style="margin:.5em 0"><b>À retenir :</b> ${ech(typo(d.retenir))}</p>
+    <div class="rangee">${suite?`<button class="btn fort" id="s">Défi ${suite} : ${ech(CONTENU.defis[suite].nom)}</button>`:'<button class="btn fort" id="s">Lancer le grand final</button>'}
+    ${plus?`<button class="btn" id="p">${ico(["etoile","cadeau","magie"][niv+1])}Rejouer au niveau ${ech(CONTENU.niveaux[niv+1])}</button>`:""}<button class="btn" id="c">Voir l'atelier</button>${boutonEcoute}</div></section></div>`);
+  $("#s").onclick=()=>suite?ouvrirDefi(suite,0):ecranFinal();if(plus)$("#p").onclick=()=>ouvrirDefi(n,niv+1);$("#c").onclick=ecranCarte;lireAuto(t+" À retenir : "+d.retenir)}
+
+/* ── Glisser (souris, doigt) : partagé par le bureau et les zones ── */
+function glissable(el,{cible,lacher}){
+  el.addEventListener("pointerdown",e=>{if(e.button!==0)return;const x0=e.clientX,y0=e.clientY,R=el.getBoundingClientRect();let f=null,sous=null;
+    const bouge=ev=>{if(!f){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;f=el.cloneNode(true);f.removeAttribute("id");f.classList.add("fantome");f.style.width=R.width+"px";f.style.height=R.height+"px";document.body.append(f);el.classList.add("en-vol");fermerMenu();Son.effet("prend")}
+      f.style.left=R.left+ev.clientX-x0+"px";f.style.top=R.top+ev.clientY-y0+"px";const c=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(cible)||null;if(c!==sous){sous?.classList.remove("survol");c?.classList.add("survol");sous=c}};
+    const fin=ev=>{removeEventListener("pointermove",bouge);removeEventListener("pointerup",fin);removeEventListener("pointercancel",fin);sous?.classList.remove("survol");if(f){f.remove();el.classList.remove("en-vol");
+        const stop=c=>{c.stopPropagation();c.preventDefault()};addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),0);if(sous&&ev.type==="pointerup")lacher(sous)}};
+    addEventListener("pointermove",bouge);addEventListener("pointerup",fin);addEventListener("pointercancel",fin)})}
+
+/* ── Zones de dépôt : glisser, ou cliquer l'objet puis la zone, ou clavier ──
+   items : {id, html, dans} ; zones : {id, tete, interdite} ; poser(item,zone) → true (reste) ou false (revient) */
+function plateau(hote,{items,zones,quai,poser,api,classe="zones",reprise}){
+  hote.insertAdjacentHTML("beforeend",`${quai===false?"":`<div class="quai" data-quai aria-label="Objets à ranger"></div>`}<div class="${classe}" style="--nz:${zones.length}">${zones.map(z=>`<section class="zone ${z.interdite?"interdite":""}" ${z.interdite?"":`data-zone="${z.id}"`} data-z="${z.id}">${z.interdite?`<div class="zone-tete">${z.tete}</div>`:`<button type="button" class="zone-tete">${z.tete}</button>`}<div class="zone-liste"></div></section>`).join("")}</div>`);
+  const ou=id=>id?$(`[data-z="${id}"] .zone-liste`,hote):$("[data-quai]",hote);let choisi=null;
+  const choisir=b=>{choisi?.setAttribute("aria-pressed","false");choisi=b;b?.setAttribute("aria-pressed","true");hote.classList.toggle("prete",!!b)};
+  const tenter=(b,z)=>{const it=items.find(i=>i.id===b.dataset.id);choisir(null);if(api.fini)return;if(it.dans===z){return}if(poser(it,z)){it.dans=z;ou(z).append(b);if(it.fixe){b.classList.add("fixe");b.disabled=true}}if(!api.fini){const n=$$(".objet:not([disabled])",hote)[0];(b.disabled?n:b)?.focus({preventScroll:true})}};
+  items.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="objet";b.dataset.id=it.id;b.innerHTML=it.html;b.setAttribute("aria-pressed","false");ou(it.dans).append(b);
+    glissable(b,{cible:"[data-zone],[data-quai]",lacher:z=>{if(z.dataset.zone)tenter(b,z.dataset.zone);else if(reprise&&it.dans&&!api.fini){it.dans=null;ou(null).append(b);reprise()}}});
+    b.onclick=e=>{if(api.fini)return;e.stopPropagation();if(reprise&&it.dans){it.dans=null;choisir(null);ou(null).append(b);b.focus();reprise();return}
+      if(choisi===b){choisir(null);return}if(choisi&&it.dans&&b.closest("[data-zone]")&&choisi.closest("[data-zone]")!==b.closest("[data-zone]")){tenter(choisi,it.dans);return}
+      choisir(b);Son.effet("prend");annoncer("Objet choisi. Choisis maintenant sa place.");if(e.detail===0)$("[data-zone]:not(:has([aria-pressed=true])) .zone-tete",hote)?.focus()}});
+  $$("[data-zone]",hote).forEach(z=>z.onclick=()=>{if(choisi)tenter(choisi,z.dataset.zone);else if(!api.fini)api.info("Choisis d'abord un objet, puis clique ici pour le déposer.")});
+  hote.addEventListener("keydown",e=>{if(e.key==="Escape"&&choisi){const b=choisi;choisir(null);b.focus()}});
+  return{montrer(id){$(`[data-z="${id}"]`,hote)?.classList.add("halo")}}}
+
+/* ── Menu contextuel ── */
+let menuOuvert=null;
+function fermerMenu(retour){if(menuOuvert){const m=menuOuvert;menuOuvert=null;m.el.remove();if(retour&&m.origine?.isConnected)m.origine.focus()}}
+function ouvrirMenu(x,y,lignes,origine,titre){fermerMenu();const m=document.createElement("div");m.className="ctx";m.setAttribute("role","menu");m.setAttribute("aria-label",titre);
+  const peindre=L=>{m.innerHTML="";L.forEach(l=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");b.innerHTML=`<span>${ech(l.t)}</span>${l.sous?"<span aria-hidden='true'>▸</span>":""}`;b.dataset.act=l.a||"sous";b.onclick=()=>{if(l.sous){peindre(l.sous);$("button",m).focus();placer()}else{fermerMenu(true);l.f()}};m.append(b)})};
+  const placer=()=>{const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(x,innerWidth-r.width-8))+"px";m.style.top=Math.max(6,Math.min(y,innerHeight-r.height-8))+"px"};
+  peindre(lignes);document.body.append(m);placer();menuOuvert={el:m,origine};$("button",m).focus({preventScroll:true});
+  m.onkeydown=e=>{const b=$$("button",m),i=b.indexOf(document.activeElement);if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();b[(i+(e.key==="ArrowDown"?1:b.length-1))%b.length].focus()}if(e.key==="Escape"||e.key==="Tab"){e.preventDefault();fermerMenu(true)}}}
+addEventListener("pointerdown",e=>{if(menuOuvert&&!menuOuvert.el.contains(e.target))fermerMenu()},true);
+addEventListener("resize",()=>fermerMenu());
+
+/* ═══════════ DÉFI 1 : le bureau simulé ═══════════ */
+FABRIQUES[1]=niv=>{
+  const C=CONTENU.defi1,conf=etat.adapte?C.adapte:C.niveaux[niv],A=etat.adapte,r=hasard("d1"+(A?"a":niv)),P=melange(Object.keys(CONTENU.programmes),r),prog=CONTENU.programmes;
+  const [e1,e2,det,garde,rac1,rac2,autre,m1,m2]=P,nRac=conf.etapes.filter(x=>x==="raccourci").length;
+  const B={barre:melange([det,garde],r),menu:melange(A?[rac1,autre]:[rac1,rac2,m1,m2],r),ouvert:false,trouves:new Set(),
+    bureau:melange([...(A?[e1]:[e1,e2,autre]).map(id=>({id,prog:id})),...melange(CONTENU.elementsSansFleche,r).slice(0,conf.sansFleche).map((x,i)=>({id:"x"+i,nom:x.nom,ico:x.ico}))],r)};
+  const modele=melange([garde,e1,e2],r);let ie=0,ir=0;
+  let etapes=conf.etapes.map(t=>t==="epingler"?{t,p:[e1,e2][ie++]}:t==="detacher"?{t,p:det}:t==="raccourci"?{t,p:[rac1,rac2][ir++]}:{t});
+  const debut=etapes.filter(x=>["epingler","detacher"].includes(x.t));etapes=[...melange(debut,r),...etapes.filter(x=>!debut.includes(x))];
+  return etapes.map(E=>({
+    consigne:remplir(C.textes[E.t+(conf.parRole&&E.p?"Role":"")],E.p?prog[E.p]:{}),
+    accueil:E.t==="raccourci"?"Les programmes sont rangés dans le menu Windows.":E.t.startsWith("fleche")?"Observe bien chaque icône.":"Clic droit, ou bouton ☰ de l'icône : le menu s'ouvre.",
+    indices:C.indices[E.t.replace("Tous","")],
+    monter(h,api){let choisi=null;
+      const vignette=(zone,id,nom,ic,raccourci,trouve)=>`<div class="ic ${choisi===zone+id?"choisi":""} ${trouve?"trouve":""}" data-zo="${zone}" data-id="${id}"><button type="button" class="i" aria-label="${ech(nom)}${zone==="barre"?", barre des tâches":""}${trouve?", raccourci trouvé":""}" ${zone==="barre"?`title="${ech(nom)}"`:""}><span class="pic">${ico(ic,"g")}${raccourci?FLECHE:""}</span>${zone==="barre"?"":`<span>${ech(nom)}</span>`}</button>${E.t.startsWith("fleche")||!(id in prog)&&zone==="bureau"&&!B.bureau.find(b=>b.id===id).prog?"":`<button type="button" class="m" aria-label="Menu de ${ech(nom)}">☰</button>`}</div>`;
+      const progDe=(z,id)=>z==="bureau"?B.bureau.find(b=>b.id===id).prog:id;
+      function peindre(foc){const dedans=h.contains(document.activeElement),st=foc||(document.activeElement?.closest?.(".ic")?.dataset.id);
+        h.innerHTML=(E.t==="modele"?`<div class="modele">Le modèle : <span class="b">${modele.map(p=>`<span role="img" aria-label="${ech(prog[p].nom)}">${ico(p)}</span>`).join("")}</span><span>(l'ordre ne compte pas)</span></div>`:"")+
+        `<div class="bureau"><div class="icones">${B.bureau.map(b=>vignette("bureau",b.id,b.prog?prog[b.prog].nom:b.nom,b.prog||b.ico,!!b.prog,B.trouves.has(b.id))).join("")}</div>
+        ${B.ouvert?`<div class="menuwin" role="group" aria-label="Menu Windows"><h4>Tous les programmes</h4><div class="liste">${B.menu.map(p=>vignette("menu",p,prog[p].nom,p)).join("")}</div></div>`:""}
+        <div class="barre" data-barre><button type="button" class="win" aria-label="Menu Windows" aria-expanded="${B.ouvert}" title="Menu Windows">${ico("windows")}</button>${B.barre.map(p=>vignette("barre",p,prog[p].nom,p)).join("")}<span class="heure">23:59<br>24/12</span></div></div>`;
+        $(".win",h).onclick=()=>{if(api.fini)return;B.ouvert=!B.ouvert;peindre();$(B.ouvert?".menuwin .i":".win",h).focus()};
+        $$(".ic",h).forEach(v=>{const z=v.dataset.zo,id=v.dataset.id,b=$(".i",v),menu=(x,y,o)=>{if(!api.fini)contexte(z,id,x,y,o)};
+          v.oncontextmenu=e=>{e.preventDefault();const R=b.getBoundingClientRect();menu(e.clientX||R.left+20,e.clientY||R.top+30,b)};
+          const m=$(".m",v);if(m)m.onclick=()=>{const R=m.getBoundingClientRect();menu(R.left,R.bottom,m)};
+          b.onclick=e=>{if(api.fini)return;if(E.t.startsWith("fleche")){fleche(z,id);return}const R=b.getBoundingClientRect();if(e.detail===0){menu(R.left+20,R.top+40,b);return}
+            choisi=z+id;$$(".ic",h).forEach(q=>q.classList.toggle("choisi",q===v));api.info("Clic gauche : l'icône est sélectionnée. Pour ouvrir son menu, fais un clic droit (ou clique sur ☰).")};
+          if(z==="bureau"&&progDe(z,id)&&!E.t.startsWith("fleche"))glissable(b,{cible:"[data-barre]",lacher:()=>{if(!api.fini)agir("epingler",z,id)}})});
+        if(dedans)((st&&$(`.ic[data-id="${CSS.escape(st)}"] .i`,h))||$(".win",h)).focus({preventScroll:true})}
+      function contexte(z,id,x,y,o){const p=progDe(z,id),nom=p?prog[p].nom:B.bureau.find(b=>b.id===id).nom,L=(t,a)=>({t,a,f:()=>agir(a,z,id)});let lignes;
+        if(!p)lignes=[L("Ouvrir","ouvrir"),L("Renommer","renommer")];
+        else if(z==="barre")lignes=[L("Détacher de la barre des tâches","detacher"),L("Ouvrir","ouvrir")];
+        else{lignes=[L("Ouvrir","ouvrir"),L("Épingler à la barre des tâches","epingler")];if(z==="menu")lignes=[...(A?[]:lignes),{t:"Envoyer vers",sous:[L("Bureau (créer un raccourci)","raccourci"),L("Clé USB","usb")]},...(A?[lignes[0]]:[])];else if(!A)lignes.push(L("Renommer","renommer"))}
+        ouvrirMenu(x,y,lignes,o,"Menu de "+nom)}
+      function agir(a,z,id){if(api.fini)return;const p=progDe(z,id),n=p&&prog[p].nom;
+        if(a==="ouvrir")return api.info("Le programme s'ouvre, puis se referme. Dans ce menu, cherche une autre ligne.");
+        if(a==="renommer")return api.info("Cette icône a déjà un bon nom. Cherche une autre ligne du menu.");
+        if(a==="usb")return api.non("La clé USB emporterait une copie. Ici, on veut l'icône sur le bureau.");
+        if(E.t==="modele"){if(a==="epingler"){if(B.barre.includes(p))return api.info("« "+n+" » est déjà dans la barre.");B.barre.push(p)}else if(a==="detacher")B.barre=B.barre.filter(q=>q!==p);else return api.info("Pour l'instant, occupe-toi de la barre des tâches.");
+          peindre();const ok=B.barre.length===modele.length&&modele.every(q=>B.barre.includes(q));return ok?api.ok("La barre correspond au modèle. Le chef des lutins retrouve ses outils !"):api.bien("C'est fait. Compare encore avec le modèle.")}
+        if(a!==E.t)return api.non(E.t==="detacher"?"On veut détacher une icône : regarde dans la barre, tout en bas.":E.t==="raccourci"?"On veut un raccourci sur le bureau : passe par le menu Windows, puis « Envoyer vers ».":"On veut épingler : choisis une icône du bureau, puis « Épingler ».");
+        if(p!==E.p)return api.non("« "+n+" » sert à "+prog[p].role+". Ce n'est pas celui que l'on cherche.");
+        if(a==="epingler"){B.barre.push(p);peindre();api.ok("« "+n+" » est épinglé : un seul clic suffira pour l'ouvrir.")}
+        if(a==="detacher"){B.barre=B.barre.filter(q=>q!==p);peindre();api.ok("« "+n+" » est détaché. Le programme existe toujours, seule son icône a quitté la barre.")}
+        if(a==="raccourci"){B.bureau.push({id:"r"+p,prog:p});B.ouvert=false;peindre();api.ok("Le raccourci de « "+n+" » est sur le bureau. Regarde le coin de son icône !")}}
+      function fleche(z,id){if(z!=="bureau")return api.info("Cherche parmi les grandes icônes du bureau.");const b=B.bureau.find(q=>q.id===id);
+        if(!b.prog)return api.non("« "+b.nom+" » est rangé ici pour de vrai : pas de petit signe dans le coin. Cherche un lien vers un programme.");
+        if(B.trouves.has(id))return api.info("Celui-ci est déjà trouvé.");B.trouves.add(id);peindre(id);const reste=B.bureau.filter(q=>q.prog&&!B.trouves.has(q.id)).length;
+        if(E.t==="fleche"||!reste)api.ok("Oui ! La petite flèche ↗ montre que c'est un raccourci : un lien direct vers le programme.");else api.bien("Oui, il porte la flèche ↗. Il en reste encore.")}
+      if(E.t.startsWith("fleche")){B.trouves.clear();B.ouvert=false}peindre();
+      return{montrer(){const c=E.t==="detacher"?`[data-zo=barre][data-id="${E.p}"]`:E.t==="raccourci"?(B.ouvert?`[data-zo=menu][data-id="${E.p}"]`:".win"):E.p?`[data-zo=bureau][data-id="${E.p}"]`:E.t==="modele"?`[data-zo=barre][data-id="${det}"]`:`[data-zo=bureau]:has(.fl):not(.trouve)`;$(c,h)?.classList.add("halo")}}}}))};
+
+/* ═══════════ DÉFI 2 : les entrepôts ═══════════ */
+const teteLecteur=k=>{const l=CONTENU.lecteurs[k];return`${ico(l.ico)}<span><b>${ech(l.nom)}</b><small>${ech(l.detail)}</small></span>`};
+FABRIQUES[2]=niv=>{
+  const C=CONTENU.defi2,A=etat.adapte,conf=A?C.adapte:C.niveaux[niv],r=hasard("d2"+(A?"a":conf.liste)+(conf.depuisC?"c":"")),moitie=conf.combien/2;
+  const tous=C[conf.liste],choix=melange([...melange(tous.filter(x=>x.lieu==="P"),r).slice(0,Math.ceil(moitie)),...melange(tous.filter(x=>x.lieu==="T"),r).slice(0,Math.floor(moitie))],r);
+  const ecran=(objs,adapte)=>({consigne:adapte?C.consigneAdapte:conf.depuisC?C.consigneC:C.consigne,indices:C.indices,
+    accueil:"Fais glisser l'objet, ou clique dessus puis clique sur l'entrepôt.",
+    monter(h,api){let reste=objs.length;const items=objs.map((o,i)=>({id:"o"+i,o,fixe:true,dans:conf.depuisC&&!adapte?"C":null,html:`${ico(o.ico)}<span><b>${ech(o.nom)}</b><small>${ech(typo(o.detail))}</small></span>`}));
+      const pl=plateau(h,{api,items,quai:conf.depuisC&&!adapte?false:undefined,classe:conf.depuisC?"zones c-en-haut":"zones",zones:(conf.depuisC?["C","P","T"]:adapte?["P","T","C"]:["P","C","T"]).map(k=>({id:k,interdite:adapte&&k==="C",tete:adapte&&k==="C"?`${ico("disque")}<span><b>C: jamais</b><small>on n'y range rien au collège</small></span>`:teteLecteur(k)})),
+        poser(it,z){if(z==="C"){api.non(C.retourC);return false}if(z!==it.o.lieu){api.non(z==="P"?C.retourP:C.retourT);return false}
+          reste--;const m=z==="P"?"Bien rangé dans P: c'est ton espace à toi.":"Bien rangé dans T: toute l'équipe peut le lire.";reste?api.bien(m):api.ok(adapte?m:m+" Tout est en place, et il n'y a rien sur C:.");return true}});
+      return{montrer(){const it=items.find(i=>!i.dans||i.dans==="C");if(it){$(`[data-id=${it.id}]`,h).classList.add("halo");pl.montrer(it.o.lieu)}}}}});
+  return A?choix.map(o=>ecran([o],true)):[ecran(choix,false)]};
+
+/* ═══════════ DÉFI 3 : le poids des cadeaux ═══════════ */
+FABRIQUES[3]=niv=>{
+  const C=CONTENU.defi3,A=etat.adapte,conf=A?C.adapte:C.niveaux[niv],r=hasard("d3"+(A?"a":niv));
+  const [src,unite]=pioche(conf.conversions,r),bonsZeros=Math.round(Math.log10(OCT[src[1]]/OCT[unite])),cls=pioche(conf.classements,r),chg=pioche(conf.chargements,r),noms=melange(C.nomsCadeaux,r);
+  const convertir={consigne:remplir(C.conversion.consigne,{a:taille(src),u:unite}),indices:C.conversion.indices,accueil:"Ajoute des zéros, puis pèse pour voir si la balance est à l'équilibre.",
+    monter(h,api){let z=0;h.innerHTML=`<div class="conv"><svg viewBox="0 0 400 230" role="img" aria-label="Une balance à deux plateaux" style="width:100%;max-height:38vh"><path d="M200 60v140M140 208h120" stroke="#153b57" stroke-width="12" stroke-linecap="round"/><g class="fleau"><path d="M60 60h280" stroke="#153b57" stroke-width="10" stroke-linecap="round"/><g stroke="#153b57" stroke-width="3" fill="none"><path d="M70 60L30 130h80zM330 60l-40 70h80z"/></g><path d="M20 130h100q-10 30-50 30t-50-30zM280 130h100q-10 30-50 30t-50-30z" fill="#ffce73" stroke="#153b57" stroke-width="4"/><g transform="translate(46 82)">${ICO.cadeau}</g><g transform="translate(306 82)">${ICO.cadeau}</g></g><circle cx="200" cy="60" r="10" fill="#a3203a"/></svg>
+      <div class="machine"><div class="rangee" style="justify-content:center"><div class="nombre">${taille(src)}</div><b id="sg" class="signe">?</b><div class="nombre" id="nz" aria-live="polite"></div></div><div class="rangee" style="justify-content:center"><button class="btn" id="plus">Ajouter un zéro</button><button class="btn" id="moins">Retirer un zéro</button></div><button class="btn fort" id="peser">Peser</button></div></div>`;
+      const fl=$(".fleau",h),voir=()=>{$("#nz").innerHTML=nb(src[0]+"0".repeat(z)).replace(/0/g,(m,i)=>i>=String(src[0]).length?"<i>0</i>":m)+" "+unite;$("#sg").textContent="?";$("#moins").disabled=!z;$("#plus").disabled=z>=9};voir();fl.style.transform="rotate(-9deg)";
+      $("#plus").onclick=()=>{if(api.fini)return;z++;Son.effet("prend");voir()};$("#moins").onclick=()=>{if(api.fini)return;z--;voir()};
+      $("#peser").onclick=()=>{if(api.fini)return;const e=z-bonsZeros;$("#sg").textContent=e?"≠":"=";fl.style.transform=`rotate(${e?Math.sign(e)*9:0}deg)`;
+        if(!e)api.ok(`Équilibre parfait : ${taille(src)} = ${nb(src[0]+"0".repeat(z))} ${unite}.`);else api.non(e<0?"Le plateau de droite est trop léger : il manque des zéros.":"Le plateau de droite est trop lourd : il y a trop de zéros.")};
+      return{montrer(){$(z<bonsZeros?"#plus":z>bonsZeros?"#moins":"#peser").classList.add("halo")}}}};
+  const ranger={consigne:C.classement.consigne,indices:C.classement.indices,accueil:"Fais glisser les fichiers sur les places, ou clique sur un fichier puis sur sa place.",
+    monter(h,api){const compte={},parUnite={};for(const u in C.nomsFichiers)parUnite[u]=melange(C.nomsFichiers[u],r);
+      const items=melange(cls.map((t,i)=>{const u=t[1],n=compte[u]=(compte[u]||0)+1,nom=parUnite[u][(n-1)%parUnite[u].length];return{id:"f"+i,t,dans:null,html:`${ico(nom.split(".").pop())}<span><b>${taille(t)}</b><small>${ech(nom)}</small></span>`}}),r);
+      const verif=()=>{if(items.some(i=>!i.dans))return;const o=[...items].sort((a,b)=>a.dans-b.dans),k=o.findIndex((x,i)=>i&&poids(x.t)<poids(o[i-1].t));
+        if(k<0)api.ok("Bien aligné : "+o.map(x=>taille(x.t)).join(", puis ")+".");else api.non(`Compare les places ${k} et ${k+1} : ${taille(o[k-1].t)} et ${taille(o[k].t)}. Échange-les si besoin.`)};
+      plateau(h,{api,items,classe:"places",zones:items.map((_,i)=>({id:String(i+1),tete:`<b style="font-size:1.4em">${i+1}</b><small>${i===0?"le plus petit":i===items.length-1?"le plus grand":""}</small>`})),
+        poser(it,z){const la=items.find(i=>i.dans===z);if(la){la.dans=it.dans;$(it.dans?`[data-z="${it.dans}"] .zone-liste`:"[data-quai]",h).append($(`[data-id=${la.id}]`,h))}api.bien("Posé à la place "+z+".");it.dans=z;queueMicrotask(verif);return true}});
+      return{montrer(){const p=[...items].sort((a,b)=>poids(a.t)-poids(b.t)).find((x,i)=>x.dans!==String(i+1));if(p)$(`[data-id=${p.id}]`,h).classList.add("halo")}}}};
+  const charger={consigne:remplir(C.chargement.consigne,{n:chg.combien,c:taille(chg.capacite)}).replace("1 cadeaux","1 cadeau"),indices:C.chargement.indices,accueil:"Dépose des cadeaux dans le traîneau. Clique sur un cadeau chargé pour le reprendre.",
+    monter(h,api){const cap=poids(chg.capacite),u=chg.capacite[1],items=melange(chg.cadeaux.map((t,i)=>({id:"g"+i,t,dans:null,html:`${ico("cadeau")}<span><b>${taille(t)}</b><small>${ech(noms[i])}</small></span>`})),r);
+      const dedans=()=>items.filter(i=>i.dans),total=()=>dedans().reduce((s,i)=>s+poids(i.t),0),enU=o=>String(+(o/OCT[u]).toFixed(2)).replace(".",",")+" "+u;
+      const jauge=()=>{const t=total(),k=t/cap;$("#jg",h).innerHTML=conf.jauge?`Chargement : <b>${enU(t)}</b> sur ${taille(chg.capacite)}${t>cap?", trop lourd !":""}<div class="jauge ${t>cap?"trop":""}"><div style="width:${Math.min(100,k*100)}%"></div></div>`:`Cadeaux à bord : <b>${dedans().length}</b> sur ${chg.combien}. Additionne de tête !`};
+      const juger=()=>{jauge();const t=total(),n=dedans().length;if(t>cap)api.non("Le traîneau s'enfonce dans la neige : c'est trop lourd. Repose un cadeau sur le quai.");else if(n>=chg.combien)api.ok(`Chargement réussi : ${enU(t)} pour ${taille(chg.capacite)} au maximum.`);else api.bien("Il reste de la place. Continue !")};
+      plateau(h,{api,items,zones:[{id:"t",tete:`<svg viewBox="-85 -90 160 130" aria-hidden="true" style="width:74px;height:52px"><path d="M-74-34q16 24 54 20h44q20 0 22-20 12 42-26 48h-66q-28-6-28-48z" fill="#c8324a"/><path d="M-72 27H40q22-1 18-19M-38 14l-4 13M14 14l4 13" fill="none" stroke="#ffce73" stroke-width="6"/></svg><span><b>Traîneau</b><small>${taille(chg.capacite)} au maximum</small></span>`}],
+        poser(it){it.dans="t";queueMicrotask(juger);return true},reprise(){jauge();api.info("Cadeau reposé sur le quai.")}});
+      h.insertAdjacentHTML("beforeend",`<div id="jg" style="margin-top:8px"></div>`);jauge();
+      return{montrer(){const o=[...items].sort((a,b)=>poids(a.t)-poids(b.t)),bon=o.slice(0,chg.combien).find(i=>!i.dans),trop=total()>cap&&o.slice(chg.combien).find(i=>i.dans);const c=trop||bon;if(c)$(`[data-id=${c.id}]`,h).classList.add("halo")}}}};
+  return[convertir,ranger,charger]};
+
+/* ═══════════ DÉFI 4 : le courrier ═══════════ */
+const nomFichier=()=>(etat.prenom.normalize("NFC").replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-+|-+$/g,"")||"Lutin");
+FABRIQUES[4]=niv=>{
+  const C=CONTENU.defi4,A=etat.adapte,conf=A?C.adapte:C.niveaux[niv],r=hasard("d4"+(A?"a":niv)),types=Object.keys(CONTENU.types);
+  // 1. trier les fichiers par type
+  const fich=conf.pieges?melange(C.tri.pieges,r).slice(0,conf.fichiers):melange(types,r).slice(0,conf.fichiers).map(t=>[pioche(C.tri.simples[t],r),t]);
+  const tri=(L,adapte)=>{let boites=conf.pieges||!adapte&&conf.fichiers===5?types:adapte?melange([L[0][1],pioche(types.filter(t=>t!==L[0][1]),r)],r):types.filter(t=>L.some(f=>f[1]===t));
+    return{consigne:adapte?C.tri.consigneAdapte:C.tri.consigne,indices:C.tri.indices,accueil:"Fais glisser le fichier, ou clique dessus puis clique sur la boîte.",
+    monter(h,api){let reste=L.length;const items=L.map(([n,t],i)=>({id:"f"+i,t,n,fixe:true,dans:null,html:`<svg viewBox="0 0 48 48" aria-hidden="true">${ICO.lettre}</svg><span><b>${ech(n)}</b></span>`}));
+      const pl=plateau(h,{api,items,zones:boites.map(t=>({id:t,tete:`<svg viewBox="0 0 48 26" aria-hidden="true">${ICO[t].replace(/<rect x="5" y="27"[\s\S]*$/,m=>m.replace(/^<rect[^>]*>/,"").replace(/<text[\s\S]*?<\/text>/,""))}</svg><b>${ech(CONTENU.types[t].nom)}</b>`})),
+        poser(it,z){if(z!==it.t){api.non(`« ${it.n} » finit par .${it.t}. Fie-toi à ces lettres : ce n'est pas le type « ${CONTENU.types[z].nom} ».`);return false}
+          reste--;const m=`.${it.t}, c'est le type « ${CONTENU.types[it.t].nom} ».`;reste?api.bien(m):api.ok(m+" Le courrier est trié !");return true}});
+      return{montrer(){const it=items.find(i=>!i.dans);if(it){$(`[data-id=${it.id}]`,h).classList.add("halo");pl.montrer(it.t)}}}}}};
+  // 2. la lettre : Enregistrer ou Enregistrer sous
+  const X=C.enregistrer,phr=melange(X.phrases,r).slice(0,A?2:3),L={nom:null,lieu:null,phrase:null,modif:true};
+  const lettre=k=>{const S=X.situations[k];return{consigne:S.texte,indices:X.indices,accueil:A?"Choisis le bon bouton, en haut de la lettre.":"Ouvre le menu « Fichier » de la lettre.",
+    monter(h,api){let menu=false;if(k==="maj")L.phrase=null;
+      const refocus=()=>$(A?"[data-c]":"#fic",h)?.focus({preventScroll:true}),commande=c=>{menu=false;if(api.fini)return;if(c==="nouveau"||c==="imprimer"){peindre();refocus();return api.info("Pas maintenant : on veut d'abord mettre la lettre à l'abri.")}
+        if(k==="maj"&&!L.phrase){peindre();$("[data-p]",h).focus();return api.info("Choisis d'abord une phrase à ajouter dans ta lettre.")}
+        if(c!==S.commande){peindre();refocus();return api.non(S.commande==="enr"?"« Enregistrer sous » ferait un autre fichier. Ta lettre a déjà un nom et une place : mets-la simplement à jour.":k==="premiere"?"L'ordinateur hésite : quel nom, et à quel endroit ? Cherche la commande qui permet de les choisir.":"« Enregistrer » garderait le même fichier. Ici, tu veux choisir un nouveau nom ou un nouvel endroit.")}
+        if(c==="enr"){L.modif=false;peindre();return api.ok("C'est à jour : même nom, même endroit, avec ta nouvelle phrase.")}dialogue()};
+      function peindre(){h.innerHTML=`<div class="fenetre"><div class="titre-f">${ico("texte")}<span>${L.nom?ech(L.nom)+".docx dans "+L.lieu+":"+(L.modif?" (modifié)":" (enregistré)"):"Sans titre (jamais enregistré)"}</span></div>
+        <div class="menus">${A?`<button type="button" data-c="enr">Enregistrer</button><button type="button" data-c="sous">Enregistrer sous</button>`:`<button type="button" id="fic" aria-haspopup="menu" aria-expanded="${menu}">Fichier</button>${menu?`<div class="ctx deroule" role="menu">${[["nouveau","Nouveau"],["enr","Enregistrer"],["sous","Enregistrer sous"],["imprimer","Imprimer"]].map(([c,t])=>`<button type="button" role="menuitem" data-c="${c}">${t}</button>`).join("")}</div>`:""}`}</div>
+        <div class="feuille"><p>Cher Père Noël,</p><p>Ton atelier est presque réparé. Les guirlandes brillent et le traîneau est chargé.</p>${L.phrase?`<p><b>${ech(L.phrase)}</b></p>`:k==="maj"?`<div class="phrases" role="group" aria-label="Phrases à ajouter">${phr.map((p,i)=>`<button type="button" class="btn petit" data-p="${i}">${ech(typo(p))}</button>`).join("")}</div>`:""}<p>${ech(etat.prenom)}</p></div></div>`;
+        if($("#fic"))$("#fic").onclick=()=>{if(api.fini)return;menu=!menu;peindre();(menu?$(".deroule button",h):$("#fic")).focus()};
+        $$("[data-c]",h).forEach(b=>b.onclick=()=>commande(b.dataset.c));
+        $$("[data-p]",h).forEach(b=>b.onclick=()=>{L.phrase=phr[+b.dataset.p];L.modif=true;peindre();$(A?"[data-c]":"#fic",h).focus();api.bien("Phrase ajoutée. Maintenant, mets à jour le fichier.")});
+        const d=$(".deroule",h);if(d)d.onkeydown=e=>{const b=$$("button",d),i=b.indexOf(document.activeElement);if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();b[(i+(e.key==="ArrowDown"?1:b.length-1))%b.length].focus()}if(e.key==="Escape"){menu=false;peindre();$("#fic").focus()}}}
+      function dialogue(){peindre();const lieux=A?melange([S.lieu,"C"],r):["C","P","T"],nom=S.nom||nomFichier()+"_Lettre",f=$(".fenetre",h);
+        f.insertAdjacentHTML("beforeend",`<div class="dialogue" role="dialog" aria-label="Enregistrer sous"><div><h4>Enregistrer sous</h4><label class="champ">Nom du fichier<input id="nf" value="${ech(nom)}" maxlength="40" autocomplete="off" spellcheck="false"></label><fieldset><legend>Endroit</legend><div class="choix">${lieux.map(l=>`<label><input type="radio" name="lieu" value="${l}">${ech(CONTENU.lecteurs[l].nom)}</label>`).join("")}</div></fieldset><div class="rangee"><button type="button" class="btn fort" id="dok">Enregistrer ici</button><button type="button" class="btn" id="dan">Annuler</button></div></div></div>`);
+        const D=$(".dialogue",f);$("#nf").focus();D.onkeydown=e=>{if(e.key==="Escape"){peindre();$(A?"[data-c=sous]":"#fic",h).focus()}if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();$("#dok").click()}
+          if(e.key==="Tab"){const q=$$("input,button",D).filter(x=>x.type!=="radio"||x.checked||!$("[name=lieu]:checked",D)),a=q[0],b=q.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}};
+        $("#dan").onclick=()=>{peindre();$(A?"[data-c=sous]":"#fic",h).focus()};
+        $("#dok").onclick=()=>{const l=$("[name=lieu]:checked",D)?.value,n=$("#nf").value.trim().replace(/\.docx$/i,"").replace(/[\\/:*?"<>|]/g,"-");if(!n)return api.info("Donne un nom à ton fichier.");if(!l)return api.info("Choisis aussi l'endroit.");
+          if(k!=="premiere"&&n===L.nom&&l===L.lieu)return api.info("Change le nom, sinon la copie remplacerait ta lettre.");
+          if(l==="C")return api.non("C: est le disque de cet ordinateur. Au collège, on n'y enregistre jamais.");
+          if(l!==S.lieu)return api.non(S.lieu==="P"?"T: est partagé avec l'équipe. Ici, on veut ton espace à toi.":"P: est ton espace à toi : l'équipe ne peut pas l'ouvrir. Cherche l'espace partagé.");
+          if(k==="premiere"){L.nom=n;L.lieu=l;L.modif=false;peindre()}else{const g={...L};L.nom=n;L.lieu=l;L.modif=false;peindre();Object.assign(L,g)}
+          api.ok(`Ton fichier est à l'abri dans ${l}:, avec son nom et sa place.`)}}
+      surCtrlS=()=>{if(!$(".dialogue",h))commande("enr")};
+      peindre();return{montrer(){if(k==="maj"&&!L.phrase)$("[data-p]",h)?.classList.add("halo");else{if(!A&&!menu&&!$(".dialogue",h)){menu=true;peindre()}$(`[data-c=${S.commande}]`,h)?.classList.add("halo");if($(".dialogue",h))$(`[value=${S.lieu}]`,h).closest("label").classList.add("halo")}}}}}};
+  // 3. ordinateur ↔ cloud
+  const V=C.envoi,surCloud=melange(V.surCloud,r),aux=melange(V.autresPC,r).slice(0,A?1:2),monde={pc:null,nuage:surCloud.slice(0,A?0:2)};let ic=0;
+  const transferts=conf.transferts.map(t=>({t,f:t==="telecharger"?surCloud[ic++]:null}));
+  const envoi=T=>({get consigne(){return remplir(V[T.t],{f:T.f||"Ma lettre"})},indices:V.indices,accueil:conf.fleches?"Téléverser monte vers le cloud. Télécharger descend vers l'ordinateur.":"Pense au sens : d'où part le fichier ? Où arrive-t-il ?",
+    monter(h,api){if(!monde.pc)monde.pc=melange([null,...aux],r);const bon=T.f;const nomL=(L.nom||nomFichier()+"_Lettre")+".docx";
+      const item=(f,z,i)=>({id:z+i,f,dans:z,html:`${ico(f?f.split(".").pop():"lettre")}<span><b>${f?ech(f):"Ma lettre"}</b>${f?"":`<small>${ech(nomL)}</small>`}</span>`});
+      const items=[...monde.pc.map((f,i)=>item(f,"pc",i)),...monde.nuage.map((f,i)=>item(f,"nuage",i))],vers=T.t==="televerser"?"nuage":"pc",de=vers==="pc"?"nuage":"pc";
+      const pl=plateau(h,{api,items,quai:false,zones:[{id:"pc",tete:`${ico("pc")}<span><b>Mon ordinateur</b><small>P: Perso</small></span>`},{id:"nuage",tete:`${ico("nuage")}<span><b>Cloud du Père Noël</b><small>sur Internet</small></span>`}],
+        poser(it,z){if(z!==vers){api.non(T.t==="televerser"?"Ce geste télécharge : le fichier descend du cloud. On veut l'inverse.":"Ce geste téléverse : le fichier monte vers le cloud. On veut l'inverse.");return false}
+          if(it.f!==bon){api.non("Le geste est dans le bon sens, mais ce n'est pas le bon fichier.");return false}
+          monde[vers].push(it.f);$(`[data-z=${de}] .zone-liste`,h).insertAdjacentHTML("beforeend",`<span class="objet fixe">${it.html}</span>`);
+          api.ok(T.t==="televerser"?"Téléversé ! Ta lettre est montée dans le cloud. C'est le même geste pour rendre un travail.":"Téléchargé ! Le fichier est descendu sur ton ordinateur.");return true}});
+      return{montrer(){const it=items.find(i=>i.f===bon&&i.dans===de);if(it)$(`[data-id=${it.id}]`,h).classList.add("halo");pl.montrer(vers)}}}});
+  return[...(A?fich.map(f=>tri([f],true)):[tri(fich,false)]),...conf.sauvegardes.map(lettre),...transferts.map(envoi)]};
+
+/* ═══════════ Grand final ═══════════ */
+function ecranFinal(){
+  afficher("final",`<h2 class="lecteur" data-titre>Joyeux Noël ${ech(etat.prenom)} !</h2><div class="bas"><section class="bandeau" id="bf" style="width:fit-content;max-width:97vw" ${etat.calme?"":"hidden"}><div class="rangee"><button class="btn" id="re">Rejouer le final</button><button class="btn fort" id="cr">Ouvrir l'atelier créatif</button><button class="btn" id="ca">Revoir les défis</button></div></section></div>`);
+  etat.finalVu=true;garder();Ciel.final();Son.stop();Son.effet("carillon");
+  const suite=["vent","divin","sapin"],k=suite.indexOf(AIR_AMBIANCE[etat.ambiance]),ordre=[suite[k],suite[(k+1)%3],suite[(k+2)%3]];clearTimeout(ecranFinal.m);
+  const enchaine=i=>{if(ecranCourant==="final"&&i<3)Son.jouer(ordre[i],()=>enchaine(i+1))};ecranFinal.m=setTimeout(()=>enchaine(0),1600);
+  clearTimeout(ecranFinal.b);ecranFinal.b=setTimeout(()=>{const b=$("#bf");if(b)b.hidden=false},12000);
+  $("#re").onclick=ecranFinal;$("#cr").onclick=()=>ecranCreatif("flocon");$("#ca").onclick=()=>{Son.stop();ecranCarte()};
+  if(etat.adapte&&!etat.muet)parler("Joyeux Noël !")}
+
+/* ═══════════ Atelier créatif ═══════════ */
+const creation={traits:[],couleur:"#ffffff",notes:[1,3,5,8,5,3,2,1],msg:0,texte:"",decor:null};
+const NOTES=[["silence",0],["do",72],["ré",74],["mi",76],["fa",77],["sol",79],["la",81],["si",83],["do",84]];
+function tracerFlocon(cx,cxx,cy,R,traits){cx.save();cx.translate(cxx,cy);cx.lineCap=cx.lineJoin="round";for(const t of traits){cx.strokeStyle=cx.fillStyle=t.c;cx.lineWidth=R*.022;for(let k=0;k<6;k++)for(const s of[1,-1]){cx.save();cx.rotate(k*Math.PI/3);cx.scale(1,s);cx.beginPath();t.p.forEach(([x,y],i)=>i?cx.lineTo(x*R,y*R):cx.moveTo(x*R,y*R));if(t.p.length===1)cx.arc(t.p[0][0]*R,t.p[0][1]*R,R*.016,0,7);cx.stroke();cx.restore()}}cx.restore()}
+function ecranCreatif(onglet){
+  clearTimeout(ecranFinal.m);Son.stop();Ciel.finFinal();const O=[["flocon","Mon flocon"],["melodie","Ma mélodie"],["carte","Ma carte de vœux"]];
+  const aide={flocon:"Dessine dans le cercle : ton trait se répète autour du centre. Au clavier, utilise les tampons.",melodie:"Place les huit boules : plus haut, le son est plus aigu. Puis écoute ta mélodie.",carte:"Choisis un décor et un message. Puis enregistre ta carte."}[onglet];
+  afficher("creatif",`<section class="panneau"><div class="p-tete"><h2 data-titre>Atelier créatif</h2><button class="btn petit" id="fi">Revoir le final</button><button class="btn petit" id="ca">Retour à l'atelier</button></div>
+    <div class="consigne" data-a-lire="${ech(aide)}"><h3>${ech(typo(aide))}</h3>${boutonEcoute}</div><div class="onglets" role="tablist">${O.map(([k,t])=>`<button role="tab" type="button" data-o="${k}" aria-selected="${k===onglet}" tabindex="${k===onglet?0:-1}">${t}</button>`).join("")}</div><div class="creatif ${onglet}" id="cz" role="tabpanel" aria-label="${O.find(o=>o[0]===onglet)[1]}"></div></section>`);
+  $("#fi").onclick=ecranFinal;$("#ca").onclick=ecranCarte;$$("[data-o]").forEach((b,i,T)=>{b.onclick=()=>{ecranCreatif(b.dataset.o);$(`[data-o=${b.dataset.o}]`).focus()};b.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d)T[(i+d+3)%3].click()}});
+  ({flocon:atelierFlocon,melodie:atelierMelodie,carte:atelierCarte})[onglet]($("#cz"));lireAuto(aide)}
+function atelierFlocon(z){
+  const C=[["#ffffff","Blanc"],["#8fd6ff","Bleu glace"],["#ffce73","Or"],["#ff9fb0","Rose"]];
+  z.innerHTML=`<canvas id="flocon" width="720" height="720" role="img" aria-label="Ton flocon"></canvas><div class="outils"><fieldset><legend>Couleur</legend><div class="choix">${C.map(([c,n])=>`<label><input type="radio" name="cf" value="${c}" ${c===creation.couleur?"checked":""}>${n}</label>`).join("")}</div></fieldset>
+    <fieldset><legend>Tampons</legend><div class="rangee">${["Branche","Pointe","Losange","Perle"].map((t,i)=>`<button class="btn petit" data-t="${i}">${t}</button>`).join("")}</div></fieldset><div class="rangee"><button class="btn petit" id="an">Annuler le dernier trait</button><button class="btn petit" id="ef">Tout effacer</button></div></div>`;
+  const cv=$("#flocon"),cx=cv.getContext("2d");let tr=null;
+  const voir=()=>{cx.fillStyle="#0b2438";cx.fillRect(0,0,720,720);cx.strokeStyle="#4c7c99";cx.lineWidth=2;cx.beginPath();cx.arc(360,360,340,0,7);cx.stroke();cx.setLineDash([5,12]);for(let k=0;k<6;k++){cx.beginPath();cx.moveTo(360,360);cx.lineTo(360+340*Math.cos(k*Math.PI/3),360+340*Math.sin(k*Math.PI/3));cx.stroke()}cx.setLineDash([]);tracerFlocon(cx,360,360,340,creation.traits);$("#an").disabled=$("#ef").disabled=!creation.traits.length};
+  const pt=e=>{const R=cv.getBoundingClientRect();let x=((e.clientX-R.left)/R.width*720-360)/340,y=((e.clientY-R.top)/R.height*720-360)/340;const d=Math.hypot(x,y);if(d>1){x/=d;y/=d}return[x,y]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);tr={c:creation.couleur,p:[pt(e)]};creation.traits.push(tr);voir()};cv.onpointermove=e=>{if(tr){tr.p.push(pt(e));voir()}};cv.onpointerup=cv.onpointercancel=()=>tr=null;
+  $$("[name=cf]").forEach(i=>i.onchange=()=>creation.couleur=i.value);$("#an").onclick=()=>{creation.traits.pop();voir()};$("#ef").onclick=()=>{creation.traits=[];voir()};
+  $$("[data-t]").forEach(b=>b.onclick=()=>{const n=creation.traits.length,d=.22+((n*.17)%.62),L=.16;const p=[[[[0,0],[d+L,0]],[[d,0],[d+L*.8,L*.9]]],[[[d,0],[d+L,L*.6]]],[[[d,0],[d+L*.5,L*.45],[d+L,0]]],[[[d+L*.6,0]]]][+b.dataset.t];p.forEach(q=>creation.traits.push({c:creation.couleur,p:q}));Son.effet("prend");voir()});voir()}
+function atelierMelodie(z){
+  z.innerHTML=`<div class="cloches">${creation.notes.map((n,i)=>`<div class="cloche" role="slider" tabindex="0" data-i="${i}" aria-label="Note ${i+1}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="8"><div class="boule"></div></div>`).join("")}</div><div class="rangee" style="grid-column:1/-1"><button class="btn fort" id="jo">${ico("note")}Écouter ma mélodie</button><button class="btn" id="su">Mélodie surprise</button></div>`;
+  const cl=$$(".cloche",z),voir=i=>{const n=creation.notes[i],c=cl[i];c.setAttribute("aria-valuenow",n);c.setAttribute("aria-valuetext",n===8?"do aigu":NOTES[n][0]);$(".boule",c).textContent=n?NOTES[n][0]:"–";$(".boule",c).style.bottom=n*11+.5+"%"};
+  const mettre=(i,n)=>{n=Math.max(0,Math.min(8,n));if(n===creation.notes[i])return;creation.notes[i]=n;voir(i);if(n&&Son.pret())Son.tinte(NOTES[n][1],0,.3)};
+  cl.forEach((c,i)=>{voir(i);const p=e=>{const R=c.getBoundingClientRect();mettre(i,Math.floor((R.bottom-e.clientY)/R.height*9))};c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);c.focus();p(e)};c.onpointermove=e=>{if(e.buttons)p(e)};
+    c.onkeydown=e=>{const d={ArrowUp:1,ArrowDown:-1}[e.key];if(d){e.preventDefault();mettre(i,creation.notes[i]+d)}else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();cl[(i+(e.key==="ArrowRight"?1:7))%8].focus()}}});
+  let ms=[];$("#jo").onclick=()=>{Son.pret();ms.forEach(clearTimeout);ms=[];creation.notes.forEach((n,i)=>ms.push(setTimeout(()=>{if(!cl[i].isConnected)return;cl.forEach((c,j)=>c.classList.toggle("joue",j===i));if(n)Son.tinte(NOTES[n][1],0,.32)},i*420)));ms.push(setTimeout(()=>cl[7].classList.remove("joue"),8*420))};
+  $("#su").onclick=()=>{const g=[1,2,3,5,6,8];creation.notes=creation.notes.map((_,i)=>i===7?1:pioche(g,Math.random));cl.forEach((_,i)=>voir(i));$("#jo").click()}}
+function atelierCarte(z){
+  creation.decor=creation.decor||etat.ambiance;const fichier=nomFichier()+"_Noel.png";
+  z.innerHTML=`<canvas id="carte" width="1600" height="1000" role="img" aria-label="Aperçu de ta carte de vœux"></canvas><div class="outils"><fieldset><legend>Décor</legend><div class="choix">${[["nuit","Nuit étoilée"],["foret","Forêt"],["village","Village"]].map(([k,t])=>`<label><input type="radio" name="dc" value="${k}" ${k===creation.decor?"checked":""}>${t}</label>`).join("")}</div></fieldset>
+    <label class="champ" style="width:100%">Message<input id="mc" maxlength="70" autocomplete="off"></label><button class="btn petit" id="mi">Une autre idée de message</button>
+    <p style="font-size:.9em"><b>C'est la première fois que tu enregistres ta carte :</b> dans la fenêtre « Enregistrer sous », garde le nom <b>${ech(fichier)}</b> et choisis <b>P: (Perso)</b>.</p><button class="btn fort" id="en">Enregistrer sous…</button><div class="msg" id="ms" role="status"></div></div>`;
+  const cv=$("#carte"),cx=cv.getContext("2d"),inp=$("#mc");if(!creation.texte)creation.texte=CONTENU.messagesCarte[0];inp.value=creation.texte;
+  let fond=null,quel="";
+  const voir=()=>{if(quel!==creation.decor){quel=creation.decor;fond=document.createElement("canvas");fond.width=1600;fond.height=1000;Ciel.decor(fond.getContext("2d"),1600,1000,quel)}cx.globalAlpha=1;cx.drawImage(fond,0,0);
+    cx.textBaseline="middle";cx.textAlign="left";cx.fillStyle="#fff";cx.shadowColor="#04101d";cx.shadowBlur=18;cx.font="800 118px Lexend,Verdana";cx.fillText("Joyeux Noël",80,130);cx.shadowBlur=0;
+    tracerFlocon(cx,1330,230,190,creation.traits.length?creation.traits:[{c:"#fff",p:[[0,0],[.95,0]]},{c:"#fff",p:[[.4,0],[.62,.24]]},{c:"#fff",p:[[.65,0],[.82,.18]]}]);
+    cx.fillStyle="#f1f7fa";cx.globalAlpha=.94;cx.beginPath();cx.roundRect(70,800,1460,160,26);cx.fill();cx.globalAlpha=1;cx.fillStyle="#0c2233";let t=creation.texte,f=52;cx.font=`400 ${f}px Lexend,Verdana`;while(cx.measureText(t).width>1380&&f>24){f-=2;cx.font=`400 ${f}px Lexend,Verdana`}cx.fillText(t,110,850);cx.font="800 50px Lexend,Verdana";cx.fillStyle="#0a4637";cx.textAlign="right";cx.fillText(etat.prenom,1490,918)};
+  inp.oninput=()=>{creation.texte=inp.value;voir()};$$("[name=dc]").forEach(i=>i.onchange=()=>{creation.decor=i.value;voir()});$("#mi").onclick=()=>{creation.msg=(creation.msg+1)%CONTENU.messagesCarte.length;inp.value=creation.texte=CONTENU.messagesCarte[creation.msg];voir()};
+  $("#en").onclick=()=>cv.toBlob(async b=>{const m=t=>{if($("#ms"))$("#ms").textContent=t};
+    if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:fichier,types:[{description:"Image",accept:{"image/png":[".png"]}}]});const w=await h.createWritable();await w.write(b);await w.close();m("Ta carte est enregistrée. Bravo !");return}catch(e){if(e.name==="AbortError"){m("Rien n'est enregistré. Tu peux recommencer.");return}}}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fichier;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);m("Ta carte est partie dans les téléchargements. Déplace-la ensuite dans P: (Perso).")},"image/png");
+  voir();if(document.fonts)Promise.all([document.fonts.load("800 50px Lexend"),document.fonts.load("400 50px Lexend")]).then(()=>{if(cv.isConnected)voir()}).catch(()=>{})}
+
+/* ═══════════ Démarrage ═══════════ */
+if(PROF){const p=$("#profs");p.hidden=false;p.innerHTML="Mode professeur : "+[1,2,3,4].map(n=>`<button data-d="${n}">Défi ${n}</button>`).join("")+'<button data-d="f">Final</button><button data-d="c">Atelier créatif</button><button data-d="z">Remettre à zéro</button>';
+  p.onclick=e=>{const d=e.target.dataset.d;if(!d)return;if(!etat.prenom)etat.prenom="Prof";Son.stop();if(d==="f")ecranFinal();else if(d==="c")ecranCreatif("flocon");else if(d==="z"){etat.fait=[];etat.finalVu=false;garder();ecranCarte()}else{Ciel.finFinal();ouvrirDefi(+d,0)}}}
+majReglages();Ciel.demarrer();
+if("speechSynthesis"in window)speechSynthesis.getVoices();
+if(PROF||etat.ouvert)ecranPrenom();else ecranVerrou();
+</script>
+</body>
+</html>
