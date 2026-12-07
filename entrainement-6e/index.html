@@ -76,6 +76,10 @@ summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px}
 /* illustrations */
 .hello{display:flex;align-items:center;gap:14px}.ill-bit{flex:none;width:72px;height:72px}
 .card .ill-theme{display:block;width:100%;height:auto;border-radius:14px}
+.card.ferme{background:var(--panel);border-style:dashed}.card.ferme .ill{position:relative;filter:grayscale(.85);opacity:.55}
+.verrou{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:10px 12px;border-left:5px solid var(--soft)}
+.verrou .cad{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.sep-ferme{margin:32px 0 6px;font-size:22px}
 .card .top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fig{margin:0 0 18px;display:flex;justify-content:center}.ill-scene{width:min(100%,360px);height:auto;border-radius:14px}
 svg text{letter-spacing:0;word-spacing:0}
@@ -156,13 +160,26 @@ const LEVELS=[[0,'Je débute'],[6,'Apprenti du numérique'],[12,'Explorateur du 
 function meter(){const got=THEMES.reduce((s,t)=>s+(PROG[t.id]?.stars||0),0);const lv=LEVELS.filter(l=>got>=l[0]).pop()[1];
  document.getElementById('meter').innerHTML=`<div>Mon niveau : <b>${lv}</b></div><div class="bar" role="img" aria-label="${got} étoiles sur ${TOTAL_STARS}"><i style="width:${got/TOTAL_STARS*100}%"></i></div><div style="margin-top:6px;font-size:14px">${got} étoile${got>1?'s':''} sur ${TOTAL_STARS}</div>`}
 
+const ouvEtat=id=>window.KN6Ouv?KN6Ouv.etat(id):{ouvert:true};
+const dateLongue=j=>new Date(j+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const msgFerme=e=>e.prochaine?`Ce thème ouvrira le ${dateLongue(e.prochaine)}.`:'Ton professeur ouvrira ce thème plus tard.';
+const LOCK=svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',22);
+function carteFermee(t,e){return `<article class="card ferme" aria-label="${esc(t.titre)} : thème fermé">
+  <div class="ill">${ILL.theme(t.id)}</div><div class="top-row"><span class="tag" style="background:var(--ink);color:var(--bg)">Fermé pour l’instant</span></div>
+  <h3>${esc(t.titre)}</h3><div class="meta">${esc(t.act)} · ${esc(t.crcn)}</div>
+  <div class="verrou" style="margin-top:auto;flex-direction:column"><div class="row" style="justify-content:space-between;width:100%"><span class="cad" aria-hidden="true">${LOCK}</span>
+  <button class="spk" data-lire="${esc(t.titre+'. '+msgFerme(e))}" aria-label="Écouter le message">${SPK}</button></div><p style="margin:0">${esc(msgFerme(e))}</p></div></article>`}
 function home(){S=null;meter();document.body.classList.remove('en-serie');
+ const ouverts=THEMES.filter(t=>ouvEtat(t.id).ouvert),fermes=THEMES.filter(t=>!ouvEtat(t.id).ouvert);
  app.innerHTML=`<h2 style="font-size:28px;margin-bottom:6px">Choisis un thème</h2><p style="margin:0 0 20px;color:var(--soft)">Une série = quelques questions. Tu as la correction tout de suite. Tu peux recommencer autant de fois que tu veux.</p>
- <div class="grid">${THEMES.map(t=>{const p=PROG[t.id]||{};const errs=(p.errors||[]).length;return `<article class="card">
+ ${ouverts.length?'':'<p class="verrou"><span class="cad" aria-hidden="true">'+LOCK+'</span><span>Aucun thème n’est ouvert aujourd’hui. Reviens bientôt : ton professeur va en ouvrir.</span></p>'}
+ <div class="grid">${ouverts.map(t=>{const p=PROG[t.id]||{};const errs=(p.errors||[]).length;const e=ouvEtat(t.id);return `<article class="card">
   ${ILL.theme(t.id)}<div class="top-row">${t.statut==='a_venir'?'<span class="tag">Bientôt en classe</span>':'<span class="tag" style="background:var(--okBg);color:var(--ink)">Vu en classe</span>'}</div>
   <h3>${esc(t.titre)}</h3><div class="meta">${esc(t.act)} · ${esc(t.crcn)} · ${t.qs.length} questions</div>
   <div class="row"><div class="stars" aria-label="${p.stars||0} étoiles sur 3">${[1,2,3].map(n=>star(n<=(p.stars||0))).join('')}</div><span class="meta">${p.tries?`Meilleur score : ${p.best} %`:'Pas encore essayé'}</span></div>
+  ${e.jusqua?`<div class="meta">Ouvert jusqu’au ${new Date(e.jusqua+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</div>`:''}
   <div class="row" style="margin-top:auto"><button class="btn" data-go="${t.id}">S'entraîner</button>${errs?`<button class="btn alt" data-err="${t.id}">Revoir mes erreurs (${errs})</button>`:''}</div></article>`}).join('')}</div>
+ ${fermes.length?`<h2 class="sep-ferme">Bientôt ouverts</h2><p style="margin:0 0 14px;color:var(--soft)">Ces thèmes sont fermés pour le moment. Ton professeur les ouvre au bon moment. En attendant, entraîne-toi sur les thèmes ouverts.</p><div class="grid">${fermes.map(t=>carteFermee(t,ouvEtat(t.id))).join('')}</div>`:''}
  <details><summary>Pour l'enseignant</summary>
  <p>Les thèmes reprennent les activités 1 à 8 de Culture numérique 6e et l'algorithmique prévue. Les illustrations sont des dessins originaux (fichier <code>illustrations.js</code>) : celles qui portent une information ont un texte alternatif, les autres sont décoratives. Le bouton « Moins d'images » les masque pour les élèves que les images distraient.</p>
  <p>Les questions sont dans le fichier <code>data.js</code> (un tableau THEMES). Pour un QCM, la bonne réponse est écrite en premier ; l'ordre est mélangé à l'affichage ; le mode adapté ne garde que les 3 premiers choix.</p>
@@ -171,11 +188,13 @@ function home(){S=null;meter();document.body.classList.remove('en-serie');
  <button class="btn alt" id="reset">Effacer ma progression sur cet appareil</button><p id="resetMsg"></p></details>`;
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go,false));
  app.querySelectorAll('[data-err]').forEach(b=>b.onclick=()=>start(b.dataset.err,true));
+ app.querySelectorAll('[data-lire]').forEach(b=>b.onclick=()=>speak(b.dataset.lire));
  window.KN6Defi&&KN6Defi.accueil();
  const r=document.getElementById('reset');r.onclick=()=>{if(r.dataset.c){PROG={};store.set('kn6-prog',PROG);home();return}r.dataset.c=1;r.textContent='Clique encore pour confirmer'};
 }
 
 function start(id,errorsOnly){const t=THEMES.find(x=>x.id===id);let qs=t.qs;
+ if(!ouvEtat(id).ouvert){home();return}
  if(errorsOnly){const e=(PROG[id]?.errors)||[];qs=qs.filter(q=>e.includes(q.id))}
  document.body.classList.add('en-serie');
  S={view:'quiz',t,errorsOnly,list:shuffle(qs).map(q=>prep(q)),i:0,res:[],feel:null};renderQ(true);app.focus()}
@@ -265,7 +284,7 @@ function end(){const t=S.t,n=S.list.length,good=S.res.filter(Boolean).length,pct
  document.getElementById('again').onclick=()=>start(t.id,false);document.getElementById('home').onclick=home;
 }
 document.getElementById('bit-hello').innerHTML=ILL.bit('bonjour');applyPrefs();home();
-window.KN6start=start;
+window.KN6start=start;window.KN6home=()=>{if(!S)home()};
 }
 </script>
 <script src="defi.js"></script>

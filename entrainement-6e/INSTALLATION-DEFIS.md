@@ -52,6 +52,10 @@ crayon, collez l'adresse entre les apostrophes de `URL: ''`, puis « Commit chan
 
 - **Mot de passe enseignant oublié** : dans l'éditeur Apps Script, exécutez la fonction
   `oublierMotDePasseEnseignant`, puis rouvrez la page enseignant pour en créer un nouveau.
+- **Mettre à jour le script** (quand je vous envoie une nouvelle version) : dans l'éditeur Apps Script,
+  sélectionnez tout le code (Ctrl+A), collez la nouvelle version, enregistrez, puis
+  **Déployer → Gérer les déploiements → crayon → Version : Nouvelle version → Déployer**.
+  L'adresse ne change pas, vos cartes et vos points sont gardés (ils sont dans le classeur).
 - **Modifier le script plus tard** : après avoir collé la nouvelle version,
   **Déployer → Gérer les déploiements → crayon → Version : Nouvelle version → Déployer**.
   L'adresse ne change pas.

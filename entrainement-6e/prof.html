@@ -83,14 +83,14 @@ function rendre(){
  if(!URL){app.innerHTML=`<section class="bloc"><h2>Le service des défis n’est pas encore branché</h2><p>Suivez le guide <b>INSTALLATION-DEFIS.md</b> (dossier entrainement-6e du dépôt), puis indiquez l’adresse obtenue dans <code>config.js</code>.</p></section>`;return}
  if(!token)return rendreConnexion();
  if(!E){app.innerHTML='<p>Chargement…</p>';charger().then(rendre).catch(e=>{msg='Chargement impossible : '+e.message;rendre()});return}
- const tabs=[['resultats','Résultats'],['defi','Lancer un défi'],['cartes','Cartes élèves'],['themes','Réussite par thème']];
+ const tabs=[['resultats','Résultats'],['ouvertures','Thèmes ouverts'],['defi','Lancer un défi'],['cartes','Cartes élèves'],['themes','Réussite par thème']];
  app.innerHTML=`<nav class="onglets" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${onglet===k}">${l}</button>`).join('')}
   <button class="btn alt petit" id="maj" style="margin-left:auto">Actualiser</button><button class="btn alt petit" id="deco">Se déconnecter</button></nav>
   ${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}<div id="vue"></div>`;
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{onglet=b.dataset.t;msg='';rendre()});
- document.getElementById('maj').onclick=()=>{E=null;msg='';rendre()};
+ document.getElementById('maj').onclick=()=>{E=null;PROGD=null;msg='';rendre()};
  document.getElementById('deco').onclick=()=>{token='';sessionStorage.removeItem('kn6p-token');E=null;rendre()};
- ({resultats:vueResultats,defi:vueDefi,cartes:vueCartes,themes:vueThemes})[onglet](document.getElementById('vue'));
+ ({resultats:vueResultats,ouvertures:vueOuvertures,defi:vueDefi,cartes:vueCartes,themes:vueThemes})[onglet](document.getElementById('vue'));
 }
 
 function rendreConnexion(){
@@ -129,6 +129,44 @@ function vueResultats(z){
  z.querySelector('#fc').onchange=e=>{filtre=e.target.value;rendre()};
 }
 
+// ---------- Thèmes ouverts ----------
+// Plusieurs périodes, plusieurs thèmes par période. Hors période, un thème est verrouillé pour tous les élèves.
+// Sans aucune période, tous les thèmes sont ouverts. Même règle que _themeOuvert (defis-backend.gs).
+let PROGD=null;
+const auj=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+const ajoute=(j,n)=>{const d=new Date(j+'T12:00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')};
+function ouvertLe(prog,id,jour){if(!prog||!prog.periodes||!prog.periodes.length)return true;if((prog.toujours||[]).includes(id))return true;return prog.periodes.some(p=>p.debut<=jour&&jour<=p.fin&&p.themes.includes(id))}
+function vueOuvertures(z){
+ const TH=typeof THEMES!=='undefined'?THEMES:[];
+ if(!PROGD)PROGD=JSON.parse(JSON.stringify(E.ouvertures||{periodes:[],toujours:[]}));
+ const j=auj();const ouvertsAuj=TH.filter(t=>ouvertLe(PROGD,t.id,j));
+ const coche=(liste,id,attr)=>`<label style="flex-direction:row;font-weight:400;gap:6px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:4px 10px"><input type="checkbox" ${attr} value="${t_id(id)}" ${liste.includes(id)?'checked':''}> ${esc(themeNom(id))}</label>`;
+ z.innerHTML=`<section class="bloc"><h2>Thèmes ouverts aux élèves</h2>
+  <p>Programmez des périodes : chaque période a une date de début, une date de fin et <b>un ou plusieurs thèmes</b>. Pendant une période, ses thèmes sont ouverts ; les autres thèmes sont <b>verrouillés</b> (cadenas, avec la date d’ouverture si elle est prévue). Le mode adapté suit les mêmes règles. Un thème verrouillé ne rapporte pas de points.</p>
+  <p class="soft">Sans aucune période, tous les thèmes sont ouverts (comme avant).</p>
+  <p style="background:var(--panel);border-radius:10px;padding:10px 12px"><b>Aujourd’hui, les élèves peuvent travailler :</b> ${PROGD.periodes.length?(ouvertsAuj.length?ouvertsAuj.map(t=>esc(t.court)).join(', '):'aucun thème (tout est verrouillé)'):'tous les thèmes (pas de programmation)'}</p>
+  <div id="pers">${PROGD.periodes.map((p,i)=>`<div class="bloc" style="margin:12px 0;background:var(--panel)" data-i="${i}">
+   <div class="row" style="align-items:flex-end;justify-content:space-between"><div class="row" style="align-items:flex-end"><b style="font-size:18px">Période ${i+1}</b>
+   <label>Du<input type="date" data-k="debut" value="${p.debut}"></label><label>Au (inclus)<input type="date" data-k="fin" value="${p.fin}"></label>
+   ${p.debut<=j&&j<=p.fin?'<span class="ok">en cours</span>':p.fin<j?'<span class="soft">terminée</span>':'<span class="soft">à venir</span>'}</div>
+   <button class="btn alt petit" data-sup="${i}">Supprimer la période</button></div>
+   <p style="margin:10px 0 6px;font-weight:700">Thèmes ouverts pendant cette période</p><div class="row">${TH.map(t=>coche(p.themes,t.id,'data-th')).join('')}</div></div>`).join('')}</div>
+  <div class="row"><button class="btn alt" id="addp">Ajouter une période</button></div>
+  <h3>Thèmes toujours ouverts (révisions)</h3><p class="soft" style="margin-top:0">Facultatif : restent ouverts en dehors des périodes, par exemple les thèmes déjà vus.</p>
+  <div class="row" id="tj">${TH.map(t=>coche(PROGD.toujours||[],t.id,'data-tj')).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="btn" id="savep">Enregistrer la programmation</button><button class="btn alt" id="toutp">Tout ouvrir (supprimer la programmation)</button><span id="infop" class="soft"></span></div></section>`;
+ const lire=()=>{z.querySelectorAll('[data-i]').forEach(d=>{const p=PROGD.periodes[+d.dataset.i];p.debut=d.querySelector('[data-k=debut]').value;p.fin=d.querySelector('[data-k=fin]').value;p.themes=[...d.querySelectorAll('[data-th]:checked')].map(x=>x.value)});PROGD.toujours=[...z.querySelectorAll('[data-tj]:checked')].map(x=>x.value)};
+ z.querySelectorAll('input').forEach(i=>i.onchange=()=>{lire();vueOuvertures(z)});
+ z.querySelector('#addp').onclick=()=>{lire();const der=PROGD.periodes.map(p=>p.fin).sort().pop();const d=der&&der>=j?ajoute(der,1):j;PROGD.periodes.push({debut:d,fin:ajoute(d,27),themes:[]});vueOuvertures(z)};
+ z.querySelectorAll('[data-sup]').forEach(b=>b.onclick=()=>{lire();PROGD.periodes.splice(+b.dataset.sup,1);vueOuvertures(z)});
+ const envoyer=async(prog,b)=>{const r=await appel('prof_ouvertures',{ouvertures:prog}).catch(()=>({ok:false,error:'reseau'}));
+  if(!r.ok){z.querySelector('#infop').textContent=r.error==='periode'?`Période ${r.n} : vérifiez les dates (la fin après le début) et cochez au moins un thème.`:r.error==='action'?'Le script du classeur n’est pas à jour : collez la nouvelle version (voir INSTALLATION-DEFIS.md, « Modifier le script plus tard »).':'Erreur : '+r.error;return}
+  E.ouvertures=r.ouvertures;PROGD=null;vueOuvertures(z);z.querySelector('#infop').textContent='Enregistré. Les élèves voient le changement en rechargeant la page.';z.querySelector('#infop').className='ok'};
+ z.querySelector('#savep').onclick=e=>{lire();envoyer(PROGD,e.target)};
+ z.querySelector('#toutp').onclick=e=>{if(!confirmer(e.target,'Cliquez encore : tous les thèmes seront ouverts'))return;envoyer({periodes:[],toujours:[]},e.target)};
+}
+function t_id(id){return esc(id)}
+
 // ---------- Lancer un défi ----------
 function lundiProchain(){const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return d.toISOString().slice(0,10)}
 function vueDefi(z){
@@ -144,13 +182,15 @@ function vueDefi(z){
    <label>Nombre de semaines<select id="ds">${[1,2,3,4,5,6].map(n=>`<option ${n===def.length?'selected':''}>${n}</option>`).join('')}</select></label>
    <label>Objectif (points par élève)<input type="number" id="do" min="10" step="10" value="${d?d.objectif:300}" style="width:9em"></label></div>
    <p class="soft">Repère : un élève qui fait 1 série par jour d’école gagne environ 80 à 120 points par jour. 300 points par élève en 3 semaines, c’est 3 ou 4 séries par semaine.</p>
-   <h3>Thème de chaque semaine (bonnes réponses ×2)</h3><div id="dt" class="row"></div>
+   <h3>Thème de chaque semaine (bonnes réponses ×2)</h3><div id="dt" class="row"></div><p id="dwarn" class="err" hidden></p>
    <h3>Classes qui participent</h3><div class="row">${cls.length?cls.map(c=>`<label style="flex-direction:row;font-weight:400"><input type="checkbox" class="dc" value="${c}" ${!d||!d.classes||!d.classes.length||d.classes.includes(c)?'checked':''}> ${c}</label>`).join(''):'<span class="soft">Créez d’abord des cartes (onglet « Cartes élèves »).</span>'}</div>
    <div class="row" style="margin-top:16px"><button class="btn">${d?'Enregistrer le défi':'Lancer le défi'}</button>${d?'<button type="button" class="btn alt" id="stop">Arrêter le défi</button>':''}</div></form></section>`;
  const dt=z.querySelector('#dt');
  const sems=()=>{const n=+z.querySelector('#ds').value;const cur=[...dt.querySelectorAll('select')].map(s=>s.value);
   dt.innerHTML=Array.from({length:n},(_,i)=>`<label>Semaine ${i+1}<select>${TH.map(t=>`<option value="${t.id}" ${(cur[i]||def[i]||vus[i%Math.max(1,vus.length)]?.id)===t.id?'selected':''}>${esc(t.court)}${t.statut==='a_venir'?' (à venir)':''}</option>`).join('')}</select></label>`).join('')};
- sems();z.querySelector('#ds').onchange=sems;
+ const verif=()=>{const deb=z.querySelector('#dd').value;const fer=[...dt.querySelectorAll('select')].map((s,i)=>({i,t:s.value})).filter(x=>deb&&!ouvertLe(E.ouvertures,x.t,ajoute(deb,7*x.i)));
+  const w=z.querySelector('#dwarn');w.hidden=!fer.length;w.textContent=fer.map(x=>`Semaine ${x.i+1} : « ${themeNom(x.t)} » sera verrouillé au début de la semaine.`).join(' ')+(fer.length?' Ouvrez-le dans l’onglet « Thèmes ouverts », sinon les élèves ne pourront pas y jouer.':'')};
+ sems();verif();z.querySelector('#ds').onchange=()=>{sems();verif()};dt.onchange=verif;z.querySelector('#dd').onchange=verif;
  z.querySelector('#fd').onsubmit=async e=>{e.preventDefault();
   const defi={nom:z.querySelector('#dn').value,debut:z.querySelector('#dd').value,objectif:+z.querySelector('#do').value,themes:[...dt.querySelectorAll('select')].map(s=>s.value),classes:[...z.querySelectorAll('.dc:checked')].map(x=>x.value)};
   if(d&&!confirmer(e.submitter,'Cliquez encore : le classement repartira de zéro.'))return;
