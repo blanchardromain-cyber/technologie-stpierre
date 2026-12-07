@@ -123,6 +123,13 @@ reconstitue pas de mémoire** : on l'extrait mécaniquement d'une capsule sœur
 si une ancre manque. Un oubli silencieux coûte bien plus cher qu'un script qui
 refuse de s'exécuter.
 
+**Toute capsule déclare son type dans `SEQUENCES_DEF`** : `cat:"act"`, `"exo"`, `"syn"` ou
+`"eval"` (un corrigé prend le type de son travail). Le tableau de bord la range dans le
+sous-dossier Activités, Exercices, Synthèses ou Évaluations de sa séquence ; sans `cat`, elle
+tombe dans « Autres ». Une séquence de 3 capsules ou moins n'a pas de sous-dossiers. `ordre`
+fixe la progression (et « Ta prochaine mission ») ; `rang`, facultatif, ne change que la place
+dans le sous-dossier.
+
 L'impression d'une copie passe par `ficheTitre` / `ficheScoreTexte` /
 `ficheReponsesHTML` / `ficheEvalProfHTML` / `ficheCopieHTML` : déclarer la
 capsule à ce seul endroit la rend imprimable partout, à l'unité comme en lot.
