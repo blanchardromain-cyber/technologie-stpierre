@@ -155,6 +155,12 @@ html.accueil-b.vue-dash .dossier-bt:hover { background: rgba(255, 255, 255, .04)
 html.accueil-b.vue-dash .dossier-bt .tt { color: var(--b-tx); }
 html.accueil-b.vue-dash .dossier-bt .chev { color: var(--b-tx3); transition: transform .5s var(--b-spring); }
 html.accueil-b.vue-dash .dossier-bt .dnb:not([style]) { background: rgba(255, 255, 255, .08); color: var(--b-tx2); }
+html.accueil-b.vue-dash .sousd { border-color: var(--b-stroke); border-radius: 14px; }
+html.accueil-b.vue-dash .sousd-bt { background: rgba(255, 255, 255, .04); }
+html.accueil-b.vue-dash .sousd-bt:hover { background: rgba(255, 255, 255, .08); }
+html.accueil-b.vue-dash .sousd-bt .tt { color: var(--b-tx); }
+html.accueil-b.vue-dash .sousd-bt .chev { color: var(--b-tx3); }
+html.accueil-b.vue-dash .sousd-bt .dnb:not([style]) { background: rgba(255, 255, 255, .08); color: var(--b-tx2); }
 html.accueil-b .b-ring { flex: none; width: 38px; height: 38px; }
 html.accueil-b .b-ring circle { fill: none; stroke-width: 4; }
 html.accueil-b .b-ring .fond { stroke: rgba(255, 255, 255, .08); }
