@@ -998,7 +998,7 @@ function atelierCarte(z){
   creation.decor=creation.decor||etat.ambiance;const fichier=nomFichier()+"_Noel.png";
   z.innerHTML=`<canvas id="carte" width="1600" height="1000" role="img" aria-label="Aperçu de ta carte de vœux"></canvas><div class="outils"><fieldset><legend>Décor</legend><div class="choix">${[["nuit","Nuit étoilée"],["foret","Forêt"],["village","Village"]].map(([k,t])=>`<label><input type="radio" name="dc" value="${k}" ${k===creation.decor?"checked":""}>${t}</label>`).join("")}</div></fieldset>
     <label class="champ" style="width:100%">Message<input id="mc" maxlength="70" autocomplete="off"></label><button class="btn petit" id="mi">Une autre idée de message</button>
-    <p style="font-size:.9em"><b>C'est la première fois que tu enregistres ta carte :</b> dans la fenêtre « Enregistrer sous », garde le nom <b>${ech(fichier)}</b> et choisis <b>P: (Perso)</b>.</p><button class="btn fort" id="en">Enregistrer sous…</button><div class="msg" id="ms" role="status"></div></div>`;
+    <p style="font-size:.9em"><b>C'est la première fois que tu enregistres ta carte :</b> dans la fenêtre « Enregistrer sous », garde le nom <b>${ech(fichier)}</b> et choisis <b>P: (Perso)</b>, puis le dossier <b>« Culture numérique »</b>.</p><button class="btn fort" id="en">Enregistrer sous…</button><div class="msg" id="ms" role="status"></div></div>`;
   const cv=$("#carte"),cx=cv.getContext("2d"),inp=$("#mc");if(!creation.texte)creation.texte=CONTENU.messagesCarte[0];inp.value=creation.texte;
   let fond=null,quel="";
   const voir=()=>{if(quel!==creation.decor){quel=creation.decor;fond=document.createElement("canvas");fond.width=1600;fond.height=1000;Ciel.decor(fond.getContext("2d"),1600,1000,quel)}cx.globalAlpha=1;cx.drawImage(fond,0,0);
@@ -1009,7 +1009,7 @@ function atelierCarte(z){
   inp.oninput=()=>{creation.texte=inp.value;voir()};$$("[name=dc]").forEach(i=>i.onchange=()=>{creation.decor=i.value;voir()});$("#mi").onclick=()=>{creation.msg=(creation.msg+1)%CONTENU.messagesCarte.length;inp.value=creation.texte=CONTENU.messagesCarte[creation.msg];voir()};
   $("#en").onclick=()=>cv.toBlob(async b=>{const m=t=>{if($("#ms"))$("#ms").textContent=t};
     if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:fichier,types:[{description:"Image",accept:{"image/png":[".png"]}}]});const w=await h.createWritable();await w.write(b);await w.close();m("Ta carte est enregistrée. Bravo !");return}catch(e){if(e.name==="AbortError"){m("Rien n'est enregistré. Tu peux recommencer.");return}}}
-    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fichier;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);m("Ta carte est partie dans les téléchargements. Déplace-la ensuite dans P: (Perso).")},"image/png");
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fichier;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);m("Ta carte est partie dans les téléchargements. Déplace-la ensuite dans P: (Perso), dossier « Culture numérique ».")},"image/png");
   voir();if(document.fonts)Promise.all([document.fonts.load("800 50px Lexend"),document.fonts.load("400 50px Lexend")]).then(()=>{if(cv.isConnected)voir()}).catch(()=>{})}
 
 /* ═══════════ Démarrage ═══════════ */
