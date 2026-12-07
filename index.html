@@ -88,6 +88,20 @@ html,body{height:100%;font-family:"DM Sans",sans-serif;background:var(--gr);colo
 .dossier.ouvert .dossier-corps{display:block}
 @media (max-width:520px){.dossier-bt{flex-wrap:wrap;row-gap:7px;padding:12px 13px}.dossier-bt .tt{flex:1 1 auto;min-width:0;font-size:14px}.dossier-bt .dnb{margin-left:29px}.dossier-bt .dnb~.dnb{margin-left:0}}
 @media print{.dossier-corps{display:block!important}.dossier-bt .chev{display:none}}
+/* Sous-dossiers par type : Activités, Exercices, Synthèses, Évaluations */
+.sousd{border:1px solid var(--gb);border-radius:10px;margin-top:8px;overflow:hidden}
+.sousd-bt{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;width:100%;min-height:44px;padding:9px 13px;background:var(--gr);border:0;font-family:inherit;text-align:left;cursor:pointer}
+.sousd-bt:hover{background:var(--gb)}
+.sousd-bt:focus-visible{outline:3px solid var(--bc);outline-offset:-3px}
+.sousd-bt .chev{color:var(--td);font-size:13px;flex:0 0 auto;transition:transform .2s}
+.sousd.ouvert>.sousd-bt .chev{transform:rotate(90deg)}
+.sousd-bt .ic{font-size:16px;flex:0 0 auto;line-height:1}
+.sousd-bt .tt{flex:1 0 auto;font-size:14px;font-weight:700;color:var(--tx)}
+.sousd-bt .dnb{font-size:11.5px;font-weight:700;color:var(--td);white-space:nowrap;background:#fff;border-radius:20px;padding:3px 10px}
+.sousd-corps{display:none;padding:12px}
+.sousd.ouvert>.sousd-corps{display:block}
+@media (prefers-reduced-motion:reduce){.sousd-bt .chev{transition:none}}
+@media print{.sousd-corps{display:block!important}.sousd-bt .chev{display:none}}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
 .bv{background:var(--vp);color:var(--vt)}.bg{background:var(--gb);color:var(--td)}
 .block-badge{background:#FEF9E7;color:#7D6608;border:1px dashed #D4AC0D}
@@ -4476,7 +4490,7 @@ body.est-prof .prof-only{display:block}
           </button>
         </div>
         <div class="sgr" id="stats"></div>
-        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-11-28b</span></div>
+        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-07a</span></div>
         <div class="fbar">
           <select class="fsel" id="fcap" onchange="renderSubs()">
             <option value="">Toutes les capsules</option>
@@ -6653,58 +6667,58 @@ var ELEVES = [
    c'est « ordre » qui décide, pas la position de la ligne. Sans « ordre », la
    capsule se range à la fin de son niveau. */
 var SEQUENCES_DEF = [
-  {id:"batiment5e", ordre:10, niveau:"5ème", titre:"P1 — Aménagement d'un bâtiment", desc:"Objet technique, besoin, fonction d'usage, ERP/ERT/IGH, contraintes et normes, puis aménagement du logement étudiant en conteneur.", couleur:"#C55A11", code:"#FB6LvQ4C3wSnxx/k3yCzDbHb3Ye0fP6GZ60GjlrdYdI=", open:true},
-  {id:"batiment5e-cor", ordre:11, niveau:"5ème", titre:"P1 — Corrigé Aménagement d'un bâtiment", desc:"Corrigé détaillé et notes d'organisation. Code d'accès professeur.", couleur:"var(--vt)", code:"#PRrF7SDJ9ujLmawJ7DOTwMPMkTpOiVqBEuPCmlAd3CM=", open:true},
-  {id:"batiment5e-syn", ordre:12, niveau:"5ème", titre:"P1 — Synthèse Aménager un bâtiment", desc:"La synthèse à conquérir : un défi par notion, la définition se dévoile ensuite. Fiche imprimable complète.", couleur:"#2E75B6", code:"#Wcp/Fvv71SvTB2b2azwI0HhyeFJZTbg1zszrvVdpKS0=", open:true},
-  {id:"eval1-5e", ordre:13, niveau:"5ème", titre:"P1 — Évaluation n°1", desc:"Objet naturel / technique, besoin, fonction d'usage et fonction d'estime. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#F1jAGsBWqbASzl7K9/GPlpa2zX6iZ0RO6IZDsFnJNrs=", open:true},
-  {id:"eval2-5e", ordre:14, niveau:"5ème", titre:"P1 — Évaluation n°2", desc:"Contraintes d'un cahier des charges, choix d'un mobilier, choix d'un isolant. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#7J65MSvOExtNQbRExycz6fED/aVTRMsKA6F/NlHAfK4=", open:true},
-  {id:"eval3-5e", ordre:15, niveau:"5ème", titre:"P1 — Évaluation n°3", desc:"Normes et contraintes, croquis et modélisation. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#a8VNMQB8YxBO35wzc3V81qSD062QdAhO3I5OwnbRvjs=", open:true},
-  {id:"reseau5e-org", ordre:20, niveau:"5ème", titre:"P2 — Organiser un réseau numérique", desc:"Topologies, switch et Wi-Fi, serveur, pannes, modem et routeur, pare-feu et antivirus, cyberdangers. Notée sur 20, corrigée automatiquement côté professeur. Simulateur de réseau et aides dys intégrées.", couleur:"#0369A1", code:"#fokh4bEnzDBg0D6m6SYEyiMhTJ9KvVGCh2PLsH71BQk=", open:true},
-  {id:"reseau5e-org-cor", ordre:20, niveau:"5ème", titre:"P2 — Corrigé Organiser un réseau numérique", desc:"Corrigé détaillé et barème. Code d'accès professeur.", couleur:"var(--vt)", code:"#bbTUX3H4kCYeOAy7z7rskVpdg4DmB4aSKbzg31D3RR8=", open:true},
-  {id:"reseau5e-exo", ordre:20.2, niveau:"5ème", titre:"P2 — Exercices : le fonctionnement d'un réseau informatique", desc:"Architecture d'un réseau local, rôle des matériels du collège, travail sur son compte, cheminement de l'information. Entraînement corrigé immédiatement, en deux essais. Aides dys intégrées.", couleur:"#0EA5E9", code:"#nCm7FIo1Y3atdQ40UUhdiBGo5KRTx68Db4PoVJy6/8U=", open:true},
-  {id:"reseau5e-syn", ordre:20.3, niveau:"5ème", titre:"P2 — Synthèse Organiser un réseau numérique", desc:"La synthèse à gagner : un défi par notion, la notion se dévoile ensuite. Simulateurs, aide au choix, fiche imprimable complète.", couleur:"#0284C7", code:"#RpskZVxkclz4B2tatGCRc57lvS6P326C+MK+wY3Xhh8=", open:true},
-  {id:"reseau5e-ev1", ordre:20.5, niveau:"5ème", titre:"P2 — Évaluation n°1 — Organiser un réseau numérique", desc:"L'architecture du réseau du collège, ses améliorations, le diagnostic de quatre pannes. Notée sur 15, corrigée automatiquement côté professeur. Aides dys intégrées.", couleur:"#5B34C7", code:"#GrVZe3Utq40BR4RzOY5RzdCTJahCKVAHORZbYGO24W8=", open:true},
-  {id:"reseau5e-ev1-cor", ordre:20.6, niveau:"5ème", titre:"P2 — Corrigé de l'évaluation n°1", desc:"Corrigé détaillé. Code donné par le professeur quand toutes les classes sont passées.", couleur:"var(--vt)", code:"#wFcsdLF4NupguET1BrhUgIu7b7+I/plaSTaUqCpIhJU=", open:true},
-  {id:"reseau5e", ordre:20, niveau:"5ème", titre:"P2 — Réseau informatique", desc:"Manipulation en binôme : ipconfig, ping, tracert, observation du switch.", couleur:"#00C2FF", code:"#i9OO1DSSPs0sJ7R9B6ewhNMGLdzgjnO0yLbJDZ8kB4I=", open:true},
-  {id:"filius5e", ordre:30, niveau:"5ème", titre:"P3 — Réseau avec Filius", desc:"Construire et simuler un réseau dans Filius : switch, IP, ping, routeur, serveur DNS/Web.", couleur:"#7C4DFF", code:"#LBW1yRfxOjtQ+Po5Qo1TUqYjPjh8xsvav8YAk9WUyCM=", open:true},
-  {id:"filius5e-cor", ordre:31, niveau:"5ème", titre:"P3 — Corrigé Filius (PDF)", desc:"Corrigé téléchargeable de l'activité Filius. Code fourni par le professeur.", couleur:"var(--vt)", code:"#YgQR2PQty2W6dqEjRYa9tW3wKENfitFP1IiRmMfezAo=", open:true},
-  {id:"maison5e", ordre:40, niveau:"5ème", titre:"P4 — Mon réseau à la maison", desc:"À faire chez soi, en autonomie : explorer son réseau familial avec PowerShell ou l'invite de commandes (ipconfig, ping, tracert).", couleur:"#2E8B4A", code:"#qyNJkF59nAZAiKv5nMr+bX+RjyQObegMQncWV/Ho2XU=", open:true},
-  {id:"mila5e", ordre:22, niveau:"5ème", titre:"P2 — Le réseau de Mila (animation 3D et quiz)", desc:"Huit chapitres animés en 3D pour revoir toute la séquence (topologies, switch et Wi-Fi, serveur, pannes, modem et routeur, protections, la box), puis un quiz de 25 questions corrigé et expliqué.", couleur:"#2F7DE1", code:"#WQ2hZ73j0FWl5GOECAcn09Za2spvKVB0AT/DImxCbvE=", open:true},
-  {id:"eau4e", ordre:110, niveau:"4ème", titre:"P11 — Activités 1 et 2 — Le voyage et le coût de l'eau", desc:"Le voyage de l'eau, puis son coût et le gaspillage. Quiz auto-corrigés, mini-tableur de la facture, dictée vocale et aménagements dys.", couleur:"#0288D1", code:"#2t9hjl8HnW+OhCpA/GigVWh9BNPo2DhNvfv0z2yPrMU=", open:true},
-  {id:"eau4e-cor", ordre:111, niveau:"4ème", titre:"P11 — Corrigé Activités 1 et 2", desc:"Corrigé détaillé, aménagements dys et notes d'organisation. Code d'accès professeur.", couleur:"var(--vt)", code:"#APvtuUrfHGwYpZYAtFrZPiUMRyd0U7Z4KsAsROlM1ZQ=", open:true},
-  {id:"eau34", ordre:112, niveau:"4ème", titre:"P11 — Activités 3 et 4 — Le besoin et les normes", desc:"Le robinet automatique à détection : fonction d'usage, QQOQCP, bête à cornes, contraintes, norme et indice de protection IP.", couleur:"#0288D1", code:"#q1hfdxcAx9nksmjM+vFun8O1UXWsYiP/TOXkF6m4vII=", open:true},
-  {id:"eau34-cor", ordre:113, niveau:"4ème", titre:"P11 — Corrigé Activités 3 et 4", desc:"Corrigé détaillé des activités 3 et 4. Code d'accès professeur.", couleur:"var(--vt)", code:"#9yiKGcK/Q7JWGgRVcj9+M1++K9bu2AaxvTs2I9gvESc=", open:true},
-  {id:"eau56", ordre:114, niveau:"4ème", titre:"P11 — Activités 5 et 6 — Pieuvre, cahier des charges et FAST", desc:"Le robinet automatique : pieuvre et type des fonctions, cahier des charges complété à partir d'une fiche technique, diagramme FAST, chaînes d'information et d'énergie. Vérification en deux essais, aides dys intégrées.", couleur:"#0288D1", code:"#akXuhxSL2qagwK+YEC9t17NOlfkuqh1oS1iprygySNQ=", open:true},
-  {id:"eau56-cor", ordre:115, niveau:"4ème", titre:"P11 — Corrigé Activités 5 et 6", desc:"Corrigé détaillé des activités 5 et 6. Code d'accès professeur.", couleur:"var(--vt)", code:"#ljI4tRYBHYEctKhxkqUkNa/3+boMnfWYAlNgQRBJx+c=", open:true},
-  {id:"eau4e-syn", ordre:116, niveau:"4ème", titre:"P11 — Synthèse intermédiaire — Concevoir un objet technique", desc:"La synthèse à conquérir : bête à cornes, pieuvre, cahier des charges et normes, un défi par notion, la définition se dévoile ensuite. Fiche imprimable complète avec ses schémas.", couleur:"#2E75B6", code:"#OcS3j3v3aYWmIvECda9NwiaoZYMk3IgvhWQwqK264V4=", open:true},
-  {id:"p11-syn", ordre:116.2, niveau:"4ème", titre:"P11 — Synthèse — L'eau, ressource essentielle", desc:"La synthèse à gagner : un défi par notion, la notion se dévoile ensuite. Carte mémoire de tes niveaux, entraînement à l'évaluation n°2. Aides dys intégrées.", couleur:"#1F4E79", code:"#EXdbO1Clr1xrWD76Hcfs6CB/t2nOPU9p8UmGMKiK9Is=", open:true},
-  {id:"p11-entr-tab", ordre:116, niveau:"4ème", titre:"P11 — Entraînement tableur — La facture du club photo", desc:"Avant l'évaluation : lire une feuille de calcul, passer de la phrase à la formule, trouver l'erreur, recopier. Non noté, vérification immédiate. Aides dys intégrées.", couleur:"#0288D1", code:"", open:true},
-  {id:"p11-eval1", ordre:117, niveau:"4ème", titre:"P11 — Évaluation n°1 — Le robot explorateur", desc:"Le besoin, le cahier des charges et le coût d'une fuite au tableur. Notée sur 20, corrigée automatiquement côté professeur. Aides dys intégrées.", couleur:"#5B34C7", code:"#sdsFTOAdPjNmd1yUlzBiMttqCiL2pA3BcTLlEyhPKzM=", open:true},
-  {id:"p11-eval2", ordre:118, niveau:"4ème", titre:"P11 — Évaluation n°2 — Le matériau de la coque", desc:"Choisir le matériau de la coque du robot, son énergie grise au tableur, le cycle de vie. Partie sur ordinateur, 18 min, notée sur 20. Confort de lecture intégré.", couleur:"#5B34C7", code:"#8a+Gn1x039LzdajIWtoXSFwvJZNKqlTmLr6QTm0puA8=", open:true},
-  {id:"p11-eval2-ratt", ordre:118.5, niveau:"4ème", titre:"P11 — Évaluation n°2 — Rattrapage", desc:"Pour les absents : toute l'évaluation sur ordinateur (le robinet, le robot, la coque), 40 min, notée sur 40. Confort de lecture intégré.", couleur:"#5B34C7", code:"#BLj5KpmlNMZAKAjzO9MZ/Y8BFFQe9bMkDc65ZWrfYV0=", open:true},
-  {id:"p11-eval2-cor", ordre:119, niveau:"4ème", titre:"P11 — Corrigé de l'évaluation n°2", desc:"Corrigé détaillé de la partie sur ordinateur. Code donné par le professeur quand toutes les classes sont passées.", couleur:"var(--vt)", code:"#F2Wzqikl3a1vtbRcM6CRDXj1EjCrlH+KUr08uSLwbdo=", open:true},
-  {id:"p12", ordre:120, niveau:"4ème", titre:"P12 — Technologie &amp; Alimentation — Activité 1", desc:"Comment la technologie facilite-t-elle notre alimentation ?", couleur:"var(--or)", code:"#gn7QMohK3MPGG4gnR0LHgbgpJ0Vk/WPDXcZ750EIfoA=", open:true},
-  {id:"p12-cor-a1", ordre:121, niveau:"4ème", titre:"P12 &mdash; Corrig&eacute; Activit&eacute; 1", desc:"Corrig&eacute; d&eacute;taill&eacute; Activit&eacute; 1 &mdash; code fourni par le professeur.", couleur:"var(--vi)", code:"#UgnQEdD9LPBHZDW+8hveiQno16uEtSS0cKvzO84fhRU=", open:true},
-  {id:"p12-act2", ordre:122, niveau:"4ème", titre:"P12 &mdash; Technologie &amp; Alimentation &mdash; Activité 2", desc:"Comment les inventions participent-elles à l’évolution des objets ?", couleur:"var(--or)", code:"#m+5NRi90Hfu9HzbssCwp3jTGo6YqRt25uzIo0hHIPWQ=", open:true},
-  {id:"p12-cor-a2", ordre:123, niveau:"4ème", titre:"P12 &mdash; Corrig&eacute; Activit&eacute; 2", desc:"Corrig&eacute; d&eacute;taill&eacute; Activit&eacute; 2 &mdash; code fourni par le professeur.", couleur:"var(--vi)", code:"#ivBFP7p+BhjIS0ih7mU7itQeMnKeXUQ6TV9YUeHWwns=", open:true},
-  {id:"p12-ex2", ordre:124, niveau:"4ème", titre:"P12 — Exercice n°2 — Bac à sable connecté", desc:"Comment conserver des aliments sans réfrigérateur ?", couleur:"#0277BD", code:"#/UyLglOqdFqa56SFKY1CFUxEOFE1ivxFePo421TkGds=", open:true},
-  {id:"p12-ex2-cor", ordre:125, niveau:"4ème", titre:"P12 — Corrigé Exercice n°2", desc:"Corrigé du bac à sable connecté. Code d'accès professeur.", couleur:"var(--vt)", code:"#f7cNH6DX0OEA30xa6Ktaj8ClzWG4aB5OtOzoiRdaESE=", open:true},
-  {id:"p12-act3", ordre:126, niveau:"4ème", titre:"P12 &mdash; Technologie &amp; Alimentation &mdash; Activité 3", desc:"Atelier Algorigrammes — Comment programmer un système automatisé ?", couleur:"#4338CA", code:"#kq/T2/7DfQ3V56mXAsTUizumD3wefI31fZWl/jMTXlg=", open:true},
-  {id:"p12-ex1", ordre:127, niveau:"4ème", titre:"P12 — Exercice n°1 — Distributeur de croquettes", desc:"Comment adapter la quantité de nourriture à un animal ?", couleur:"#C2185B", code:"#fuiS0KU4+LGw30CaDn0HDLiHrUerk6HXc2VanVUL+X8=", open:true},
-  {id:"p12-ex1-cor", ordre:128, niveau:"4ème", titre:"P12 — Corrigé Exercice n°1", desc:"Corrigé du distributeur de croquettes. Code d'accès professeur.", couleur:"var(--vt)", code:"#iYOjgmLK7spohm4w6f7lFV9kkpPeBASYU0sQxRNmaE4=", open:true},
-  {id:"p11-ex1", ordre:112, niveau:"4ème", titre:"P11 — Exercice n°1 — Capteurs, actionneurs & CDCF", desc:"Classe inversée évaluée : capteurs/actionneurs, chaînes d'information et d'énergie, bête à cornes, pieuvre et cahier des charges du pommeau de douche. Aides dys intégrées.", couleur:"#0288D1", code:"#ncUVIwI/bF/e2rKdODKORYKBCYqnYU5agp6bQEJigx4=", open:true},
-  {id:"p11-ex1-cor", ordre:113, niveau:"4ème", titre:"P11 — Corrigé Exercice n°1", desc:"Corrigé et barème (30 pts, convertible /20). Code d'accès professeur.", couleur:"var(--vt)", code:"#9Aw3rFPvV+zrcsxXN/XBTxAFS/Fen1ArsZFuHfFSbwo=", open:true},
-  {id:"p11-ex2", ordre:114, niveau:"4ème", titre:"P11 — Exercice n°2 — Le diagramme FAST", desc:"Évalué : lire un FAST, puis associer fonctions techniques et solutions techniques sur le scooter, le feutre et le casque audio. Menus déroulants avec propositions pièges, ordre tiré au sort. Aides dys intégrées.", couleur:"#5C6BC0", code:"#28ckGZAdM448lIbA3qHJBiXFZ6ow7QZz/xxXVD9+L+Q=", open:true},
-  {id:"p11-ex2-cor", ordre:115, niveau:"4ème", titre:"P11 — Corrigé Exercice n°2", desc:"Corrigé FAST, ordres de hiérarchisation justifiés et barème (30 pts, convertible /20). Code d'accès professeur.", couleur:"var(--vt)", code:"#AU/ps0qN0F+EIZ3HdLVVqtcAF0H+G+J2qHaEg5uL5xo=", open:true},
-  {id:"p11-ex4", ordre:115.2, niveau:"4ème", titre:"P11 — Exercice n°4 (Choix Matériaux)", desc:"Évalué : ta pièce d'un objet du quotidien, ses critères, le relevé dans la Matériauthèque, le choix du matériau et sa justification. Une pièce par élève. Aides au choix intégrées.", couleur:"#B45309", code:"#0zPhgY+0UjGHYGGqybF0EPQdYYNsza6frpcEO4aTgyg=", open:true},
-  {id:"p11-ex4-cor", ordre:115.3, niveau:"4ème", titre:"P11 — Exercice n°4 — Corrigé", desc:"Corrigé personnalisé : la pièce de l'élève. Code donné par le professeur.", couleur:"var(--vt)", code:"#FzokE0bJqVlTXvP9uu1i3MkYaV92wQFNfYOZO5XQZj8=", open:false},
-  {id:"p11-ex5", ordre:115.4, niveau:"4ème", titre:"P11 — Exercice n°5 (Énergie Grise)", desc:"Évalué : l'énergie grise de ta pièce, comme dans le mini-tableur de l'activité 8, puis la comparaison avec un autre matériau. Aides au choix intégrées.", couleur:"#0F766E", code:"#CiNfTO5ud82JfeCq6lAb85yukxsHdmuV2ZxjsCFaAYc=", open:true},
-  {id:"p11-ex5-cor", ordre:115.5, niveau:"4ème", titre:"P11 — Exercice n°5 — Corrigé", desc:"Corrigé personnalisé avec les données de l'élève. Code donné par le professeur.", couleur:"var(--vt)", code:"#rXXq0BXrOwpFXS75Ep/UkF1QKvRpQCjZMx0k3oQ2fBk=", open:false},
-  {id:"cap1", ordre:130, niveau:"4ème", titre:"P13 — Biomimétisme — Activité 1", desc:"Comment la technologie s'inspire-t-elle du vivant ?", couleur:"var(--vt)", code:"#DDa8mE9tVmymp3UKvUmAZFgt9EbsbSVBSEWrpEHl3GY=", open:true},
-  {id:"rem1", ordre:131, niveau:"4\u00e8me", titre:"Rem&eacute;diation P13", desc:"Rattrapage &mdash; Dessin technique, Proc&eacute;d&eacute;s, Programmation.", couleur:"var(--or)", code:"#+bTRhKgflIx0bm7ZIMWn4xoCD9ybefPt96MgaY9u3+I=", open:true},
+  {id:"batiment5e", cat:"act", ordre:10, niveau:"5ème", titre:"P1 — Aménagement d'un bâtiment", desc:"Objet technique, besoin, fonction d'usage, ERP/ERT/IGH, contraintes et normes, puis aménagement du logement étudiant en conteneur.", couleur:"#C55A11", code:"#FB6LvQ4C3wSnxx/k3yCzDbHb3Ye0fP6GZ60GjlrdYdI=", open:true},
+  {id:"batiment5e-cor", cat:"act", ordre:11, niveau:"5ème", titre:"P1 — Corrigé Aménagement d'un bâtiment", desc:"Corrigé détaillé et notes d'organisation. Code d'accès professeur.", couleur:"var(--vt)", code:"#PRrF7SDJ9ujLmawJ7DOTwMPMkTpOiVqBEuPCmlAd3CM=", open:true},
+  {id:"batiment5e-syn", cat:"syn", ordre:12, niveau:"5ème", titre:"P1 — Synthèse Aménager un bâtiment", desc:"La synthèse à conquérir : un défi par notion, la définition se dévoile ensuite. Fiche imprimable complète.", couleur:"#2E75B6", code:"#Wcp/Fvv71SvTB2b2azwI0HhyeFJZTbg1zszrvVdpKS0=", open:true},
+  {id:"eval1-5e", cat:"eval", ordre:13, niveau:"5ème", titre:"P1 — Évaluation n°1", desc:"Objet naturel / technique, besoin, fonction d'usage et fonction d'estime. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#F1jAGsBWqbASzl7K9/GPlpa2zX6iZ0RO6IZDsFnJNrs=", open:true},
+  {id:"eval2-5e", cat:"eval", ordre:14, niveau:"5ème", titre:"P1 — Évaluation n°2", desc:"Contraintes d'un cahier des charges, choix d'un mobilier, choix d'un isolant. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#7J65MSvOExtNQbRExycz6fED/aVTRMsKA6F/NlHAfK4=", open:true},
+  {id:"eval3-5e", cat:"eval", ordre:15, niveau:"5ème", titre:"P1 — Évaluation n°3", desc:"Normes et contraintes, croquis et modélisation. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#a8VNMQB8YxBO35wzc3V81qSD062QdAhO3I5OwnbRvjs=", open:true},
+  {id:"reseau5e-org", cat:"act", ordre:20, niveau:"5ème", titre:"P2 — Organiser un réseau numérique", desc:"Topologies, switch et Wi-Fi, serveur, pannes, modem et routeur, pare-feu et antivirus, cyberdangers. Notée sur 20, corrigée automatiquement côté professeur. Simulateur de réseau et aides dys intégrées.", couleur:"#0369A1", code:"#fokh4bEnzDBg0D6m6SYEyiMhTJ9KvVGCh2PLsH71BQk=", open:true},
+  {id:"reseau5e-org-cor", cat:"act", ordre:20, niveau:"5ème", titre:"P2 — Corrigé Organiser un réseau numérique", desc:"Corrigé détaillé et barème. Code d'accès professeur.", couleur:"var(--vt)", code:"#bbTUX3H4kCYeOAy7z7rskVpdg4DmB4aSKbzg31D3RR8=", open:true},
+  {id:"reseau5e-exo", cat:"exo", ordre:20.2, niveau:"5ème", titre:"P2 — Exercices : le fonctionnement d'un réseau informatique", desc:"Architecture d'un réseau local, rôle des matériels du collège, travail sur son compte, cheminement de l'information. Entraînement corrigé immédiatement, en deux essais. Aides dys intégrées.", couleur:"#0EA5E9", code:"#nCm7FIo1Y3atdQ40UUhdiBGo5KRTx68Db4PoVJy6/8U=", open:true},
+  {id:"reseau5e-syn", cat:"syn", ordre:20.3, niveau:"5ème", titre:"P2 — Synthèse Organiser un réseau numérique", desc:"La synthèse à gagner : un défi par notion, la notion se dévoile ensuite. Simulateurs, aide au choix, fiche imprimable complète.", couleur:"#0284C7", code:"#RpskZVxkclz4B2tatGCRc57lvS6P326C+MK+wY3Xhh8=", open:true},
+  {id:"reseau5e-ev1", cat:"eval", ordre:20.5, niveau:"5ème", titre:"P2 — Évaluation n°1 — Organiser un réseau numérique", desc:"L'architecture du réseau du collège, ses améliorations, le diagnostic de quatre pannes. Notée sur 15, corrigée automatiquement côté professeur. Aides dys intégrées.", couleur:"#5B34C7", code:"#GrVZe3Utq40BR4RzOY5RzdCTJahCKVAHORZbYGO24W8=", open:true},
+  {id:"reseau5e-ev1-cor", cat:"eval", ordre:20.6, niveau:"5ème", titre:"P2 — Corrigé de l'évaluation n°1", desc:"Corrigé détaillé. Code donné par le professeur quand toutes les classes sont passées.", couleur:"var(--vt)", code:"#wFcsdLF4NupguET1BrhUgIu7b7+I/plaSTaUqCpIhJU=", open:true},
+  {id:"reseau5e", cat:"act", ordre:20, niveau:"5ème", titre:"P2 — Réseau informatique", desc:"Manipulation en binôme : ipconfig, ping, tracert, observation du switch.", couleur:"#00C2FF", code:"#i9OO1DSSPs0sJ7R9B6ewhNMGLdzgjnO0yLbJDZ8kB4I=", open:true},
+  {id:"filius5e", cat:"act", ordre:30, niveau:"5ème", titre:"P3 — Réseau avec Filius", desc:"Construire et simuler un réseau dans Filius : switch, IP, ping, routeur, serveur DNS/Web.", couleur:"#7C4DFF", code:"#LBW1yRfxOjtQ+Po5Qo1TUqYjPjh8xsvav8YAk9WUyCM=", open:true},
+  {id:"filius5e-cor", cat:"act", ordre:31, niveau:"5ème", titre:"P3 — Corrigé Filius (PDF)", desc:"Corrigé téléchargeable de l'activité Filius. Code fourni par le professeur.", couleur:"var(--vt)", code:"#YgQR2PQty2W6dqEjRYa9tW3wKENfitFP1IiRmMfezAo=", open:true},
+  {id:"maison5e", cat:"act", ordre:40, niveau:"5ème", titre:"P4 — Mon réseau à la maison", desc:"À faire chez soi, en autonomie : explorer son réseau familial avec PowerShell ou l'invite de commandes (ipconfig, ping, tracert).", couleur:"#2E8B4A", code:"#qyNJkF59nAZAiKv5nMr+bX+RjyQObegMQncWV/Ho2XU=", open:true},
+  {id:"mila5e", cat:"act", ordre:22, niveau:"5ème", titre:"P2 — Le réseau de Mila (animation 3D et quiz)", desc:"Huit chapitres animés en 3D pour revoir toute la séquence (topologies, switch et Wi-Fi, serveur, pannes, modem et routeur, protections, la box), puis un quiz de 25 questions corrigé et expliqué.", couleur:"#2F7DE1", code:"#WQ2hZ73j0FWl5GOECAcn09Za2spvKVB0AT/DImxCbvE=", open:true},
+  {id:"eau4e", cat:"act", ordre:110, niveau:"4ème", titre:"P11 — Activités 1 et 2 — Le voyage et le coût de l'eau", desc:"Le voyage de l'eau, puis son coût et le gaspillage. Quiz auto-corrigés, mini-tableur de la facture, dictée vocale et aménagements dys.", couleur:"#0288D1", code:"#2t9hjl8HnW+OhCpA/GigVWh9BNPo2DhNvfv0z2yPrMU=", open:true},
+  {id:"eau4e-cor", cat:"act", ordre:111, niveau:"4ème", titre:"P11 — Corrigé Activités 1 et 2", desc:"Corrigé détaillé, aménagements dys et notes d'organisation. Code d'accès professeur.", couleur:"var(--vt)", code:"#APvtuUrfHGwYpZYAtFrZPiUMRyd0U7Z4KsAsROlM1ZQ=", open:true},
+  {id:"eau34", cat:"act", ordre:112, niveau:"4ème", titre:"P11 — Activités 3 et 4 — Le besoin et les normes", desc:"Le robinet automatique à détection : fonction d'usage, QQOQCP, bête à cornes, contraintes, norme et indice de protection IP.", couleur:"#0288D1", code:"#q1hfdxcAx9nksmjM+vFun8O1UXWsYiP/TOXkF6m4vII=", open:true},
+  {id:"eau34-cor", cat:"act", ordre:113, niveau:"4ème", titre:"P11 — Corrigé Activités 3 et 4", desc:"Corrigé détaillé des activités 3 et 4. Code d'accès professeur.", couleur:"var(--vt)", code:"#9yiKGcK/Q7JWGgRVcj9+M1++K9bu2AaxvTs2I9gvESc=", open:true},
+  {id:"eau56", cat:"act", ordre:114, niveau:"4ème", titre:"P11 — Activités 5 et 6 — Pieuvre, cahier des charges et FAST", desc:"Le robinet automatique : pieuvre et type des fonctions, cahier des charges complété à partir d'une fiche technique, diagramme FAST, chaînes d'information et d'énergie. Vérification en deux essais, aides dys intégrées.", couleur:"#0288D1", code:"#akXuhxSL2qagwK+YEC9t17NOlfkuqh1oS1iprygySNQ=", open:true},
+  {id:"eau56-cor", cat:"act", ordre:115, niveau:"4ème", titre:"P11 — Corrigé Activités 5 et 6", desc:"Corrigé détaillé des activités 5 et 6. Code d'accès professeur.", couleur:"var(--vt)", code:"#ljI4tRYBHYEctKhxkqUkNa/3+boMnfWYAlNgQRBJx+c=", open:true},
+  {id:"eau4e-syn", cat:"syn", ordre:116, niveau:"4ème", titre:"P11 — Synthèse intermédiaire — Concevoir un objet technique", desc:"La synthèse à conquérir : bête à cornes, pieuvre, cahier des charges et normes, un défi par notion, la définition se dévoile ensuite. Fiche imprimable complète avec ses schémas.", couleur:"#2E75B6", code:"#OcS3j3v3aYWmIvECda9NwiaoZYMk3IgvhWQwqK264V4=", open:true},
+  {id:"p11-syn", cat:"syn", ordre:116.2, niveau:"4ème", titre:"P11 — Synthèse — L'eau, ressource essentielle", desc:"La synthèse à gagner : un défi par notion, la notion se dévoile ensuite. Carte mémoire de tes niveaux, entraînement à l'évaluation n°2. Aides dys intégrées.", couleur:"#1F4E79", code:"#EXdbO1Clr1xrWD76Hcfs6CB/t2nOPU9p8UmGMKiK9Is=", open:true},
+  {id:"p11-entr-tab", cat:"exo", ordre:116, niveau:"4ème", titre:"P11 — Entraînement tableur — La facture du club photo", desc:"Avant l'évaluation : lire une feuille de calcul, passer de la phrase à la formule, trouver l'erreur, recopier. Non noté, vérification immédiate. Aides dys intégrées.", couleur:"#0288D1", code:"", open:true},
+  {id:"p11-eval1", cat:"eval", ordre:117, niveau:"4ème", titre:"P11 — Évaluation n°1 — Le robot explorateur", desc:"Le besoin, le cahier des charges et le coût d'une fuite au tableur. Notée sur 20, corrigée automatiquement côté professeur. Aides dys intégrées.", couleur:"#5B34C7", code:"#sdsFTOAdPjNmd1yUlzBiMttqCiL2pA3BcTLlEyhPKzM=", open:true},
+  {id:"p11-eval2", cat:"eval", ordre:118, niveau:"4ème", titre:"P11 — Évaluation n°2 — Le matériau de la coque", desc:"Choisir le matériau de la coque du robot, son énergie grise au tableur, le cycle de vie. Partie sur ordinateur, 18 min, notée sur 20. Confort de lecture intégré.", couleur:"#5B34C7", code:"#8a+Gn1x039LzdajIWtoXSFwvJZNKqlTmLr6QTm0puA8=", open:true},
+  {id:"p11-eval2-ratt", cat:"eval", ordre:118.5, niveau:"4ème", titre:"P11 — Évaluation n°2 — Rattrapage", desc:"Pour les absents : toute l'évaluation sur ordinateur (le robinet, le robot, la coque), 40 min, notée sur 40. Confort de lecture intégré.", couleur:"#5B34C7", code:"#BLj5KpmlNMZAKAjzO9MZ/Y8BFFQe9bMkDc65ZWrfYV0=", open:true},
+  {id:"p11-eval2-cor", cat:"eval", rang:118.2, ordre:119, niveau:"4ème", titre:"P11 — Corrigé de l'évaluation n°2", desc:"Corrigé détaillé de la partie sur ordinateur. Code donné par le professeur quand toutes les classes sont passées.", couleur:"var(--vt)", code:"#F2Wzqikl3a1vtbRcM6CRDXj1EjCrlH+KUr08uSLwbdo=", open:true},
+  {id:"p12", cat:"act", ordre:120, niveau:"4ème", titre:"P12 — Technologie &amp; Alimentation — Activité 1", desc:"Comment la technologie facilite-t-elle notre alimentation ?", couleur:"var(--or)", code:"#gn7QMohK3MPGG4gnR0LHgbgpJ0Vk/WPDXcZ750EIfoA=", open:true},
+  {id:"p12-cor-a1", cat:"act", ordre:121, niveau:"4ème", titre:"P12 &mdash; Corrig&eacute; Activit&eacute; 1", desc:"Corrig&eacute; d&eacute;taill&eacute; Activit&eacute; 1 &mdash; code fourni par le professeur.", couleur:"var(--vi)", code:"#UgnQEdD9LPBHZDW+8hveiQno16uEtSS0cKvzO84fhRU=", open:true},
+  {id:"p12-act2", cat:"act", ordre:122, niveau:"4ème", titre:"P12 &mdash; Technologie &amp; Alimentation &mdash; Activité 2", desc:"Comment les inventions participent-elles à l’évolution des objets ?", couleur:"var(--or)", code:"#m+5NRi90Hfu9HzbssCwp3jTGo6YqRt25uzIo0hHIPWQ=", open:true},
+  {id:"p12-cor-a2", cat:"act", ordre:123, niveau:"4ème", titre:"P12 &mdash; Corrig&eacute; Activit&eacute; 2", desc:"Corrig&eacute; d&eacute;taill&eacute; Activit&eacute; 2 &mdash; code fourni par le professeur.", couleur:"var(--vi)", code:"#ivBFP7p+BhjIS0ih7mU7itQeMnKeXUQ6TV9YUeHWwns=", open:true},
+  {id:"p12-ex2", cat:"exo", ordre:124, niveau:"4ème", titre:"P12 — Exercice n°2 — Bac à sable connecté", desc:"Comment conserver des aliments sans réfrigérateur ?", couleur:"#0277BD", code:"#/UyLglOqdFqa56SFKY1CFUxEOFE1ivxFePo421TkGds=", open:true},
+  {id:"p12-ex2-cor", cat:"exo", ordre:125, niveau:"4ème", titre:"P12 — Corrigé Exercice n°2", desc:"Corrigé du bac à sable connecté. Code d'accès professeur.", couleur:"var(--vt)", code:"#f7cNH6DX0OEA30xa6Ktaj8ClzWG4aB5OtOzoiRdaESE=", open:true},
+  {id:"p12-act3", cat:"act", ordre:126, niveau:"4ème", titre:"P12 &mdash; Technologie &amp; Alimentation &mdash; Activité 3", desc:"Atelier Algorigrammes — Comment programmer un système automatisé ?", couleur:"#4338CA", code:"#kq/T2/7DfQ3V56mXAsTUizumD3wefI31fZWl/jMTXlg=", open:true},
+  {id:"p12-ex1", cat:"exo", rang:123.5, ordre:127, niveau:"4ème", titre:"P12 — Exercice n°1 — Distributeur de croquettes", desc:"Comment adapter la quantité de nourriture à un animal ?", couleur:"#C2185B", code:"#fuiS0KU4+LGw30CaDn0HDLiHrUerk6HXc2VanVUL+X8=", open:true},
+  {id:"p12-ex1-cor", cat:"exo", rang:123.6, ordre:128, niveau:"4ème", titre:"P12 — Corrigé Exercice n°1", desc:"Corrigé du distributeur de croquettes. Code d'accès professeur.", couleur:"var(--vt)", code:"#iYOjgmLK7spohm4w6f7lFV9kkpPeBASYU0sQxRNmaE4=", open:true},
+  {id:"p11-ex1", cat:"exo", ordre:112, niveau:"4ème", titre:"P11 — Exercice n°1 — Capteurs, actionneurs & CDCF", desc:"Classe inversée évaluée : capteurs/actionneurs, chaînes d'information et d'énergie, bête à cornes, pieuvre et cahier des charges du pommeau de douche. Aides dys intégrées.", couleur:"#0288D1", code:"#ncUVIwI/bF/e2rKdODKORYKBCYqnYU5agp6bQEJigx4=", open:true},
+  {id:"p11-ex1-cor", cat:"exo", ordre:113, niveau:"4ème", titre:"P11 — Corrigé Exercice n°1", desc:"Corrigé et barème (30 pts, convertible /20). Code d'accès professeur.", couleur:"var(--vt)", code:"#9Aw3rFPvV+zrcsxXN/XBTxAFS/Fen1ArsZFuHfFSbwo=", open:true},
+  {id:"p11-ex2", cat:"exo", ordre:114, niveau:"4ème", titre:"P11 — Exercice n°2 — Le diagramme FAST", desc:"Évalué : lire un FAST, puis associer fonctions techniques et solutions techniques sur le scooter, le feutre et le casque audio. Menus déroulants avec propositions pièges, ordre tiré au sort. Aides dys intégrées.", couleur:"#5C6BC0", code:"#28ckGZAdM448lIbA3qHJBiXFZ6ow7QZz/xxXVD9+L+Q=", open:true},
+  {id:"p11-ex2-cor", cat:"exo", ordre:115, niveau:"4ème", titre:"P11 — Corrigé Exercice n°2", desc:"Corrigé FAST, ordres de hiérarchisation justifiés et barème (30 pts, convertible /20). Code d'accès professeur.", couleur:"var(--vt)", code:"#AU/ps0qN0F+EIZ3HdLVVqtcAF0H+G+J2qHaEg5uL5xo=", open:true},
+  {id:"p11-ex4", cat:"exo", ordre:115.2, niveau:"4ème", titre:"P11 — Exercice n°4 (Choix Matériaux)", desc:"Évalué : ta pièce d'un objet du quotidien, ses critères, le relevé dans la Matériauthèque, le choix du matériau et sa justification. Une pièce par élève. Aides au choix intégrées.", couleur:"#B45309", code:"#0zPhgY+0UjGHYGGqybF0EPQdYYNsza6frpcEO4aTgyg=", open:true},
+  {id:"p11-ex4-cor", cat:"exo", ordre:115.3, niveau:"4ème", titre:"P11 — Exercice n°4 — Corrigé", desc:"Corrigé personnalisé : la pièce de l'élève. Code donné par le professeur.", couleur:"var(--vt)", code:"#FzokE0bJqVlTXvP9uu1i3MkYaV92wQFNfYOZO5XQZj8=", open:false},
+  {id:"p11-ex5", cat:"exo", ordre:115.4, niveau:"4ème", titre:"P11 — Exercice n°5 (Énergie Grise)", desc:"Évalué : l'énergie grise de ta pièce, comme dans le mini-tableur de l'activité 8, puis la comparaison avec un autre matériau. Aides au choix intégrées.", couleur:"#0F766E", code:"#CiNfTO5ud82JfeCq6lAb85yukxsHdmuV2ZxjsCFaAYc=", open:true},
+  {id:"p11-ex5-cor", cat:"exo", ordre:115.5, niveau:"4ème", titre:"P11 — Exercice n°5 — Corrigé", desc:"Corrigé personnalisé avec les données de l'élève. Code donné par le professeur.", couleur:"var(--vt)", code:"#rXXq0BXrOwpFXS75Ep/UkF1QKvRpQCjZMx0k3oQ2fBk=", open:false},
+  {id:"cap1", cat:"act", ordre:130, niveau:"4ème", titre:"P13 — Biomimétisme — Activité 1", desc:"Comment la technologie s'inspire-t-elle du vivant ?", couleur:"var(--vt)", code:"#DDa8mE9tVmymp3UKvUmAZFgt9EbsbSVBSEWrpEHl3GY=", open:true},
+  {id:"rem1", cat:"exo", ordre:131, niveau:"4\u00e8me", titre:"Rem&eacute;diation P13", desc:"Rattrapage &mdash; Dessin technique, Proc&eacute;d&eacute;s, Programmation.", couleur:"var(--or)", code:"#+bTRhKgflIx0bm7ZIMWn4xoCD9ybefPt96MgaY9u3+I=", open:true},
   {id:"seq2", ordre:140, niveau:"4ème", titre:"P14 — Prochain thème", desc:"Disponible prochainement.", couleur:"var(--gb)", code:"", open:false},
-  {id:"dc", ordre:900, niveau:"4ème", titre:"Devoir Commun — 30 min", desc:"Épreuve évaluée : cardiofréquencemètre &amp; aquaponie. Code fourni par le professeur.", couleur:"var(--vi)", code:"#CyU0lRgKGbq3SOlgIBDpuok3JG49RHadt4+6egSdnqo=", open:true},
-  {id:"dc-corrige", ordre:901, niveau:"4ème", titre:"Corrigé Devoir Commun", desc:"Code d'accès au corrigé.", couleur:"var(--vt)", code:"#QdkH3pVjgd0fVtXSaiP1HLnNSGI/4BamjngtaDnpEE8=", open:true},
+  {id:"dc", cat:"eval", ordre:900, niveau:"4ème", titre:"Devoir Commun — 30 min", desc:"Épreuve évaluée : cardiofréquencemètre &amp; aquaponie. Code fourni par le professeur.", couleur:"var(--vi)", code:"#CyU0lRgKGbq3SOlgIBDpuok3JG49RHadt4+6egSdnqo=", open:true},
+  {id:"dc-corrige", cat:"eval", ordre:901, niveau:"4ème", titre:"Corrigé Devoir Commun", desc:"Code d'accès au corrigé.", couleur:"var(--vt)", code:"#QdkH3pVjgd0fVtXSaiP1HLnNSGI/4BamjngtaDnpEE8=", open:true},
   {id:"seq3", ordre:30, niveau:"3ème", titre:"P3 — À venir", desc:"Séquence 3ème à venir.", couleur:"var(--gb)", code:"", open:false}
 ];
 
@@ -7570,8 +7584,56 @@ function toggleDossier(cle) {
   memo[cle] = ouvert ? 1 : 0;
   try { localStorage.setItem(cleDossiers(), JSON.stringify(memo)); } catch (e) {}
 }
-/* Un dossier de séquence : barre cliquable + grille de cartes repliable. */
-function dossierHTML(niv, dossier, cartes, stats, nbDossiers) {
+/* Dans une séquence, les capsules se rangent par type : champ « cat » de SEQUENCES_DEF.
+   Une capsule sans « cat » tombe dans « Autres », en dernier : elle ne disparaît jamais. */
+var CATEGORIES_CAPSULE = [
+  { id:"act",  titre:"Activit&eacute;s",         icone:"&#x1F4DD;" },
+  { id:"exo",  titre:"Exercices",                icone:"&#x270F;&#xFE0F;" },
+  { id:"syn",  titre:"Synth&egrave;ses",         icone:"&#x1F9E9;" },
+  { id:"eval", titre:"&Eacute;valuations",       icone:"&#x1F4CB;" },
+  { id:"",     titre:"Autres",                   icone:"&#x1F4C1;" }
+];
+/* En dessous de ce nombre, un sous-dossier ne ferait qu'ajouter un clic. */
+var MIN_CAPSULES_SOUS_DOSSIERS = 4;
+function statsVides() { return { total:0, ouvertes:0, validees:0, attente:0, arevoir:0 }; }
+/* Sous-dossiers d'une séquence. liste : [{ s, carte, stats }], dans l'ordre de progression ;
+   « rang » remplace « ordre » pour la seule place dans le sous-dossier. */
+function sousDossiersHTML(cleSeq, liste) {
+  var memo = dossiersMemo(), h = "";
+  CATEGORIES_CAPSULE.forEach(function (c) {
+    var items = liste.filter(function (x) { return (x.s.cat || "") === c.id; });
+    if (!items.length) return;
+    items.sort(function (a, b) { return (a.s.rang || a.s.ordre) - (b.s.rang || b.s.ordre); });
+    var st = statsVides();
+    items.forEach(function (x) { for (var k in st) st[k] += x.stats[k]; });
+    var cle = cleSeq + "-" + (c.id || "autres");
+    var ouvert = Object.prototype.hasOwnProperty.call(memo, cle) ? !!memo[cle] : st.arevoir > 0;
+    h += '<div class="sousd' + (ouvert ? ' ouvert' : '') + '" id="dossier-' + cle + '">';
+    h += '<button type="button" class="sousd-bt" id="bt-' + cle + '" aria-expanded="' + (ouvert ? 'true' : 'false') +
+         '" aria-controls="corps-' + cle + '" onclick="toggleDossier(\'' + cle + '\')">';
+    h += '<span class="chev" aria-hidden="true">&#x25B8;</span><span class="ic" aria-hidden="true">' + c.icone + '</span>';
+    h += '<span class="tt">' + c.titre + '</span>' + pastilleDossier(st);
+    h += '<span class="dnb">' + st.total + ' capsule' + (st.total > 1 ? 's' : '') + '</span></button>';
+    h += '<div class="sousd-corps" id="corps-' + cle + '"><div class="sgrid">' +
+         items.map(function (x) { return x.carte; }).join("") + '</div></div></div>';
+  });
+  return h;
+}
+/* Ce qui attend l'élève dans un dossier ou un sous-dossier. */
+function pastilleDossier(stats) {
+  if (stats.arevoir > 0) {
+    return '<span class="dnb" style="background:#FFEBEE;color:#C62828">&#x1F504; ' + stats.arevoir + ' &agrave; retravailler</span>';
+  } else if (stats.attente > 0) {
+    return '<span class="dnb" style="background:#FFF8E1;color:#7D6608">&#x23F3; ' + stats.attente + ' en attente</span>';
+  } else if (stats.ouvertes > 0 && stats.validees >= stats.ouvertes) {
+    return '<span class="dnb" style="background:#E8F5E9;color:#2E7D32">&#x2705; Termin&eacute;</span>';
+  } else if (stats.ouvertes === 0) {
+    return '<span class="dnb" style="background:var(--gb);color:var(--td)">Bient&ocirc;t disponible</span>';
+  }
+  return "";
+}
+/* Un dossier de séquence : barre cliquable + sous-dossiers (ou grille de cartes) repliables. */
+function dossierHTML(niv, dossier, liste, stats, nbDossiers) {
   var meta = (DOSSIERS_SEQ[niv] || {})[dossier.num] || {};
   var titre = meta.titre || dossier.items[0].titre;
   var icone = meta.icone || "&#x1F4C1;";
@@ -7585,16 +7647,9 @@ function dossierHTML(niv, dossier, cartes, stats, nbDossiers) {
   if (Object.prototype.hasOwnProperty.call(memo, cle)) ouvert = !!memo[cle];
   else ouvert = (nbDossiers === 1) || (stats.arevoir > 0);
 
-  var pastille = "";
-  if (stats.arevoir > 0) {
-    pastille = '<span class="dnb" style="background:#FFEBEE;color:#C62828">&#x1F504; ' + stats.arevoir + ' &agrave; retravailler</span>';
-  } else if (stats.attente > 0) {
-    pastille = '<span class="dnb" style="background:#FFF8E1;color:#7D6608">&#x23F3; ' + stats.attente + ' en attente</span>';
-  } else if (stats.ouvertes > 0 && stats.validees >= stats.ouvertes) {
-    pastille = '<span class="dnb" style="background:#E8F5E9;color:#2E7D32">&#x2705; Termin&eacute;</span>';
-  } else if (stats.ouvertes === 0) {
-    pastille = '<span class="dnb" style="background:var(--gb);color:var(--td)">Bient&ocirc;t disponible</span>';
-  }
+  var corps = liste.length >= MIN_CAPSULES_SOUS_DOSSIERS
+    ? sousDossiersHTML(cle, liste)
+    : '<div class="sgrid">' + liste.map(function (x) { return x.carte; }).join("") + '</div>';
 
   var n = stats.total;
   var h = '<div class="dossier' + (ouvert ? ' ouvert' : '') + '" id="dossier-' + cle + '">';
@@ -7602,9 +7657,9 @@ function dossierHTML(niv, dossier, cartes, stats, nbDossiers) {
        '" aria-controls="corps-' + cle + '" style="border-left-color:' + couleur + '" onclick="toggleDossier(\'' + cle + '\')">';
   h += '<span class="chev">&#x25B8;</span><span class="ic">' + icone + '</span>';
   h += '<span class="tt">' + titre + '</span>';
-  h += pastille;
+  h += pastilleDossier(stats);
   h += '<span class="dnb">' + n + ' capsule' + (n > 1 ? 's' : '') + '</span></button>';
-  h += '<div class="dossier-corps" id="corps-' + cle + '"><div class="sgrid">' + cartes + '</div></div>';
+  h += '<div class="dossier-corps" id="corps-' + cle + '">' + corps + '</div>';
   return h + '</div>';
 }
 // ================================================================
@@ -7658,7 +7713,7 @@ function renderDash() {
     }
     for (var dg = 0; dg < dossiers.length; dg++) {
       var dossier = dossiers[dg];
-      var cartes = '', stats = { total:0, ouvertes:0, validees:0, attente:0, arevoir:0 };
+      var liste = [], stats = statsVides();
 
     for (var i = 0; i < dossier.items.length; i++) {
       var s = dossier.items[i];
@@ -7669,11 +7724,13 @@ function renderDash() {
       /* Un collègue n'a pas à connaître les codes : son compte fait clé. */
       var isLocked = !isCollegue && (code && code.length > 0) && !unlocked[s.id] && !mySub;
       var isOpen = s.open;
-      stats.total++;
-      if (isOpen) stats.ouvertes++;
-      if (mySub && mySub.status === 'validated') stats.validees++;
-      else if (mySub && mySub.status === 'rejected') stats.arevoir++;
-      else if (mySub && mySub.status === 'pending')  stats.attente++;
+      var st = statsVides(), carte = '';
+      st.total++;
+      if (isOpen) st.ouvertes++;
+      if (mySub && mySub.status === 'validated') st.validees++;
+      else if (mySub && mySub.status === 'rejected') st.arevoir++;
+      else if (mySub && mySub.status === 'pending')  st.attente++;
+      for (var sk in st) stats[sk] += st[sk];
       var badgeHtml = "";
       if (!isOpen) {
         badgeHtml = '<span class="badge block-badge">Bientôt disponible</span>';
@@ -7798,14 +7855,15 @@ function renderDash() {
       else if (s.id === "maison5e") clickAction = "onclick=\"goPage('pg-maison5e')\"";
       else if (s.id === "mila5e") clickAction = "onclick=\"goPage('pg-mila5e')\"";
       /* Une tuile cliquable s'ouvre aussi au clavier : Tab pour l'atteindre, Entrée ou Espace (tuileAuClavier). */
-      cartes += '<div class="scard' + (!isOpen ? ' locked" style="cursor:default' : '') + '" ' + clickAction + (clickAction ? ' tabindex="0" role="button"' : '') + '>';
-      cartes += '<div class="schdr" style="background:' + s.couleur + '"></div>';
-      cartes += '<div class="scbody"><h3>' + s.titre + '</h3><p>' + s.desc + '</p>';
-      cartes += '<div class="scmeta">' + badgeHtml + '<span style="font-size:11px;color:var(--td)">' + s.niveau + '</span></div>';
-      cartes += '</div></div>';
+      carte += '<div class="scard' + (!isOpen ? ' locked" style="cursor:default' : '') + '" ' + clickAction + (clickAction ? ' tabindex="0" role="button"' : '') + '>';
+      carte += '<div class="schdr" style="background:' + s.couleur + '"></div>';
+      carte += '<div class="scbody"><h3>' + s.titre + '</h3><p>' + s.desc + '</p>';
+      carte += '<div class="scmeta">' + badgeHtml + '<span style="font-size:11px;color:var(--td)">' + s.niveau + '</span></div>';
+      carte += '</div></div>';
+      liste.push({ s: s, carte: carte, stats: st });
     }
 
-      html += dossierHTML(niv, dossier, cartes, stats, dossiers.length);
+      html += dossierHTML(niv, dossier, liste, stats, dossiers.length);
     }
     html += '</div>';
   }
