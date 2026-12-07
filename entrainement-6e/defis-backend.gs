@@ -15,7 +15,7 @@
  * ----------------------------------------------------------------
  */
 
-var VERSION = '2026-12-06a';
+var VERSION = '2026-12-07a';
 var FUSEAU = 'Europe/Paris';
 
 // Alphabet des codes secrets : sans I, L, O, 0, 1 (confusions de lecture).
@@ -48,7 +48,8 @@ var COL_SERIES = ['dateISO', 'jour', 'carte', 'classe', 'theme', 'bonnes', 'tota
 
 // ================================================================
 function doGet() {
-  return _json({ ok: true, service: 'defis-6e', version: VERSION, profPret: !!_props().getProperty('PROF_HASH') });
+  return _json({ ok: true, service: 'defis-6e', version: VERSION, profPret: !!_props().getProperty('PROF_HASH'),
+    jour: _jour(new Date()), ouvertures: _ouvertures() });
 }
 
 function doPost(e) {
@@ -69,6 +70,7 @@ function doPost(e) {
       if (a === 'prof_defi') return _json(profDefi(b));
       if (a === 'prof_defi_stop') { _props().deleteProperty('DEFI'); return _json({ ok: true }); }
       if (a === 'prof_mdp') return _json(profMdp(b));
+      if (a === 'prof_ouvertures') return _json(profOuvertures(b));
     }
     return _json({ ok: false, error: 'action' });
   } catch (err) {
@@ -129,7 +131,9 @@ function eleveSerie(b) {
     var semaine = defi ? _semaine(defi, jour) : null;
     var det = [];
     var pts = 0;
-    if (comptees < SERIES_PAR_JOUR) {
+    if (!_themeOuvert(_ouvertures(), theme, jour)) {
+      det.push('ferme:0');
+    } else if (comptees < SERIES_PAR_JOUR) {
       pts += PTS_PARTICIPATION; det.push('participation:' + PTS_PARTICIPATION);
       var pb = bonnes * PTS_BONNE;
       if (semaine && semaine.theme === theme) { pb *= MULT_THEME_SEMAINE; det.push('bonnes x2:' + pb); }
@@ -166,6 +170,7 @@ function _etatEleve(c) {
   var e = {
     mesPoints: miennes.reduce(function (t, s) { return t + s.points; }, 0),
     mesJours: Object.keys(jours).length,
+    ouvertures: _ouvertures(), jour: _jour(new Date()),
     aujourdhui: miennes.filter(function (s) { return s.jour === _jour(new Date()); }).length,
     seriesParJour: SERIES_PAR_JOUR,
     defi: null
@@ -246,7 +251,7 @@ function profEtat() {
     var t = parTheme[k] || (parTheme[k] = { classe: s.classe, theme: s.theme, bonnes: 0, total: 0, series: 0 });
     t.bonnes += s.bonnes; t.total += s.total; t.series++;
   });
-  return { ok: true, version: VERSION, cartes: liste, defi: defi, classement: defi ? _classement(defi, series) : [],
+  return { ok: true, version: VERSION, ouvertures: _ouvertures(), cartes: liste, defi: defi, classement: defi ? _classement(defi, series) : [],
     themes: Object.keys(parTheme).map(function (k) { return parTheme[k]; }), aujourdhui: _jour(new Date()) };
 }
 
@@ -320,6 +325,38 @@ function profDefi(b) {
   return { ok: true, defi: defi };
 }
 
+// Thèmes ouverts aux élèves : des périodes (dates de début et de fin, plusieurs thèmes chacune)
+// et des thèmes toujours ouverts. Sans aucune période, tout est ouvert.
+function profOuvertures(b) {
+  var o = b.ouvertures || {};
+  var ok = function (t) { return /^[a-z0-9_-]{1,30}$/.test(String(t)); };
+  var date = function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); };
+  var periodes = (o.periodes || []).slice(0, 30).map(function (p) {
+    return { debut: String(p.debut), fin: String(p.fin), themes: (p.themes || []).map(String).filter(ok).slice(0, 20) };
+  });
+  for (var i = 0; i < periodes.length; i++) {
+    var p = periodes[i];
+    if (!date(p.debut) || !date(p.fin) || p.fin < p.debut || !p.themes.length) return { ok: false, error: 'periode', n: i + 1 };
+  }
+  periodes.sort(function (a, b) { return a.debut < b.debut ? -1 : 1; });
+  var prog = { periodes: periodes, toujours: (o.toujours || []).map(String).filter(ok).slice(0, 20) };
+  if (!periodes.length) _props().deleteProperty('OUVERTURES');
+  else _props().setProperty('OUVERTURES', JSON.stringify(prog));
+  return { ok: true, ouvertures: _ouvertures() };
+}
+
+function _ouvertures() {
+  var s = _props().getProperty('OUVERTURES');
+  return s ? JSON.parse(s) : null;
+}
+
+// Même règle que dans defi.js (KN6Ouv.etat) : à garder identique.
+function _themeOuvert(prog, theme, jour) {
+  if (!prog || !prog.periodes || !prog.periodes.length) return true;
+  if ((prog.toujours || []).indexOf(theme) >= 0) return true;
+  return prog.periodes.some(function (p) { return p.debut <= jour && jour <= p.fin && p.themes.indexOf(theme) >= 0; });
+}
+
 // ================================================================
 // Calculs
 // ================================================================
@@ -363,7 +400,7 @@ function _semaine(defi, jour) {
 
 function _detailLisible(d) {
   var noms = { participation: 'Série terminée', bonnes: 'Bonnes réponses', 'bonnes x2': 'Bonnes réponses (thème de la semaine, points doublés)',
-    regularite: 'Première série du jour', record: 'Record battu', decouverte: 'Nouveau thème essayé', limite: 'Limite du jour atteinte : les points reviennent demain' };
+    regularite: 'Première série du jour', ferme: 'Ce thème est fermé en ce moment : pas de points', record: 'Record battu', decouverte: 'Nouveau thème essayé', limite: 'Limite du jour atteinte : les points reviennent demain' };
   return String(d || '').split(' bonnes x2').join(' bonnes_x2').split(' ').filter(Boolean).map(function (p) {
     var kv = p.split(':'); var k = kv[0].replace('_', ' ');
     return { libelle: noms[k] || k, points: Number(kv[1]) };

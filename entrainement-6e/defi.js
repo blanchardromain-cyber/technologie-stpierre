@@ -11,6 +11,30 @@
   // Rule 4 du site : une page servie en local n'écrit pas en production. Un service de test peut être désigné par localStorage.kn6_url_test.
   const URL_TEST = (() => { try { return localStorage.getItem('kn6_url_test') || ''; } catch (e) { return ''; } })();
   const URL = LOCAL ? URL_TEST : (CFG.URL || '');
+  // ---------- Thèmes ouverts par le professeur ----------
+  // Même règle que _themeOuvert dans defis-backend.gs. Sans programmation, tout est ouvert.
+  // Le verrouillage vaut pour tous les élèves (avec ou sans carte) et tous les modes d'affichage.
+  const jourLocal = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  let OUV = (() => { try { return JSON.parse(localStorage.getItem('kn6-ouv')); } catch (e) { return null; } })();
+  window.KN6Ouv = {
+    actif() { return !!(OUV && OUV.periodes && OUV.periodes.length); },
+    etat(id, jour) {
+      jour = jour || jourLocal();
+      if (!this.actif() || (OUV.toujours || []).includes(id)) return { ouvert: true };
+      const p = OUV.periodes.find(p => p.debut <= jour && jour <= p.fin && p.themes.includes(id));
+      if (p) return { ouvert: true, jusqua: p.fin };
+      const suiv = OUV.periodes.filter(p => p.debut > jour && p.themes.includes(id)).map(p => p.debut).sort()[0];
+      return { ouvert: false, prochaine: suiv || null };
+    }
+  };
+  function majOuvertures(o) {
+    const avant = JSON.stringify(OUV);
+    OUV = o || null;
+    try { o ? localStorage.setItem('kn6-ouv', JSON.stringify(o)) : localStorage.removeItem('kn6-ouv'); } catch (e) {}
+    if (JSON.stringify(OUV) !== avant && window.KN6home && !document.body.classList.contains('en-serie')) window.KN6home();
+  }
+  if (URL) fetch(URL).then(r => r.json()).then(r => { if (r && r.ok) majOuvertures(r.ouvertures); }).catch(() => {});
+
   const box = document.getElementById('defi');
   if (!box) return;
   if (!URL) { box.hidden = true; window.KN6Defi = { accueil() {}, serie() {}, finRendue() {} }; return; }
@@ -97,7 +121,7 @@
       try {
         const r = await appel('eleve_login', { classe, code });
         if (!r.ok) { msg = ERREURS[r.error] || ERREURS.codes; return rendreLogin(); }
-        carte = r.carte; etat = r.etat; set('kn6-carte', carte); set('kn6-etat', etat);
+        carte = r.carte; etat = r.etat; if ('ouvertures' in etat) majOuvertures(etat.ouvertures); set('kn6-carte', carte); set('kn6-etat', etat);
         vue = carte.pseudo ? 'bandeau' : 'profil'; msg = ''; rendre(); envoyerFile(); majCartesThemes();
       } catch (err) { msg = ERREURS.reseau; rendreLogin(); }
     };
@@ -141,7 +165,7 @@
         ${avant ? `<p style="margin:6px 0 0">Le défi commence le ${dateFr(d.debut)}. Entraîne-toi déjà !</p>` : ''}
         ${mc ? `<div style="margin-top:8px">Jauge de la ${esc(mc.classe)} : <b>${mc.moyenne}</b> points par élève sur ${d.objectif} ${jauge(mc.jauge, `Jauge de la classe : ${mc.jauge} pour cent de l'objectif`)}
         <span class="df-soft" style="font-size:14px">${mc.participation} % de la classe a déjà joué · rang ${mc.rang} sur ${d.classement.length} classes de 6e</span></div>` : ''}
-        ${sem ? `<div class="df-sem"><span aria-hidden="true">⭐</span> Thème de la semaine ${sem.n} : <b>${esc(themeNom(sem.theme))}</b> · bonnes réponses ×2 <button class="btn" style="min-height:40px;padding:6px 14px" id="df-sem">J’y vais</button></div>` : ''}`;
+        ${sem && window.KN6Ouv.etat(sem.theme).ouvert ? `<div class="df-sem"><span aria-hidden="true">⭐</span> Thème de la semaine ${sem.n} : <b>${esc(themeNom(sem.theme))}</b> · bonnes réponses ×2 <button class="btn" style="min-height:40px;padding:6px 14px" id="df-sem">J’y vais</button></div>` : ''}`;
     }
     const enAttente = get('kn6-file', []).length;
     box.innerHTML = `<div class="df-card">
@@ -179,7 +203,7 @@
   function majCartesThemes() {
     document.querySelectorAll('.df-tag').forEach(x => x.remove());
     const sem = carte && etat && etat.defi && etat.defi.semaine;
-    if (!sem) return;
+    if (!sem || !window.KN6Ouv.etat(sem.theme).ouvert) return;
     const b = document.querySelector(`[data-go="${sem.theme}"]`);
     const card = b && b.closest('.card');
     if (card) { const t = document.createElement('span'); t.className = 'tag df-tag'; t.textContent = '⭐ Thème de la semaine · points ×2'; card.querySelector('h3').before(t); }

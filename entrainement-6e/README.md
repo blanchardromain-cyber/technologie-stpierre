@@ -22,3 +22,7 @@ Données envoyées : classe, code de carte, pseudo, avatar, thème, nombre de bo
 Barème identique en mode adapté (le serveur ne reçoit pas le mode) : +5 par série terminée, +10 par bonne réponse (×2 sur le thème de la semaine), +20 première série du jour, +10 nouveau thème, +15 record battu ; 6 séries par jour rapportent des points. Score de classe = points du défi / nombre de cartes actives.
 
 Test en local : une page servie depuis `localhost` n'écrit pas en production ; désigner un service de test avec `localStorage.kn6_url_test`.
+
+## Thèmes ouverts (verrouillage)
+
+Onglet « Thèmes ouverts » de `prof.html` : des périodes (début, fin incluse, un ou plusieurs thèmes) et des thèmes toujours ouverts. Hors période, un thème est verrouillé pour tous les élèves, avec ou sans carte, en mode adapté comme en mode standard (cadenas, date d'ouverture si elle est prévue, message lisible à voix haute) et ne rapporte pas de points. Sans période, tout est ouvert. Règle commune : `_themeOuvert` (defis-backend.gs) et `KN6Ouv.etat` (defi.js). Le verrou est pédagogique, pas une sécurité : les questions restent dans `data.js`.
