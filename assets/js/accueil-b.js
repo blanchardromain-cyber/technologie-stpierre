@@ -40,7 +40,6 @@
 
   /* ---------- Ce qui compte comme activité (pas un corrigé, pas une remédiation) ---------- */
   function estCorrige(s) { return /-cor(\b|-)|corrige/.test(s.id) || /Corrig/.test(texte(s.titre)); }
-  function estEvaluation(s) { return !!(window.EVALUATIONS && EVALUATIONS[s.id]) || s.id === "dc" || /eval/.test(s.id); }
   function estActivite(s) { return !estCorrige(s) && !/^rem/.test(s.id); }
 
   /* ============================ CONNEXION ============================ */
@@ -131,6 +130,23 @@
   }
   function metaDossier(s) { return ((window.DOSSIERS_SEQ || {})[s.niveau] || {})[numeroSequence(s)] || {}; }
 
+  /* Capsules qui comptent dans l'avancement. « horsBilan » : la capsule n'envoie pas de copie
+     (synthèse, entraînement) ou ne concerne que certains élèves (rattrapage) ; elle ne compte
+     que si l'élève a une copie. Sans cela, elle restait « à faire » pour toujours. */
+  function comptePourMoi(s) { return estActivite(s) && (!s.horsBilan || !!monStatut(s.id)); }
+  /* Mission : le travail à reprendre le plus avancé dans la progression ; sinon le plus avancé
+     que l'élève a déjà ouvert sans le rendre (le code donné en classe dit où en est la classe).
+     Sinon rien, plutôt qu'une fausse consigne. liste : triée par « ordre ». */
+  function choisirMission(liste) {
+    var codes = getCodes(), ouvertes = getUnlocked(), subs = getSubs();
+    function fermee(s) { return subs.some(function (c) { return c.eid === user.id && c.cap === s.id && c.locked === true; }); }
+    function derniere(test) { var l = liste.filter(test); return l[l.length - 1] || null; }
+    var s = derniere(function (s) { return s.open && monStatut(s.id) === "rejected" && !fermee(s); });
+    if (s) return { s: s, reprise: true };
+    s = derniere(function (s) { return s.open && s.cat !== "eval" && !monStatut(s.id) && (!codes[s.id] || ouvertes[s.id]); });
+    return s ? { s: s, reprise: false } : null;
+  }
+
   /* Bandeau en grille : Bonjour + date, « Ta prochaine mission », « Ton avancement ».
      Le bandeau existant est déplacé dans la grille, pas recréé (ses id restent). */
   function bento() {
@@ -160,17 +176,18 @@
     $("#wmsg").textContent = (new Date().getHours() < 18 ? "Bonjour " : "Bonsoir ") + user.p + " !";
 
     var niv = niveauEleve();
-    var miennes = SEQUENCES_DEF.filter(function (s) { return s.niveau === niv && estActivite(s); })
+    var miennes = SEQUENCES_DEF.filter(function (s) { return s.niveau === niv && comptePourMoi(s); })
       .sort(function (a, b) { return (a.ordre || 0) - (b.ordre || 0); });
-    var c = { validated: 0, pending: 0, rejected: 0, afaire: 0, bientot: 0 }, mission = null;
+    var c = { validated: 0, pending: 0, rejected: 0, afaire: 0, bientot: 0 };
     miennes.forEach(function (s) {
       var st = monStatut(s.id);
       if (!s.open) c.bientot++;
       else if (c[st] !== undefined) c[st]++;
-      else { c.afaire++; if (!mission && !estEvaluation(s)) mission = s; }
+      else c.afaire++;
     });
+    var choix = choisirMission(miennes), mission = choix && choix.s;
     var intro = $("#pg-dash .wbanner p");
-    if (intro) intro.textContent = "Tu as " + c.validated + " travail" + (c.validated > 1 ? "x" : "") + " validé" + (c.validated > 1 ? "s" : "")
+    if (intro) intro.textContent = "Tu as " + c.validated + (c.validated > 1 ? " travaux" : " travail") + " validé" + (c.validated > 1 ? "s" : "")
       + (c.pending ? ", " + c.pending + " en attente de correction" : "")
       + (c.rejected ? ", " + c.rejected + " à retravailler" : "") + ".";
 
@@ -179,8 +196,8 @@
       var tuile = document.createElement("div");
       tuile.className = "b-tile b-mission"; tuile.setAttribute("role", "button"); tuile.tabIndex = 0;
       tuile.style.setProperty("--c", couleur);
-      tuile.innerHTML = '<span class="k">Ta prochaine mission</span><div class="row"><span class="ico">' + (m.icone || "&#x1F680;") + "</span><h3>"
-        + echapper(texte(mission.titre).replace(/^P\d+\s*—\s*/, "")) + "</h3></div><p>" + echapper(texte(mission.desc)) + '</p><span class="b-cta">Commencer <span class="arr">→</span></span>';
+      tuile.innerHTML = '<span class="k">' + (choix.reprise ? "À retravailler" : "Ta prochaine mission") + '</span><div class="row"><span class="ico">' + (m.icone || "&#x1F680;") + "</span><h3>"
+        + echapper(texte(mission.titre).replace(/^P\d+\s*—\s*/, "")) + "</h3></div><p>" + echapper(texte(mission.desc)) + '</p><span class="b-cta">' + (choix.reprise ? "Reprendre" : "Continuer") + ' <span class="arr">→</span></span>';
       /* On passe par la carte du tableau de bord : même code d'accès, même page, mêmes règles. */
       var ouvrir = function () {
         var titre = texte(mission.titre);
@@ -195,10 +212,10 @@
     var prog = document.createElement("div");
     prog.className = "b-tile b-prog";
     prog.innerHTML = '<span class="k">Ton avancement · ' + echapper(niv.replace("ème", "e")) + "</span>"
-      + '<div class="big">' + c.validated + " <small>travaux validés sur " + (miennes.length - c.bientot) + "</small></div>"
+      + '<div class="big">' + c.validated + " <small>" + (c.validated > 1 ? "travaux validés" : "travail validé") + " sur " + (miennes.length - c.bientot) + "</small></div>"
       + '<div class="bar"><i style="background:#34D399" data-w="' + (100 * c.validated / tot) + '%"></i><i style="background:#FBBF24" data-w="' + (100 * c.pending / tot)
       + '%"></i><i style="background:#F87171" data-w="' + (100 * c.rejected / tot) + '%"></i><i style="background:#00C6FF;opacity:.45" data-w="' + (100 * c.afaire / tot) + '%"></i></div>'
-      + '<div class="legend"><span style="--c:#34D399">' + c.validated + " validés</span><span style=\"--c:#FBBF24\">" + c.pending + " en attente</span>"
+      + '<div class="legend"><span style="--c:#34D399">' + c.validated + " validé" + (c.validated > 1 ? "s" : "") + "</span><span style=\"--c:#FBBF24\">" + c.pending + " en attente</span>"
       + (c.rejected ? '<span style="--c:#F87171">' + c.rejected + " à retravailler</span>" : "")
       + '<span style="--c:#00C6FF">' + c.afaire + " à faire</span><span style=\"--c:#71859F\">" + c.bientot + " à venir</span></div>";
     grille.appendChild(prog);
@@ -277,7 +294,10 @@
       return r;
     };
   }
-  envelopper("goPage", function (pid) { vue(pid === "pg-dash" ? "dash" : "page"); });
+  envelopper("goPage", function (pid) {
+    vue(pid === "pg-dash" ? "dash" : "page");
+    if (pid === "pg-dash") habillerDash(); /* retour d'une capsule : un travail vient peut-être d'être rendu */
+  });
   envelopper("renderDash", function () { habillerSequences(); habillerDash(); });
   envelopper("launch", function () {
     emettre("labo:login");
