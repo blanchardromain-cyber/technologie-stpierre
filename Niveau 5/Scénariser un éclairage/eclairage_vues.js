@@ -159,7 +159,7 @@
       + '<text x="500" y="22" class="ch-it">Programme</text>'
       + fleche("M90 170H168") + fleche("M78 310H168")
       + boite(170, 145, 170, 54, "Acquérir", true) + boite(170, 285, 170, 54, "Acquérir", true)
-      + fo(170, 208, 170, 52, "acq_lune") + fo(170, 348, 170, 46, "acq_pers")
+      + fo(170, 206, 170, 54, "acq_lune") + fo(170, 344, 170, 54, "acq_pers")
       + pastille(130, 222, "1") + pastille(130, 362, "3")
       + fleche("M340 172L412 212") + fleche("M340 312L412 236")
       + pastille(372, 160, "2") + pastille(372, 330, "4")
@@ -302,16 +302,16 @@
       + '<defs><marker id="lgF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#111827"/></marker></defs>'
       + '<ellipse cx="250" cy="44" rx="78" ry="32" fill="#fff" stroke="#111827" stroke-width="2.5"/><text x="250" y="52" text-anchor="middle" font-size="22">Début</text>'
       + f("M250 76V178") + '<path d="M30 724V120H250" fill="none" stroke="#111827" stroke-width="2.5" marker-end="url(#lgF)"/>'
-      + los(250, 240) + fo(140, 212, 220, 56, "l1")
+      + los(250, 240) + fo(140, 211, 220, 58, "l1")
       + '<text x="410" y="200" font-size="21" font-style="italic">Non</text><circle cx="412" cy="240" r="9" fill="#fff" stroke="#111827" stroke-width="2.5"/>'
       + '<path d="M421 240H600V580" fill="none" stroke="#111827" stroke-width="2.5"/>'
       + f("M250 302V378") + '<text x="262" y="336" font-size="21" font-style="italic">Oui</text>'
-      + los(250, 440) + fo(140, 412, 220, 56, "l2")
+      + los(250, 440) + fo(140, 411, 220, 58, "l2")
       + '<text x="410" y="400" font-size="21" font-style="italic">Non</text><circle cx="412" cy="440" r="9" fill="#fff" stroke="#111827" stroke-width="2.5"/>'
       + '<path d="M421 440H600" fill="none" stroke="#111827" stroke-width="2.5"/>'
       + f("M250 502V578") + '<text x="262" y="536" font-size="21" font-style="italic">Oui</text>'
-      + '<rect x="120" y="580" width="260" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(132, 604, 236, 56, "oui")
-      + '<rect x="480" y="580" width="250" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(492, 604, 226, 56, "non")
+      + '<rect x="120" y="580" width="260" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(130, 598, 240, 68, "oui")
+      + '<rect x="480" y="580" width="250" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(490, 598, 230, 68, "non")
       + f("M250 684V722") + f("M605 684V722") + '<path d="M30 724H605" fill="none" stroke="#111827" stroke-width="2.5"/>'
       + "</svg>";
     return s;
