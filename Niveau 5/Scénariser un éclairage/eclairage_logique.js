@@ -29,7 +29,11 @@
   ECL.canon = function (def, rep) {
     rep = rep || {};
     if (def.ensemble) {
-      var lignes = (rep.lignes || []).map(ECL.normaliser);
+      /* lignes données telles quelles, ou recomposées depuis les cases (lignesDe) */
+      var brutes = rep.lignes || (def.lignesDe || []).map(function (cols) {
+        return cols.map(function (c) { return rep[c] == null ? "" : rep[c]; }).join(",");
+      });
+      var lignes = brutes.map(ECL.normaliser);
       return { global: lignes.slice().sort().join("|"), lignes: lignes };
     }
     var v = {};
