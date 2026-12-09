@@ -354,6 +354,35 @@ test("travaux : toucher met à jour l'avancement et la date ; supprimer efface",
   assert.strictEqual(T.courant(), null);
 });
 
+/* ── Programme Codecraft et simulateur de la platine (PIR D2, LED D3, luminosité A0) ── */
+const PROG = { setup_br: "D3", setup_etat: "OFF", baud: "9600", pir_br: "D2", pir_op: "=", pir_val: "1", et: "et",
+  lum_br: "A0", lum_op: "<", lum_val: "400", alors_br: "D3", alors_etat: "ON", sinon_br: "D3", sinon_etat: "OFF",
+  plot1: "D2", plot2: "A0", delai: "100" };
+const TABLE = [[0, 200, false], [1, 200, true], [0, 700, false], [1, 700, false]];
+function avec(m) { return ECL.programme(Object.assign({}, PROG, m)); }
+function leds(p) { return TABLE.map(([pir, lum]) => ECL.executer(p, { pir, lum }, false).led); }
+
+test("simulateur : le programme de la fiche redonne le tableau 4.2 (lampe seulement de nuit avec présence)", () => {
+  assert.deepStrictEqual(leds(ECL.programme(PROG)), TABLE.map((l) => l[2]));
+});
+test("simulateur : traceur (plotter print) et délai du programme", () => {
+  const r = ECL.executer(ECL.programme(PROG), { pir: 1, lum: 312 }, false);
+  assert.deepStrictEqual(r.trace, [1, 312]);
+  assert.strictEqual(ECL.programme(PROG).delai, 100);
+  assert.strictEqual(r.branche, "alors");
+});
+test("simulateur : erreurs classiques → comportement faux (> au lieu de <, OU au lieu de ET)", () => {
+  assert.deepStrictEqual(leds(avec({ lum_op: ">" })), [false, false, false, true]);
+  assert.deepStrictEqual(leds(avec({ et: "ou" })), [true, true, false, true]);
+});
+test("simulateur : D2 et D3 inversées → la lampe (D3) ne s'allume jamais", () => {
+  assert.deepStrictEqual(leds(avec({ pir_br: "D3", alors_br: "D2", sinon_br: "D2", setup_br: "D2" })), [false, false, false, false]);
+});
+test("simulateur : une sortie écrite sur une autre broche laisse la LED dans son état", () => {
+  const p = avec({ sinon_br: "D2" });
+  assert.strictEqual(ECL.executer(p, { pir: 0, lum: 700 }, true).led, true);
+});
+
 /* ── Exécution ─────────────────────────────────────────────────────────── */
 (async () => {
   let ok = 0, ko = 0;
