@@ -5798,7 +5798,7 @@ body.est-prof .prof-only{display:block}
     <div id="pg-filius5e" class="h">
       <div class="phdr">
         <button class="btnbk" onclick="goPage('pg-dash')">&#x2190; Retour</button>
-        <h2 style="font-size:17px;font-weight:700">P3 &mdash; Réseau avec Filius (5e)</h2>
+        <h2 style="font-size:17px;font-weight:700">P10 &mdash; Réseau avec Filius (5e)</h2>
       </div>
       <p style="font-size:13px;color:var(--td);max-width:900px;margin:0 0 12px;line-height:1.6">
         Activité <strong>en binôme</strong> dans le logiciel <strong>Filius</strong> (installé sur les PC). Construisez le réseau, répondez aux questions, puis cliquez <strong>&laquo;&nbsp;Envoyer au professeur&nbsp;&raquo;</strong> : votre travail arrive directement dans le tableau de bord.
@@ -5812,7 +5812,7 @@ body.est-prof .prof-only{display:block}
     <div id="pg-filius5e-cor" class="h">
       <div class="phdr">
         <button class="btnbk" onclick="goPage('pg-dash')">&#x2190; Retour</button>
-        <h2 style="font-size:17px;font-weight:700">P3 &mdash; Corrigé Filius</h2>
+        <h2 style="font-size:17px;font-weight:700">P10 &mdash; Corrigé Filius</h2>
       </div>
       <div class="card" style="border-left:5px solid var(--vt);max-width:820px">
         <h3 style="color:var(--vt)">&#x1F4DA; Corrigé de l'activité Filius</h3>
@@ -6680,8 +6680,8 @@ var SEQUENCES_DEF = [
   {id:"reseau5e-ev1", cat:"eval", ordre:20.5, niveau:"5ème", titre:"P2 — Évaluation n°1 — Organiser un réseau numérique", desc:"L'architecture du réseau du collège, ses améliorations, le diagnostic de quatre pannes. Notée sur 15, corrigée automatiquement côté professeur. Aides dys intégrées.", couleur:"#5B34C7", code:"#GrVZe3Utq40BR4RzOY5RzdCTJahCKVAHORZbYGO24W8=", open:true},
   {id:"reseau5e-ev1-cor", cat:"eval", ordre:20.6, niveau:"5ème", titre:"P2 — Corrigé de l'évaluation n°1", desc:"Corrigé détaillé. Code donné par le professeur quand toutes les classes sont passées.", couleur:"var(--vt)", code:"#wFcsdLF4NupguET1BrhUgIu7b7+I/plaSTaUqCpIhJU=", open:true},
   {id:"reseau5e", cat:"act", ordre:20, niveau:"5ème", titre:"P2 — Réseau informatique", desc:"Manipulation en binôme : ipconfig, ping, tracert, observation du switch.", couleur:"#00C2FF", code:"#i9OO1DSSPs0sJ7R9B6ewhNMGLdzgjnO0yLbJDZ8kB4I=", open:true},
-  {id:"filius5e", cat:"act", ordre:30, niveau:"5ème", titre:"P3 — Réseau avec Filius", desc:"Construire et simuler un réseau dans Filius : switch, IP, ping, routeur, serveur DNS/Web.", couleur:"#7C4DFF", code:"#LBW1yRfxOjtQ+Po5Qo1TUqYjPjh8xsvav8YAk9WUyCM=", open:true},
-  {id:"filius5e-cor", cat:"act", ordre:31, niveau:"5ème", titre:"P3 — Corrigé Filius (PDF)", desc:"Corrigé téléchargeable de l'activité Filius. Code fourni par le professeur.", couleur:"var(--vt)", code:"#YgQR2PQty2W6dqEjRYa9tW3wKENfitFP1IiRmMfezAo=", open:true},
+  {id:"filius5e", cat:"act", ordre:100, niveau:"5ème", titre:"P10 — Réseau avec Filius", desc:"Construire et simuler un réseau dans Filius : switch, IP, ping, routeur, serveur DNS/Web.", couleur:"#7C4DFF", code:"#LBW1yRfxOjtQ+Po5Qo1TUqYjPjh8xsvav8YAk9WUyCM=", open:true},
+  {id:"filius5e-cor", cat:"act", ordre:101, niveau:"5ème", titre:"P10 — Corrigé Filius (PDF)", desc:"Corrigé téléchargeable de l'activité Filius. Code fourni par le professeur.", couleur:"var(--vt)", code:"#YgQR2PQty2W6dqEjRYa9tW3wKENfitFP1IiRmMfezAo=", open:true},
   {id:"maison5e", cat:"act", ordre:40, niveau:"5ème", titre:"P4 — Mon réseau à la maison", desc:"À faire chez soi, en autonomie : explorer son réseau familial avec PowerShell ou l'invite de commandes (ipconfig, ping, tracert).", couleur:"#2E8B4A", code:"#qyNJkF59nAZAiKv5nMr+bX+RjyQObegMQncWV/Ho2XU=", open:true},
   {id:"mila5e", cat:"act", horsBilan:true, ordre:22, niveau:"5ème", titre:"P2 — Le réseau de Mila (animation 3D et quiz)", desc:"Huit chapitres animés en 3D pour revoir toute la séquence (topologies, switch et Wi-Fi, serveur, pannes, modem et routeur, protections, la box), puis un quiz de 25 questions corrigé et expliqué.", couleur:"#2F7DE1", code:"#WQ2hZ73j0FWl5GOECAcn09Za2spvKVB0AT/DImxCbvE=", open:true},
   {id:"eau4e", cat:"act", ordre:110, niveau:"4ème", titre:"P11 — Activités 1 et 2 — Le voyage et le coût de l'eau", desc:"Le voyage de l'eau, puis son coût et le gaspillage. Quiz auto-corrigés, mini-tableur de la facture, dictée vocale et aménagements dys.", couleur:"#0288D1", code:"#2t9hjl8HnW+OhCpA/GigVWh9BNPo2DhNvfv0z2yPrMU=", open:true},
@@ -7555,8 +7555,9 @@ var DOSSIERS_SEQ = {
   "5ème": {
     1:  { titre:"P1 &mdash; Am&eacute;nagement d'un b&acirc;timent", icone:"&#x1F3D7;&#xFE0F;", couleur:"#C55A11" },
     2:  { titre:"P2 &mdash; R&eacute;seau informatique",              icone:"&#x1F310;",         couleur:"#00C2FF" },
-    3:  { titre:"P3 &mdash; R&eacute;seau avec Filius",               icone:"&#x1F5A7;",         couleur:"#7C4DFF" },
-    4:  { titre:"P4 &mdash; Mon r&eacute;seau &agrave; la maison",     icone:"&#x1F3E0;",         couleur:"#2E8B4A" }
+    3:  { titre:"P3 &mdash; Sc&eacute;nariser l'&eacute;clairage",     icone:"&#x1F4A1;",         couleur:"#E0A100" },
+    4:  { titre:"P4 &mdash; Mon r&eacute;seau &agrave; la maison",     icone:"&#x1F3E0;",         couleur:"#2E8B4A" },
+    10: { titre:"P10 &mdash; R&eacute;seau avec Filius",              icone:"&#x1F5A7;",         couleur:"#7C4DFF" }
   },
   "4ème": {
     11: { titre:"P11 &mdash; L'eau, ressource essentielle",           icone:"&#x1F4A7;",         couleur:"#0288D1" },
