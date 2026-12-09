@@ -281,17 +281,22 @@
   .sc-l{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center}
   .sc-m{font-weight:700;font-size:17px}
   .sc-l .slot{width:100%;justify-content:flex-start;text-align:left}
-  .lg-cadre{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
-  .lg-cadre > .lg-table{order:2}
+  /* Schémas à cases intégrées : le SVG est mis à l'échelle, donc les cases y sont
+     dessinées plus grandes pour rester ≥ 44 px une fois réduites. */
+  .lg-cadre{display:flex;flex-direction:column;gap:14px;align-items:center}
+  .lg-table{max-width:560px}
   .lg-table td{text-align:left}
   .lg-table .chip{width:100%}
-  .logigramme{width:100%;max-width:560px;height:auto;display:block;font-family:"DM Sans",system-ui,sans-serif}
-  .broches{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .lg-schema{width:100%;max-width:660px}
+  .logigramme{width:100%;height:auto;display:block;font-family:"DM Sans",system-ui,sans-serif}
+  .logigramme .fo .slot,.logigramme .fo .slot-lu{font-size:21px}
+  .fo-frise .bascule{min-height:58px}
+  .broches{display:flex;flex-direction:column;gap:16px}
+  .shield-cadre{max-width:680px;width:100%;margin:0 auto}
   .shield{width:100%;height:auto;display:block;font-family:"DM Sans",system-ui,sans-serif}
   .fo-port{align-items:center;justify-content:center}
-  .fo-port .chip.port{min-height:44px;width:100%;justify-content:center;padding:4px;font-size:15px;background:rgba(255,255,255,.92)}
+  .fo-port .chip.port{min-height:50px;width:100%;justify-content:center;padding:4px;font-size:17px;background:rgba(255,255,255,.92)}
   .broches .tab-fiche .slot{min-width:5em}
-  @media (max-width:900px){.lg-cadre,.broches{grid-template-columns:1fr}.lg-cadre > .lg-table{order:0}}
 
   /* À reporter sur ta fiche */
   .report{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;border:3px solid #E0A100;background:#FFFBEB;border-radius:14px;padding:16px;margin-top:16px}
