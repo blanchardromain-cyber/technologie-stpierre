@@ -296,22 +296,23 @@
   /* ── Logigramme (question 3.4), d'après la fiche, page 5 ─────────────── */
   V.logigramme = function (o) {
     function fo(x, y, w, h, id) { return '<foreignObject x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"><div class="fo">' + (o.cases ? o.cases(id) : "") + "</div></foreignObject>"; }
-    function los(cx, cy) { return '<path d="M' + cx + " " + (cy - 62) + "L" + (cx + 150) + " " + cy + "L" + cx + " " + (cy + 62) + "L" + (cx - 150) + " " + cy + 'Z" fill="#fff" stroke="#111827" stroke-width="2.5"/>'; }
+    var on = o.on || {};
+    function los(cx, cy, id) { return '<path data-lg="' + id + '" class="' + (on[id] ? "lg-on" : "") + '" d="M' + cx + " " + (cy - 62) + "L" + (cx + 150) + " " + cy + "L" + cx + " " + (cy + 62) + "L" + (cx - 150) + " " + cy + 'Z" fill="#fff" stroke="#111827" stroke-width="2.5"/>'; }
     function f(dd) { return '<path d="' + dd + '" fill="none" stroke="#111827" stroke-width="2.5" marker-end="url(#lgF)"/>'; }
     var s = '<svg class="logigramme" viewBox="0 0 760 760" role="img" aria-label="Logigramme : Début, un premier losange, un second losange, un rectangle sous les deux réponses Oui, un rectangle pour les branches Non, puis retour au début">'
       + '<defs><marker id="lgF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#111827"/></marker></defs>'
       + '<ellipse cx="250" cy="44" rx="78" ry="32" fill="#fff" stroke="#111827" stroke-width="2.5"/><text x="250" y="52" text-anchor="middle" font-size="22">Début</text>'
       + f("M250 76V178") + '<path d="M30 724V120H250" fill="none" stroke="#111827" stroke-width="2.5" marker-end="url(#lgF)"/>'
-      + los(250, 240) + fo(140, 211, 220, 58, "l1")
+      + los(250, 240, "l1") + fo(140, 211, 220, 58, "l1")
       + '<text x="410" y="200" font-size="21" font-style="italic">Non</text><circle cx="412" cy="240" r="9" fill="#fff" stroke="#111827" stroke-width="2.5"/>'
       + '<path d="M421 240H600V580" fill="none" stroke="#111827" stroke-width="2.5"/>'
       + f("M250 302V378") + '<text x="262" y="336" font-size="21" font-style="italic">Oui</text>'
-      + los(250, 440) + fo(140, 411, 220, 58, "l2")
+      + los(250, 440, "l2") + fo(140, 411, 220, 58, "l2")
       + '<text x="410" y="400" font-size="21" font-style="italic">Non</text><circle cx="412" cy="440" r="9" fill="#fff" stroke="#111827" stroke-width="2.5"/>'
       + '<path d="M421 440H600" fill="none" stroke="#111827" stroke-width="2.5"/>'
       + f("M250 502V578") + '<text x="262" y="536" font-size="21" font-style="italic">Oui</text>'
-      + '<rect x="120" y="580" width="260" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(130, 598, 240, 68, "oui")
-      + '<rect x="480" y="580" width="250" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(490, 598, 230, 68, "non")
+      + '<rect data-lg="oui" class="' + (on.oui ? "lg-on" : "") + '" x="120" y="580" width="260" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(130, 598, 240, 68, "oui")
+      + '<rect data-lg="non" class="' + (on.non ? "lg-on" : "") + '" x="480" y="580" width="250" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(490, 598, 230, 68, "non")
       + f("M250 684V722") + f("M605 684V722") + '<path d="M30 724H605" fill="none" stroke="#111827" stroke-width="2.5"/>'
       + "</svg>";
     return s;
@@ -348,6 +349,78 @@
       + '<g transform="translate(18 300)"><rect width="92" height="58" rx="6" fill="#2563EB"/><rect x="16" y="20" width="22" height="18" fill="#111827"/><circle cx="66" cy="22" r="9" fill="#F8FAFC"/><text x="46" y="74" font-size="11" text-anchor="middle" fill="#111827">Capteur de</text><text x="46" y="87" font-size="11" text-anchor="middle" fill="#111827">luminosité</text></g>'
       + '<path d="M110 336L146 356" stroke="#111827" stroke-width="3" marker-end="url(#shF)"/>';
     return s + "</svg>";
+  };
+
+  /* ── Programme Codecraft (question 4.1), blocs aux couleurs de Codecraft-PC ──
+     o.cases(id) → HTML de la case (liste déroulante du bloc). Libellés relevés
+     dans Codecraft-PC 2.7.3. */
+  V.programme = function (o) {
+    var c = o.cases;
+    function ic(nom) { return '<span class="cc-ic" aria-hidden="true">' + (nom === "led" ? "◉" : nom === "pir" ? "◎" : "☼") + "</span>"; }
+    function pir(id) { return '<span class="cc-r cc-pir">' + ic("pir") + "Mouvement détecté par le capteur PIR broche " + c(id) + "</span>"; }
+    function lum(id) { return '<span class="cc-r cc-lum">' + ic("lum") + "Lecture du Capteur de Luminosité broche " + c(id) + "</span>"; }
+    return '<div class="cc" role="group" aria-label="Programme Codecraft">'
+      + '<div class="cc-chapeau">setup</div><div class="cc-corps">'
+      + '<div class="cc-b cc-led">' + ic("led") + "LED broche " + c("setup_br") + " état " + c("setup_etat") + "</div>"
+      + '<div class="cc-b cc-serie">Débit en Bauds Série ' + c("baud") + " bps</div></div>"
+      + '<div class="cc-chapeau">boucle</div><div class="cc-corps">'
+      + '<div class="cc-si"><div class="cc-si-l"><span class="cc-mot">si</span><span class="cc-cond">'
+      + '<span class="cc-hex">' + pir("pir_br") + c("pir_op") + c("pir_val") + "</span>" + c("et")
+      + '<span class="cc-hex">' + lum("lum_br") + c("lum_op") + c("lum_val") + '</span></span><span class="cc-mot">alors</span></div>'
+      + '<div class="cc-dans"><div class="cc-b cc-led">' + ic("led") + "LED broche " + c("alors_br") + " état " + c("alors_etat") + "</div></div>"
+      + '<div class="cc-si-l"><span class="cc-mot">sinon</span></div>'
+      + '<div class="cc-dans"><div class="cc-b cc-led">' + ic("led") + "LED broche " + c("sinon_br") + " état " + c("sinon_etat") + "</div></div>"
+      + '<div class="cc-si-fin"></div></div>'
+      + '<div class="cc-b cc-serie">plotter print ' + pir("plot1") + lum("plot2") + "</div>"
+      + '<div class="cc-b cc-ctrl">Délai ms ' + c("delai") + "</div></div></div>";
+  };
+
+  /* ── Platine virtuelle, d'après la photo (plaque perforée, Arduino + shield,
+     PIR en bas à gauche sur D2, capteur de luminosité en haut à droite sur A0,
+     LED en bas à droite sur D3). o.led, o.pir, o.lum (0..1023), o.main. ── */
+  V.platine = function (o) {
+    var trous = "";
+    for (var y = 40; y < 330; y += 22) for (var x = 40; x < 560; x += 22) trous += "M" + x + " " + y + "h.1";
+    var sombre = Math.max(0, Math.min(1, 1 - (o.lum || 0) / 1023));
+    return '<svg class="platine" viewBox="0 0 600 360" role="img" aria-label="Platine virtuelle : lampe ' + (o.led ? "allumée" : "éteinte") + ", détecteur " + (o.pir ? "activé" : "au repos") + ", luminosité " + Math.round(o.lum || 0) + '">'
+      + '<defs><radialGradient id="plHalo"><stop offset="0" stop-color="#FF4D4D" stop-opacity=".95"/><stop offset=".45" stop-color="#FF6B6B" stop-opacity=".45"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient></defs>'
+      + '<rect x="10" y="12" width="580" height="336" rx="18" fill="#E8EEF3" stroke="#B8C6D3" stroke-width="3"/>'
+      + '<path d="' + trous + '" stroke="#A9B8C6" stroke-width="7" stroke-linecap="round"/>'
+      /* câbles */
+      + '<path d="M232 150C180 120 150 250 120 262" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M236 154C186 128 158 254 126 266" fill="none" stroke="#111827" stroke-width="3"/>'
+      + '<path d="M330 116C380 60 430 90 470 96" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M334 120C382 66 432 96 470 102" fill="none" stroke="#111827" stroke-width="3"/>'
+      + '<path d="M300 210C380 300 430 250 470 262" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M304 214C382 306 432 256 470 268" fill="none" stroke="#111827" stroke-width="3"/>'
+      /* boîtier Arduino + shield */
+      + '<rect x="200" y="100" width="190" height="140" rx="14" fill="#D7E3EE" fill-opacity=".9" stroke="#9AB0C4" stroke-width="3"/>'
+      + '<rect x="212" y="112" width="166" height="116" rx="8" fill="#1F3550"/>'
+      + '<g fill="#F4F4F2">' + [0, 1, 2, 3].map(function (i) { return '<rect x="' + (240 + i * 34) + '" y="124" width="20" height="24" rx="2"/><rect x="' + (240 + i * 34) + '" y="158" width="20" height="24" rx="2"/><rect x="' + (240 + i * 34) + '" y="192" width="20" height="24" rx="2"/>'; }).join("") + "</g>"
+      + '<text x="295" y="262" text-anchor="middle" font-size="14" fill="#334155">Arduino Uno + shield Grove</text>'
+      + '<path d="M10 160H200" stroke="#9CA3AF" stroke-width="10"/><text x="60" y="150" font-size="12" fill="#475569">câble USB</text>'
+      /* capteur de luminosité (A0) */
+      + '<g transform="translate(462 66)"><rect width="84" height="58" rx="6" fill="#2563EB"/><rect x="14" y="18" width="20" height="16" fill="#111827"/>'
+      + '<circle cx="60" cy="24" r="10" fill="#F8FAFC"/><text x="42" y="76" font-size="13" text-anchor="middle" fill="#334155">Luminosité (A0)</text>'
+      + (o.main ? '<path d="M24 -18c10-6 30-6 40 4l14 30c4 10-4 20-14 18l-40-4c-10-1-16-10-12-20z" fill="#E9B98F" stroke="#B9835A" stroke-width="2"/>' : "") + "</g>"
+      + '<rect x="462" y="66" width="84" height="58" rx="6" fill="#0B1E3A" opacity="' + (0.55 * sombre).toFixed(2) + '"/>'
+      /* PIR (D2) */
+      + '<g transform="translate(64 236)"><rect width="104" height="62" rx="6" fill="#2563EB"/><circle cx="34" cy="31" r="19" fill="' + (o.pir ? "#FDE68A" : "#F1F5F9") + '" stroke="#CBD5E1" stroke-width="2"/>'
+      + '<text x="52" y="82" font-size="13" text-anchor="middle" fill="#334155">Détecteur (D2)</text></g>'
+      /* LED (D3) */
+      + (o.led ? '<circle cx="497" cy="266" r="70" fill="url(#plHalo)"/>' : "")
+      + '<g transform="translate(462 236)"><rect width="84" height="62" rx="6" fill="#2563EB"/><circle cx="35" cy="30" r="13" fill="' + (o.led ? "#FF3B3B" : "#7F1D1D") + '"/>'
+      + '<rect x="56" y="22" width="18" height="18" rx="3" fill="#F59E0B"/><text x="42" y="82" font-size="13" text-anchor="middle" fill="#334155">Lampe (D3)</text></g>'
+      + "</svg>";
+  };
+
+  /* ── Traceur série simulé (comme plotter print) : deux courbes, même axe ── */
+  V.traceur = function (hist) {
+    var W = 560, H = 170, n = Math.max(2, hist.length);
+    function pts(k) { return hist.map(function (t, i) { return (40 + i * (W / (n - 1))).toFixed(1) + "," + (10 + H - (t[k] / 1023) * H).toFixed(1); }).join(" "); }
+    return '<svg class="traceur" viewBox="0 0 620 200" role="img" aria-label="Traceur série : courbe du détecteur et courbe de la luminosité">'
+      + '<rect x="40" y="10" width="' + W + '" height="' + H + '" fill="#0F172A"/>'
+      + [0, 256, 512, 768, 1023].map(function (v) { var y = (10 + H - v / 1023 * H).toFixed(1); return '<line x1="40" y1="' + y + '" x2="600" y2="' + y + '" stroke="#334155"/><text x="34" y="' + (Number(y) + 4) + '" font-size="11" text-anchor="end" fill="#475569">' + v + "</text>"; }).join("")
+      + '<line x1="40" y1="' + (10 + H - 400 / 1023 * H).toFixed(1) + '" x2="600" y2="' + (10 + H - 400 / 1023 * H).toFixed(1) + '" stroke="#F59E0B" stroke-dasharray="4 4"/>'
+      + (hist.length > 1 ? '<polyline points="' + pts(1) + '" fill="none" stroke="#FB923C" stroke-width="2.5"/><polyline points="' + pts(0) + '" fill="none" stroke="#38BDF8" stroke-width="2.5"/>' : "")
+      + "</svg>";
   };
 
   R.ECL_VUES = V;
