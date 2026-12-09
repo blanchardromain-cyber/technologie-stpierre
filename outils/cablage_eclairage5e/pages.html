@@ -1,0 +1,50 @@
+    <!-- P3 5e — SCÉNARISER L'ÉCLAIRAGE D'UNE MAISON (iframe : Niveau 5/Scénariser un éclairage/eclairage_eleve.html) -->
+    <div id="pg-eclairage5e" class="h">
+      <div class="phdr">
+        <button class="btnbk" onclick="goPage('pg-dash')">&#x2190; Retour</button>
+        <h2 style="font-size:17px;font-weight:700">P3 &mdash; Sc&eacute;nariser l'&eacute;clairage d'une maison (5e)</h2>
+      </div>
+      <p style="font-size:13px;color:var(--td);max-width:900px;margin:0 0 12px;line-height:1.6">
+        Activit&eacute; <strong>en bin&ocirc;me</strong>, fiche papier &agrave; c&ocirc;t&eacute; de vous : chaque r&eacute;ponse valid&eacute;e se recopie sur la fiche.
+        Rien n'est not&eacute; ; votre avancement part tout seul &agrave; votre professeur. Votre travail reste sur cet ordinateur pour la s&eacute;ance suivante.
+      </p>
+      <iframe id="eclairage5e-frame" data-src="Niveau%205/Sc%C3%A9nariser%20un%20%C3%A9clairage/eclairage_eleve.html" title="P3 — Scénariser l'éclairage d'une maison (5e)"
+        style="width:100%;height:calc(100vh - 165px);min-height:600px;border:1px solid var(--gb);border-radius:12px;background:#F4F6F8"
+        loading="lazy"></iframe>
+    </div>
+
+    <!-- P3 5e — CORRIGÉ CHIFFRÉ (contenu déchiffré en session, voir ecl5CorOuvrir) -->
+    <div id="pg-eclairage5e-cor" class="h">
+      <div class="phdr">
+        <button class="btnbk" onclick="goPage('pg-dash')">&#x2190; Retour</button>
+        <h2 style="font-size:17px;font-weight:700">P3 &mdash; Corrig&eacute; Sc&eacute;nariser l'&eacute;clairage</h2>
+      </div>
+      <div class="card" style="border-left:5px solid var(--vt);max-width:920px">
+        <h3 style="color:var(--vt)">&#x1F4DA; Corrig&eacute; de la fiche &mdash; S&eacute;quence 3, 5<sup>e</sup></h3>
+        <p id="ecl5-cor-etat" style="font-size:13.5px;color:var(--td);margin:8px 0 12px"></p>
+        <div id="ecl5-cor-saisie" hidden style="margin-bottom:12px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <label for="ecl5-cor-code" style="font-size:13px;font-weight:600">Code du corrig&eacute;</label>
+            <input id="ecl5-cor-code" type="password" autocomplete="off" style="padding:8px 10px;border:2px solid var(--gb);border-radius:8px;font-size:14px"
+              onkeydown="if(event.key==='Enter')ecl5CorValiderSaisie()">
+            <button onclick="ecl5CorValiderSaisie()" style="padding:9px 16px;background:var(--vt);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700">Ouvrir</button>
+          </div>
+        </div>
+        <button id="ecl5-cor-print" hidden onclick="printEclairage5eCorrige()" style="padding:11px 20px;background:var(--vt);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700">&#x1F5A8;&#xFE0F; Imprimer le corrig&eacute;</button>
+        <div id="ecl5-cor-body" style="margin-top:20px"></div>
+      </div>
+    </div>
+
+    <!-- P3 5e — SUIVI DE CLASSE (professeur et collègues) -->
+    <div id="pg-eclairage5e-suivi" class="h">
+      <div class="phdr">
+        <button class="btnbk" onclick="goPage('pg-prof')">&#x2190; Retour</button>
+        <h2 style="font-size:17px;font-weight:700">&#x1F4CA; Suivi &mdash; P3 Sc&eacute;nariser l'&eacute;clairage (5e)</h2>
+      </div>
+      <p style="font-size:13px;color:var(--td);max-width:980px;margin:0 0 12px;line-height:1.6">
+        O&ugrave; en est chaque bin&ocirc;me, qui appelle (&#x1F514;), qui est en retard (fond ambre : plus de 3 &eacute;tapes sous la m&eacute;diane de la classe).
+        Cliquez un titre de colonne pour trier. La capsule v&eacute;rifie seule les r&eacute;ponses : vous n'avez rien &agrave; valider.
+      </p>
+      <div id="ecl5-suivi"></div>
+    </div>
+
