@@ -232,7 +232,8 @@
       v: 1, etape: etat.courant, partie: ECL.partieDe(etat.courant), valides: valides, total: ids.length,
       essais: essais, bis: bis, fragiles: Object.keys(etat.fragiles || {}), appels: (etat.appels || []).slice(),
       appelEnCours: appelEnCours, adapte: etat.adapte ? 1 : 0, impose: etat.impose ? 1 : 0,
-      prenoms: ident.prenoms || "", binome: ident.binome || "", fini: etat.fini ? 1 : 0, maj: etat.maj || 0
+      prenoms: ident.prenoms || "", binome: ident.binome || "", fini: etat.fini ? 1 : 0, maj: etat.maj || 0,
+      panne: etat.panne || "", testSur: etat.testSur || ""
     };
   };
   ECL.versFields = function (etat, ids) {
@@ -249,6 +250,37 @@
     if (!distant) return true;
     if (local.valides !== distant.valides) return local.valides > distant.valides;
     return (local.maj || 0) >= (distant.maj || 0);
+  };
+
+  /* ── Programme Codecraft (puzzle 4.1) et simulateur de la platine ───────
+     Câblage réel de la platine : détecteur PIR sur D2, LED sur D3, capteur de
+     luminosité sur A0. Une lecture sur une autre broche renvoie 0 ; un ordre sur
+     une autre broche que D3 ne change pas la LED. Le simulateur exécute donc le
+     programme de l'élève tel qu'il est, juste ou faux. */
+  ECL.programme = function (r) {
+    r = r || {};
+    return {
+      setup: { br: r.setup_br, etat: r.setup_etat }, baud: Number(r.baud) || 9600,
+      pir: { br: r.pir_br, op: r.pir_op, val: Number(r.pir_val) }, et: r.et === "ou" ? "ou" : "et",
+      lum: { br: r.lum_br, op: r.lum_op, val: Number(r.lum_val) },
+      alors: { br: r.alors_br, etat: r.alors_etat }, sinon: { br: r.sinon_br, etat: r.sinon_etat },
+      plot: [r.plot1, r.plot2], delai: Number(r.delai) || 100
+    };
+  };
+  function comparer(a, op, b) { return op === "<" ? a < b : op === ">" ? a > b : a === b; }
+  function lirePir(br, e) { return br === "D2" ? (e.pir ? 1 : 0) : 0; }
+  function lireLum(br, e) { return br === "A0" ? Math.round(e.lum) : 0; }
+  /* LED (D3) au démarrage, après le bloc setup. */
+  ECL.demarrer = function (p) { return p.setup.br === "D3" ? p.setup.etat === "ON" : false; };
+  /* Un tour de boucle : entrées {pir: 0|1, lum: 0..1023}, LED avant le tour. */
+  ECL.executer = function (p, e, ledAvant) {
+    var c1 = comparer(lirePir(p.pir.br, e), p.pir.op, p.pir.val);
+    var c2 = comparer(lireLum(p.lum.br, e), p.lum.op, p.lum.val);
+    var cond = p.et === "ou" ? (c1 || c2) : (c1 && c2);
+    var ordre = cond ? p.alors : p.sinon, led = !!ledAvant;
+    if (ordre.br === "D3") led = ordre.etat === "ON";
+    return { led: led, condition: cond, branche: cond ? "alors" : "sinon", c1: c1, c2: c2,
+      trace: [lirePir(p.plot[0], e), lireLum(p.plot[1], e)] };
   };
 
   /* ── Travaux par binôme (repris de materiautheque/app/travaux.js) ───────
