@@ -25,7 +25,11 @@ côté serveur (étape 3 de la sécurité) le refermera.
 
 ## Démarche (une dizaine de minutes)
 
-1. **Ouvrir le script** : classeur des soumissions › *Extensions* › *Apps Script*.
+1. **Ouvrir le script** : le classeur **qui reçoit déjà les copies** (il contient l'onglet
+   « Submissions ») › *Extensions* › *Apps Script*. Ne créer **ni classeur ni projet** : le script
+   du site existe déjà, attaché à ce classeur. Contrôle : le fichier principal contient
+   `var SHEET_NAME = 'Submissions';` et `function doPost`. Si l'éditeur montre seulement
+   `function myFunction() {}`, ce n'est pas le bon projet.
 2. **Sauvegarder l'existant** : dans le fichier principal, Ctrl+A puis Ctrl+C, et coller dans un
    fichier texte daté. *Déployer › Gérer les déploiements* : noter le numéro de version actif.
 3. **Ajouter le fichier** : à gauche, *Fichiers* › **+** › *Script*, nommer **`Reglages`**. Effacer
