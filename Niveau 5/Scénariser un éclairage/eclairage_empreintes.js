@@ -11,11 +11,11 @@ window.ECL_EMPREINTES = {
   },
   "c": {
    "k1": "2ojJb79Tw2D5ZgvS",
-   "k2": "ZqoxTrPSDS6BGkIK",
+   "k6": "UbZhg1q1KsjkMn/F",
    "k5": "5byqVtgLIDii9miy",
    "k3": "gyiz5dGTSVaFXync",
-   "k6": "UbZhg1q1KsjkMn/F",
-   "k4": "PsrzAmLxOXsB1VCI"
+   "k4": "PsrzAmLxOXsB1VCI",
+   "k2": "ZqoxTrPSDS6BGkIK"
   }
  },
  "1.2a": {
@@ -168,6 +168,93 @@ window.ECL_EMPREINTES = {
    "t4": "P2ZzqrGvSGdxvIvu",
    "i5": "pPyrNssdEzbD7S/o",
    "t5": "ei/ja6vGrvec8LD8"
+  }
+ },
+ "3.1": {
+  "sel": "Lx3pQ8nV",
+  "e": {
+   "a3oYluEHBjdb9EUQ": "nuit-absence",
+   "ScmhMLbQM4yBQvYJ": "nuit-absence",
+   "vv78AhoVts5KI0ec": "et-nuit",
+   "V3l4m9m8almmPE6E": "et-nuit",
+   "9IGuW0JAsJ4wboYM": "jour-presence",
+   "WUT2f2xITEgyQ+ml": "jour-presence",
+   "9k41e4LEtiOrmxwR": "jour-absence"
+  },
+  "c": {
+   "f1": "2gekslrNox1zjlyr",
+   "f2": "giBXW/zTTOMgqBQz",
+   "f3": "LfWHo2IuSafNrIS2",
+   "f4": "kfL6xUTiihe7ERJ3",
+   "f5": "ZhRj/06k37vW55kI",
+   "f6": "HS9RPvHTEO3Pq8mK",
+   "f7": "lBtPfszf4EhjAyR6"
+  }
+ },
+ "3.2": {
+  "sel": "Cq9sM2wF",
+  "e": {
+   "4G7xklhivD8Ny8G0": "jour-presence",
+   "wOoKUHGEwZuYOVWP": "nuit-absence",
+   "NDuHY48cwhCsegOM": "jour-absence",
+   "/fx9nj0FDYwaG91V": "et-nuit"
+  },
+  "c": [
+   "ODohGD9GVYL3F95k",
+   "Zbyg7kPKCCf5cYhJ",
+   "dKj2zUim9ZTDqINZ",
+   "pS6Lrp9aLdZsGBho"
+  ],
+  "n": 4
+ },
+ "3.3": {
+  "sel": "Vh6dK1yT",
+  "e": {
+   "AdL7P+a6+MWxNv+u": "sinon",
+   "NoeBB7JPjZB8szA1": "sinon",
+   "cqa2PZbem8+CE0lY": "sinon",
+   "XXhYYCHdgi1/WiQJ": "jour-presence",
+   "PMkKx4JkNtKvuvXW": "nuit-absence"
+  },
+  "c": {
+   "alors": "AM3t5PmCCXwNrO6+",
+   "sinon": "BqI8NdBRO17UElPC",
+   "c1+c2": "5JhVacAnz0uECWbL"
+  }
+ },
+ "3.4": {
+  "sel": "Pn4bR7jE",
+  "e": {
+   "a9PlMA/Z79uyq/xb": "oui-non",
+   "forszFaCXox215kd": "oui-non",
+   "0mmWK6x3irCDlPS9": "formes",
+   "EM4RdMtAyErlYolU": "formes",
+   "8ftSEQIyPz+l09bs": "formes",
+   "/6n5Tm00JSTvqzx9": "formes"
+  },
+  "c": {
+   "oui": "fs83XoczHjPVdBkT",
+   "non": "bajwsRanKexYhqAe",
+   "l1+l2": "ARgWkUecIME0ksQ7"
+  }
+ },
+ "3.5": {
+  "sel": "Jt8gW5cZ",
+  "e": {
+   "kZaqrcaiWMYptOUw": "entree-sortie",
+   "J9i+lUgwAa+Q/ElB": "entree-sortie",
+   "Mx6itH68YZGY06jY": "entree-sortie",
+   "oCNdSD+dTejckExE": "broche",
+   "n1UwklttgAWyFtKs": "broche",
+   "qmX3kuiY3XNl7RZS": "broche"
+  },
+  "c": {
+   "es_det": "K2Cp19gPrzPUOTSx",
+   "br_det": "vPUCQmnmtXhu7m4R",
+   "es_lampe": "xeHmMnMJpHS+M2XK",
+   "br_lampe": "TDQA8F+GRjxLCFJx",
+   "es_capt": "aWrG4qw7MfQPtER4",
+   "br_capt": "F1hMc+uHUNUNmMAl"
   }
  }
 };
