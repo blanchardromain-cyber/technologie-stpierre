@@ -7225,7 +7225,7 @@ function checkStudentStatusChanges() {
   });
 }
 function doLogout() {
-  user = null; isProf = false; isCollegue = false; ans = {}; curQ = 0; stopProfAutoRefresh(); COFFRE = null;
+  user = null; isProf = false; isCollegue = false; ans = {}; curQ = 0; stopProfAutoRefresh(); COFFRE = null; ecl5AppelsReinit();
   /* Une demande de clé refusée (Annuler) par le compte précédent ne doit pas
      empêcher la suivante : sans cela, Régis connecté après le professeur n'était
      jamais invité à saisir sa clé. */
@@ -9647,7 +9647,7 @@ function ecl5CorValiderSaisie() { var i = document.getElementById("ecl5-cor-code
 function printEclairage5eCorrige() { if (ECL5_COR) imprimerCorrigeP11("ecl5-cor-body", "Corrigé P3 5e — Scénariser l'éclairage d'une maison"); }
 
 /* ── Suivi de classe : vue triable, réglages (plafond, pause), mode adapté imposé ── */
-var ECL5_SUIVI = { tri: "valides", sens: 1, classe: "", reglages: null, msg: "" };
+var ECL5_SUIVI = { tri: "valides", sens: 1, classe: "", reglages: null, msg: "", html: "", brouillon: null, minuteur: null };
 function ecl5HoteLocal() { var h = (location.hostname || "").toLowerCase(); return h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "[::1]" || h === ""; }
 /* Règle 4 : depuis une page locale, on n'écrit que sur un déploiement de TEST. */
 function ecl5UrlServeur(ecriture) {
@@ -9694,17 +9694,22 @@ function ecl5SuiviRendre() {
     return (vx < vy ? -1 : vx > vy ? 1 : 0) * sens;
   });
   var r = ECL5_SUIVI.reglages && ECL5_SUIVI.reglages.classes && ECL5_SUIVI.reglages.classes[cl] || {};
+  /* Un choix pas encore enregistré survit au rechargement automatique. */
+  var br = ECL5_SUIVI.brouillon && ECL5_SUIVI.brouillon.classe === cl ? ECL5_SUIVI.brouillon : null;
+  var plafondVu = br ? br.plafond : String(r.plafond == null ? "" : r.plafond), pauseVue = br ? br.pause : !!r.bloque;
   function tete(cle, lib) { return '<th scope="col" style="padding:7px 9px;text-align:left"><button type="button" class="btni" onclick="ecl5SuiviTrier(\'' + cle + '\')" style="background:none;border:none;color:#fff;font-weight:700;cursor:pointer;padding:0">' + lib + (t === cle ? (sens > 0 ? " ▲" : " ▼") : "") + "</button></th>"; }
   var h = '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">'
     + '<label for="ecl5-classe" style="font-weight:700">Classe</label><select id="ecl5-classe" class="fsel" onchange="ECL5_SUIVI.classe=this.value;ecl5SuiviRendre()">'
     + liste.map(function (c) { return "<option" + (c === cl ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>"
     + '<button type="button" class="btnr" onclick="ecl5SuiviActualiser()">&#x21BB; Actualiser</button>'
-    + '<span style="font-size:13px;color:var(--td)">' + donnees.length + " binôme(s) · " + donnees.filter(function (d) { return d.appel; }).length + " appel(s) en cours · médiane " + med + "/20 étapes</span></div>";
+    + '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer"><input type="checkbox" id="ecl5-son" class="ecl5-son-c" onchange="ecl5SonChoisir(this.checked)"'
+    + (ecl5SonActif() ? " checked" : "") + "> Son des appels</label>"
+    + '<span style="font-size:13px;color:var(--td)">Mise à jour automatique toutes les 30 s · ' + donnees.length + " binôme(s) · " + donnees.filter(function (d) { return d.appel; }).length + " appel(s) en cours · médiane " + med + "/20 étapes</span></div>";
   h += '<div class="card" style="border-left:5px solid #E0A100;margin-bottom:14px"><h3 style="font-size:15px">Réglages de la classe ' + esc(cl) + "</h3>"
     + '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:8px">'
-    + '<label>Plafond : <select id="ecl5-plafond" class="fsel">' + [["", "aucun"], ["1", "partie 1"], ["2", "partie 2"], ["3", "partie 3"]].map(function (o) {
-      return '<option value="' + o[0] + '"' + (String(r.plafond == null ? "" : r.plafond) === o[0] ? " selected" : "") + ">" + (o[0] ? "pas au-delà de la " : "") + o[1] + "</option>"; }).join("") + "</select></label>"
-    + '<label><input type="checkbox" id="ecl5-pause"' + (r.bloque ? " checked" : "") + "> Mettre l'activité en pause pour la classe</label>"
+    + '<label>Plafond : <select id="ecl5-plafond" class="fsel" onchange="ecl5SuiviBrouillon()">' + [["", "aucun"], ["1", "partie 1"], ["2", "partie 2"], ["3", "partie 3"]].map(function (o) {
+      return '<option value="' + o[0] + '"' + (plafondVu === o[0] ? " selected" : "") + ">" + (o[0] ? "pas au-delà de la " : "") + o[1] + "</option>"; }).join("") + "</select></label>"
+    + '<label><input type="checkbox" id="ecl5-pause" onchange="ecl5SuiviBrouillon()"' + (pauseVue ? " checked" : "") + "> Mettre l'activité en pause pour la classe</label>"
     + '<button type="button" class="btnr" onclick="ecl5SuiviEnregistrer()">Enregistrer</button></div>'
     + '<p style="font-size:12.5px;color:var(--td);margin-top:6px">Lu par la capsule à l\'ouverture et à chaque changement de partie. Pour bloquer un seul élève : le cadenas de sa copie (verrou de consultation).'
     + (ECL5_SUIVI.msg ? ' <strong style="color:#7A5200">' + esc(ECL5_SUIVI.msg) + "</strong>" : "") + "</p></div>";
@@ -9727,7 +9732,14 @@ function ecl5SuiviRendre() {
   var absents = (typeof ELEVES !== "undefined" ? ELEVES : []).filter(function (e) { return e.c === cl && e.niveau === "5ème" && !commences[e.id]; });
   if (absents.length) h += '<p style="font-size:12.5px;color:var(--td);margin-top:10px"><strong>Comptes sans avancement (peut-être binôme d\'un autre élève) :</strong> '
     + absents.map(function (e) { return esc(e.p + " " + e.n); }).join(", ") + "</p>";
+  if (h === ECL5_SUIVI.html && hote.firstChild) return;        /* rien de neuf : on ne touche pas au tableau */
+  var actif = document.activeElement, idActif = actif && actif.id && hote.contains(actif) ? actif.id : "";
+  ECL5_SUIVI.html = h;
   hote.innerHTML = h;
+  if (idActif && document.getElementById(idActif)) document.getElementById(idActif).focus();
+}
+function ecl5SuiviBrouillon() {
+  ECL5_SUIVI.brouillon = { classe: ECL5_SUIVI.classe, plafond: document.getElementById("ecl5-plafond").value, pause: document.getElementById("ecl5-pause").checked };
 }
 function ecl5SuiviTrier(cle) { ECL5_SUIVI.sens = ECL5_SUIVI.tri === cle ? -ECL5_SUIVI.sens : (cle === "nom" ? 1 : -1); ECL5_SUIVI.tri = cle; ecl5SuiviRendre(); }
 function ecl5SuiviActualiser() {
@@ -9735,13 +9747,15 @@ function ecl5SuiviActualiser() {
     ECL5_SUIVI.reglages = r;
     ECL5_SUIVI.msg = r ? "" : !ecl5Cle() ? "Clé serveur du professeur absente sur ce poste : elle est demandée à la première synchronisation de la page professeur."
       : (err === "unknown_action" ? "Le serveur n'a pas encore les réglages (patch PATCH-BACKEND-REGLAGES.md à déployer)." : "Réglages illisibles (" + (err || "?") + ").");
-    try { if (typeof cloudSync !== "undefined" && cloudSync.pull) cloudSync.pull(function () { ecl5SuiviRendre(); }); else ecl5SuiviRendre(); } catch (e) { ecl5SuiviRendre(); }
+    try { if (typeof cloudSync !== "undefined" && cloudSync.pull) cloudSync.pull(function () { ecl5ApresSynchro(); }); else ecl5SuiviRendre(); } catch (e) { ecl5SuiviRendre(); }
     ecl5SuiviRendre();
   });
+  ecl5SuiviMinuteur();
 }
 function ecl5SuiviEnregistrer() {
   var p = document.getElementById("ecl5-plafond").value, b = document.getElementById("ecl5-pause").checked;
   ecl5ReglagesEcrire({ classe: ECL5_SUIVI.classe, plafond: p === "" ? null : Number(p), bloque: b }, function (ok, msg) {
+    if (ok) ECL5_SUIVI.brouillon = null;
     ECL5_SUIVI.msg = ok ? "Réglages envoyés pour la classe " + ECL5_SUIVI.classe + "." : msg;
     if (ok) ecl5SuiviActualiser(); else ecl5SuiviRendre();
   });
@@ -9751,6 +9765,132 @@ function ecl5SuiviAdapte(eid, imposer) {
     ECL5_SUIVI.msg = ok ? (imposer ? "Mode adapté imposé." : "Mode adapté laissé au choix de l'élève.") : msg;
     if (ok) ecl5SuiviActualiser(); else ecl5SuiviRendre();
   });
+}
+/* Page de suivi ouverte : rechargée toutes les 30 s. Le professeur l'est déjà par le
+   rafraîchissement du tableau de bord (refreshProf → ecl5ApresSynchro) : une seule lecture
+   du classeur par tour. Un collègue n'a pas ce rafraîchissement : la page lit elle-même. */
+function ecl5SuiviMinuteur() {
+  if (ECL5_SUIVI.minuteur) return;
+  ECL5_SUIVI.minuteur = setInterval(function () {
+    var pg = document.getElementById("pg-eclairage5e-suivi");
+    if (!(isProf || isCollegue) || !pg || pg.classList.contains("h")) { clearInterval(ECL5_SUIVI.minuteur); ECL5_SUIVI.minuteur = null; return; }
+    if (isProf) return;
+    try { cloudSync.pull(function () { ecl5ApresSynchro(); }); } catch (e) {}
+  }, 30000);
+}
+
+/* ── Appels au professeur : bannière + signal sonore à l'arrivée d'un NOUVEL appel ──
+   Un appel = (élève, étape) dont l'avancement porte appelEnCours. Au premier passage, les
+   appels déjà en cours servent de référence, sans bannière (ils peuvent dater d'une autre
+   séance) : seuls ceux qui apparaissent ensuite sonnent. */
+var ECL5_APPELS = { vus: null, affiches: [], infos: {}, html: "", audio: null };
+function ecl5ApresSynchro() {
+  if (!(isProf || isCollegue)) return;
+  var pg = document.getElementById("pg-eclairage5e-suivi");
+  if (pg && !pg.classList.contains("h")) ecl5SuiviRendre();
+  ecl5VeillerAppels();
+}
+function ecl5RepereLong(etape) {
+  var m = /^(\d)\.(\d)/.exec(String(etape || ""));
+  return m ? "Partie " + m[1] + " · Question " + m[2] : String(etape || "");
+}
+function ecl5VeillerAppels() {
+  var actifs = {}, infos = {};
+  subsVisibles().forEach(function (s) {
+    if (s.cap !== ECL5_CAP) return;
+    var a = ecl5Lire(s).av;
+    if (!a || !a.appelEnCours) return;
+    var k = s.eid + "|" + a.appelEnCours;
+    actifs[k] = 1;
+    infos[k] = (s.ename || s.eid) + (s.ename2 ? " et " + s.ename2 : "") + (s.ecls ? " (" + s.ecls + ")" : "")
+      + (s.ename2 ? " appellent" : " appelle") + " — " + ecl5RepereLong(a.appelEnCours);
+    infos[k + "#cls"] = s.ecls || "";
+  });
+  var premier = ECL5_APPELS.vus === null, avant = ECL5_APPELS.vus || {};
+  var nouveaux = premier ? [] : Object.keys(actifs).filter(function (k) { return !avant[k]; });
+  ECL5_APPELS.vus = actifs;
+  ECL5_APPELS.infos = infos;
+  ECL5_APPELS.affiches = ECL5_APPELS.affiches.filter(function (k) { return actifs[k]; }).concat(nouveaux);
+  if (nouveaux.length && ecl5SonActif()) ecl5Son();
+  ecl5AppelsAfficher();
+}
+function ecl5AppelsAfficher() {
+  var b = document.getElementById("ecl5-appels"), L = ECL5_APPELS.affiches, cloche = "🔔 ";
+  if (!L.length) {
+    if (b) b.hidden = true;
+    ECL5_APPELS.html = "";
+    if (document.title.indexOf(cloche) === 0) document.title = document.title.slice(cloche.length);
+    return;
+  }
+  var cible = 'style="min-height:44px;padding:8px 14px"';
+  var h = '<ul style="list-style:none;margin:0 0 8px;padding:0;font-size:15px;font-weight:600;line-height:1.5">'
+    + L.map(function (k) { return '<li><span aria-hidden="true">&#x1F514;</span> ' + _ficheEsc(ECL5_APPELS.infos[k] || k) + "</li>"; }).join("") + "</ul>"
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
+    + '<button type="button" class="btnr" ' + cible + ' onclick="ecl5AppelsVoir()">Voir le suivi</button>'
+    + '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer"><input type="checkbox" id="ecl5-son-banniere" class="ecl5-son-c" onchange="ecl5SonChoisir(this.checked)"'
+    + (ecl5SonActif() ? " checked" : "") + "> Son des appels</label>"
+    + '<button type="button" class="btni" ' + cible + ' onclick="ecl5AppelsFermer()">OK</button></div>';
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "ecl5-appels";
+    b.setAttribute("role", "alert");
+    b.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10000;width:min(640px,94vw);box-sizing:border-box;"
+      + "background:#fff;color:#0B1E3A;border:2px solid #B3261E;border-left-width:8px;border-radius:10px;padding:12px 16px;box-shadow:0 8px 28px rgba(11,30,58,.28)";
+    document.body.appendChild(b);
+  }
+  if (h !== ECL5_APPELS.html) { ECL5_APPELS.html = h; b.innerHTML = h; }   /* même contenu : pas de nouvelle annonce */
+  b.hidden = false;
+  if (document.title.indexOf(cloche) !== 0) document.title = cloche + document.title;
+}
+function ecl5AppelsFermer() { ECL5_APPELS.affiches = []; ecl5AppelsAfficher(); }
+function ecl5AppelsVoir() {
+  var cl = ECL5_APPELS.infos[(ECL5_APPELS.affiches[0] || "") + "#cls"];
+  if (cl) ECL5_SUIVI.classe = cl;
+  ecl5AppelsFermer();
+  goPage("pg-eclairage5e-suivi");
+}
+function ecl5AppelsReinit() {
+  ECL5_APPELS.vus = null; ECL5_APPELS.affiches = [];
+  ecl5AppelsAfficher();
+  if (ECL5_SUIVI.minuteur) { clearInterval(ECL5_SUIVI.minuteur); ECL5_SUIVI.minuteur = null; }
+}
+function ecl5SonActif() { try { return localStorage.getItem("ecl5_son_appels") !== "0"; } catch (e) { return true; } }
+function ecl5SonChoisir(oui) {
+  try { localStorage.setItem("ecl5_son_appels", oui ? "1" : "0"); } catch (e) {}
+  [].forEach.call(document.querySelectorAll(".ecl5-son-c"), function (c) { c.checked = !!oui; });
+  if (oui) ecl5AudioPret();                       /* clic de l'utilisateur : le navigateur autorise le son */
+}
+/* Le navigateur ne joue un son qu'après une action de l'utilisateur sur la page : le contexte
+   audio se crée (ou se réveille) au premier clic ou à la première touche. */
+function ecl5AudioPret() {
+  try {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    if (!ECL5_APPELS.audio) ECL5_APPELS.audio = new C();
+    if (ECL5_APPELS.audio.state === "suspended" && ECL5_APPELS.audio.resume) ECL5_APPELS.audio.resume();
+    return ECL5_APPELS.audio;
+  } catch (e) { return null; }
+}
+["pointerdown", "keydown"].forEach(function (ev) {
+  document.addEventListener(ev, function () { if (isProf || isCollegue) ecl5AudioPret(); }, true);
+});
+/* Deux notes brèves (« ding-dong »), volume modéré, environ 0,6 s. */
+function ecl5Son() {
+  var ctx = ecl5AudioPret();
+  if (!ctx) return;
+  try {
+    var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.type = "sine";
+    o.frequency.setValueAtTime(880, t);
+    o.frequency.setValueAtTime(660, t + 0.22);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.08, t + 0.2);
+    g.gain.exponentialRampToValueAtTime(0.3, t + 0.24);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.62);
+  } catch (e) {}
 }
 
 /* ════════ FILIUS 5e — structure unique : questions + corrigé ════════
@@ -13624,6 +13764,7 @@ function refreshProf() {
       profPulling = false;
       renderStats();
       renderSubs();
+      ecl5ApresSynchro();
       var el = document.getElementById("last-refresh");
       if (el) el.textContent = new Date().toLocaleTimeString("fr-FR");
       var ind2 = document.getElementById("sync-indicator");
