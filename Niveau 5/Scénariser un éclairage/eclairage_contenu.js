@@ -33,6 +33,12 @@
   var LOGIGRAMME = [{ v: "presence", t: "Présence ?" }, { v: "nuit", t: "Nuit ?" }, { v: "allumer", t: "Allumer lampe" }, { v: "eteindre", t: "Éteindre lampe" }];
   var ENTREE_SORTIE = [{ v: "entree", t: "Entrée" }, { v: "sortie", t: "Sortie" }];
   var BROCHES = [{ v: "D2", t: "D2" }, { v: "D3", t: "D3" }, { v: "D4", t: "D4" }, { v: "A0", t: "A0" }, { v: "A1", t: "A1" }];
+  var BROCHES_P = [{ v: "D2", t: "D2" }, { v: "D3", t: "D3" }, { v: "A0", t: "A0" }];
+  var ETATS = [{ v: "ON", t: "ON" }, { v: "OFF", t: "OFF" }];
+  var BAUDS = [{ v: "9600", t: "9600" }, { v: "115200", t: "115200" }];
+  var OPERATEURS = [{ v: "=", t: "=" }, { v: "<", t: "<" }, { v: ">", t: ">" }];
+  var JOUR_NUIT = [{ v: "jour", t: "Jour" }, { v: "nuit", t: "Nuit" }];
+  var LAMPE = [{ v: "allumee", t: "Allumée" }, { v: "eteinte", t: "Éteinte" }];
   var CONDITIONS = [
     { v: "nuit", t: "il fait nuit" }, { v: "presence", t: "une personne est présente" },
     { v: "jour", t: "il fait jour" }, { v: "heure", t: "il est 20 heures" }
@@ -298,7 +304,83 @@
         lignesTableau: [["Détecteur de présence", "es_det", "br_det"], ["Lampe", "es_lampe", "br_lampe"], ["Capteur de luminosité", "es_capt", "br_capt"]],
         indice: "Une entrée apporte une information à l'interface ; une sortie reçoit un ordre de l'interface.",
         report: { ou: "Page 5, tableau de la question 5",
-          texte: "Recopie le tableau :" } }
+          texte: "Recopie le tableau :" } },
+
+      /* ── Partie 4 ─────────────────────────────────────────────────── */
+      { id: "4.1a", partie: 4, question: 1, page: 6, zone: "p6q1", type: "guide", picto: "interface",
+        titre: "Reproduisez le programme suivant sur le logiciel en ligne Codecraft.",
+        consigne: "D'abord, prépare Codecraft-PC sur ton ordinateur. Fais chaque étape dans Codecraft, puis réponds à sa question ici.",
+        guide: ["ouvrir", "langue", "carte", "port"],
+        report: { ou: "Page 6", rien: true, texte: "Rien à recopier : Codecraft est prêt. À l'étape suivante, tu prépares le programme bloc par bloc." } },
+
+      { id: "4.1b", partie: 4, question: 1, page: 6, zone: "p6q1", type: "etiquettes", vue: "programme", picto: "logigramme", pasDeBascule: true,
+        titre: "Reproduisez le programme suivant sur le logiciel en ligne Codecraft.",
+        consigne: "Prépare le programme bloc par bloc, comme sur la page 6 de ta fiche : choisis les broches, les états, les opérateurs et les valeurs. Tu peux l'essayer dans le simulateur avant de vérifier.",
+        cases: cases([["setup_br", "setup : LED broche", BROCHES_P], ["setup_etat", "setup : état de la LED", ETATS], ["baud", "setup : débit en bauds", BAUDS],
+          ["pir_br", "si : capteur PIR broche", BROCHES_P], ["pir_op", "si : opérateur après le capteur PIR", OPERATEURS], ["pir_val", "si : valeur comparée au capteur PIR", [{ v: "0", t: "0" }, { v: "1", t: "1" }]],
+          ["et", "si : liaison entre les deux conditions", [{ v: "et", t: "et" }, { v: "ou", t: "ou" }]],
+          ["lum_br", "si : capteur de luminosité broche", BROCHES_P], ["lum_op", "si : opérateur après le capteur de luminosité", OPERATEURS],
+          ["lum_val", "si : seuil de luminosité", [{ v: "100", t: "100" }, { v: "400", t: "400" }, { v: "1023", t: "1023" }]],
+          ["alors_br", "alors : LED broche", BROCHES_P], ["alors_etat", "alors : état de la LED", ETATS],
+          ["sinon_br", "sinon : LED broche", BROCHES_P], ["sinon_etat", "sinon : état de la LED", ETATS],
+          ["plot1", "plotter print : capteur PIR broche", BROCHES_P], ["plot2", "plotter print : capteur de luminosité broche", BROCHES_P],
+          ["delai", "Délai ms", [{ v: "10", t: "10" }, { v: "100", t: "100" }, { v: "1000", t: "1000" }]]]),
+        indice: "Reprends le tableau des broches (partie 3, question 5) et le logigramme : la lampe s'allume quand il y a présence ET qu'il fait nuit.",
+        report: { ou: "Page 6, question 1", rien: true, texte: "Rien à écrire sur la fiche : ton programme est prêt. Observe-le dans le simulateur, puis reproduis-le dans Codecraft." } },
+
+      { id: "4.1c", partie: 4, question: 1, page: 6, zone: "p6q1", type: "simulateur", picto: "projection",
+        titre: "Reproduisez le programme suivant sur le logiciel en ligne Codecraft.",
+        consigne: "Avant la vraie platine, observe ton programme sur la platine virtuelle : fais apparaître les quatre situations (présence ou non, jour ou nuit) et regarde la lampe.",
+        report: { ou: "Page 6", rien: true, texte: "Tu as observé les quatre situations. Prochaine étape : la vraie platine." } },
+
+      { id: "4.1d", partie: 4, question: 1, page: 6, zone: "p6q1", type: "guide", picto: "interface", platine: true,
+        titre: "Reproduisez le programme suivant sur le logiciel en ligne Codecraft.",
+        consigne: "Sur la vraie platine : reproduis le programme dans Codecraft, téléverse-le, puis observe le traceur série.",
+        guide: ["reproduire", "televerser", "traceur"],
+        report: { ou: "Page 6", rien: true, texte: "Ton programme tourne sur la platine. À la question 2, tu le testes et tu remplis le tableau de ta fiche." } },
+
+      { id: "4.2", partie: 4, question: 2, page: 6, zone: "p6q2", type: "etiquettes", vue: "test", picto: "tableau", platine: true,
+        titre: "Testez le fonctionnement du système à l'aide des valeurs affichées à l'écran, puis complétez le tableau ci-dessous :",
+        consigne: "Fais chaque situation sur la platine (passe devant le détecteur, cache le capteur avec ta main), lis les valeurs du traceur, puis complète Jour/Nuit et Lampe.",
+        cases: cases([["r1_jn", "Ligne 1 (absence, moins de 400) : jour ou nuit", JOUR_NUIT], ["r1_l", "Ligne 1 : lampe", LAMPE],
+          ["r2_jn", "Ligne 2 (présence, moins de 400) : jour ou nuit", JOUR_NUIT], ["r2_l", "Ligne 2 : lampe", LAMPE],
+          ["r3_jn", "Ligne 3 (absence, plus de 400) : jour ou nuit", JOUR_NUIT], ["r3_l", "Ligne 3 : lampe", LAMPE],
+          ["r4_jn", "Ligne 4 (présence, plus de 400) : jour ou nuit", JOUR_NUIT], ["r4_l", "Ligne 4 : lampe", LAMPE]]),
+        lignesTest: [["0 (absence)", "< 400", "r1_jn", "r1_l"], ["1 (présence)", "< 400", "r2_jn", "r2_l"], ["0 (absence)", "> 400", "r3_jn", "r3_l"], ["1 (présence)", "> 400", "r4_jn", "r4_l"]],
+        indice: "Moins de 400 : le capteur reçoit peu de lumière. La lampe ne s'allume que dans une seule ligne.",
+        report: { ou: "Page 6, tableau de la question 2", texte: "Recopie les colonnes Jour/Nuit et Lampe :" } }
+    ],
+
+    /* Guide de prise en main de Codecraft-PC (libellés relevés dans la version 2.7.3).
+       Questions d'observation : leurs réponses ne sont pas celles de la fiche. */
+    guide: {
+      ouvrir: { titre: "Ouvrir Codecraft-PC", texte: "Sur le bureau (ou dans le menu Démarrer), ouvre le logiciel Codecraft-PC. Garde cette activité ouverte dans le navigateur : tu passeras d'une fenêtre à l'autre.",
+        question: "Codecraft est-il ouvert ?", options: [{ v: "oui", t: "Oui, je vois la zone des blocs", ok: true }, { v: "non", t: "Non, je ne le trouve pas", faq: "introuvable" }] },
+      langue: { titre: "Interface en français", texte: "Les menus et les blocs doivent être en français. Sinon, clique sur l'icône de langue de la barre du haut (un globe), puis choisis « Français ».",
+        question: "Le bloc « Délai ms » apparaît-il en français dans les catégories de blocs ?", options: [{ v: "oui", t: "Oui", ok: true }, { v: "non", t: "Non, les blocs sont dans une autre langue", faq: "langue" }] },
+      carte: { titre: "Choisir la carte Arduino Uno", texte: "Dans la zone des appareils, clique sur « Choisir un appareil » (ou « Changer d'appareil »), puis choisis « Arduino Uno ».",
+        question: "Quel appareil est indiqué maintenant ?", options: [{ v: "uno", t: "Arduino Uno", ok: true }, { v: "microbit", t: "micro:bit", faq: "carte" }, { v: "aucun", t: "Aucun appareil", faq: "carte" }] },
+      port: { titre: "Brancher la platine et choisir le port", texte: "Branche le câble USB de la platine sur l'ordinateur. Clique sur « Connecter l'appareil », puis « Sélectionnez le port série » : choisis le port COM qui n'est PAS COM1 (COM3, COM4…).",
+        question: "Quels ports la liste propose-t-elle ?", options: [{ v: "autre", t: "COM1 et un autre port (COM3, COM4…)", ok: true }, { v: "com1", t: "Seulement COM1", faq: "com1" }, { v: "rien", t: "Aucun port", faq: "port" }] },
+      reproduire: { titre: "Reproduire le programme", texte: "Reproduis dans Codecraft le programme que tu as préparé (page 6 de ta fiche). Les blocs sont rangés par couleur dans les catégories de gauche ; glisse-les dans la zone de programmation.",
+        question: "Ton programme contient-il les deux parties « setup » et « boucle » ?", options: [{ v: "oui", t: "Oui", ok: true }, { v: "non", t: "Non", faq: "blocs" }] },
+      televerser: { titre: "Téléverser le programme", texte: "Clique sur « Téléverser ». Pendant le téléversement, ne débranche pas le câble et attends la fin.",
+        question: "Quel message apparaît à la fin ?", options: [{ v: "ok", t: "Téléchargement réussi", ok: true }, { v: "port", t: "Veuillez sélectionner un port série", faq: "port" }, { v: "echec", t: "Échec du téléversement", faq: "echec" }] },
+      traceur: { titre: "Observer le traceur série", texte: "Ouvre le « Moniteur Série », puis le « Traceur série » : deux courbes s'affichent, celle du détecteur de présence (D2) et celle de la luminosité (A0).",
+        question: "Cache le capteur de luminosité avec ta main : que fait sa courbe ?", options: [{ v: "descend", t: "Elle descend", ok: true }, { v: "monte", t: "Elle monte", faq: "lum" }, { v: "rien", t: "Elle ne bouge pas", faq: "led" }] }
+    },
+    faq: [
+      { id: "introuvable", q: "Je ne trouve pas Codecraft", r: "Cherche « Codecraft » dans le menu Démarrer. Si le logiciel n'est pas installé sur ce poste, appelle ton professeur." },
+      { id: "langue", q: "Codecraft n'est pas en français", r: "Clique sur l'icône de langue de la barre du haut (un globe) et choisis « Français ». Les blocs changent de langue immédiatement." },
+      { id: "carte", q: "Je ne trouve pas l'Arduino Uno", r: "Dans la zone des appareils, utilise « Choisir un appareil » ou « Changer d'appareil » : l'Arduino Uno fait partie des cartes proposées." },
+      { id: "port", q: "Aucun port n'apparaît", r: "Vérifie que le câble USB est bien branché aux deux bouts, essaie un autre port USB de l'ordinateur, puis rouvre la liste des ports." },
+      { id: "com1", q: "Seul COM1 apparaît", r: "COM1 est un port interne de l'ordinateur, ce n'est pas la platine. Le câble est mal branché ou abîmé, ou le port USB ne fonctionne pas : change de port USB, puis de câble." },
+      { id: "echec", q: "Le téléversement échoue", r: "Vérifie le port choisi (pas COM1). Ferme le Moniteur Série s'il est ouvert, puis clique de nouveau sur « Téléverser »." },
+      { id: "blocs", q: "Je ne trouve pas un bloc", r: "Les blocs sont rangés par catégorie et par couleur : LED et capteurs avec les modules Grove, « Délai ms » et « si … alors … sinon » avec le contrôle, « plotter print » avec la communication série." },
+      { id: "led", q: "La LED ne réagit pas", r: "Vérifie les broches de ton programme (LED sur D3, détecteur sur D2, luminosité sur A0) et que chaque câble est bien dans la bonne prise du shield." },
+      { id: "pir", q: "Le détecteur de présence réagit mal", r: "Le détecteur met quelques secondes à se stabiliser après le téléversement, et il garde la valeur 1 quelques secondes après ton passage. Attends, puis repasse devant." },
+      { id: "lum", q: "Mes valeurs de luminosité ne sont pas celles du voisin", r: "La valeur dépend de la lumière de la salle et de la position de la platine. Ce qui compte : passe-t-elle sous 400 quand tu caches le capteur ?" },
+      { id: "courbe", q: "La courbe du détecteur reste collée en bas", r: "C'est normal : elle vaut 0 ou 1, alors que la luminosité va jusqu'à 1023. Lis plutôt la valeur affichée." }
     ],
 
     /* Retours ciblés : nomment l'erreur probable, jamais la réponse. */
@@ -332,7 +414,17 @@
       "oui-non": "Suis les flèches : la branche Oui des deux questions mène à l'action faite quand tout est vrai.",
       "formes": "Dans un logigramme, une question (?) va dans un losange, une action dans un rectangle.",
       "entree-sortie": "Une entrée apporte une information à l'interface ; une sortie reçoit un ordre de l'interface.",
-      "broche": "Suis la flèche de chaque module jusqu'à sa prise sur le shield."
+      "broche": "Suis la flèche de chaque module jusqu'à sa prise sur le shield.",
+      "inferieur": "Il fait nuit quand la luminosité est PLUS PETITE que le seuil : quel signe faut-il ?",
+      "et-ou": "La lampe ne doit s'allumer que si les deux conditions sont vraies en même temps : « et » ou « ou » ?",
+      "d2-d3": "Relis le tableau des broches (partie 3, question 5) : sur quelle broche est le détecteur, sur laquelle est la lampe ?",
+      "a0": "Le capteur de luminosité est branché sur une broche analogique : laquelle ?",
+      "alors-sinon": "« alors » : la condition est vraie, on allume. « sinon » : on éteint.",
+      "pir-1": "Le détecteur renvoie 1 quand il voit quelqu'un : quelle valeur faut-il tester ?",
+      "seuil": "Relis le programme de ta fiche : quel seuil sépare le jour de la nuit ?",
+      "setup": "Au démarrage (setup), la lampe doit être éteinte.",
+      "delai": "Relis le dernier bloc de la boucle sur ta fiche.",
+      "jn-400": "Moins de 400 : le capteur reçoit peu de lumière. Jour ou nuit ?"
     },
 
     /* Lexique : une phrase et un pictogramme par mot, exemples pris hors de la fiche. */
