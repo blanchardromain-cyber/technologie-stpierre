@@ -269,6 +269,83 @@ test("plusAvance : une copie locale moins avancée que la copie distante ne part
   assert.strictEqual(ECL.plusAvance({ valides: 1, maj: 1 }, null), true);
 });
 
+/* ── Travaux par binôme (repris de la Matériauthèque, rangés par compte) ── */
+function stockage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k),
+    key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; }, _m: m
+  };
+}
+
+test("travaux : à l'ouverture, aucun travail ouvert (écran d'entrée)", () => {
+  assert.strictEqual(ECL.creerTravaux(stockage(), stockage(), "lea.martin").courant(), null);
+});
+
+test("travaux : un binôme commence ; recharger la page garde son travail ouvert", () => {
+  const ls = stockage(), ss = stockage();
+  const T = ECL.creerTravaux(ls, ss, "lea.martin");
+  const id = T.creer({ prenoms: "Léa et Tom", classe: "5A" });
+  assert.strictEqual(T.courant(), id);
+  assert.strictEqual(T.prefixe(), "eclairage5e@" + id + ":");
+  assert.strictEqual(ECL.creerTravaux(ls, ss, "lea.martin").courant(), id);
+});
+
+test("travaux : navigateur relancé → rien n'est rouvert, le travail reste à reprendre", () => {
+  const ls = stockage();
+  const A = ECL.creerTravaux(ls, stockage(), "lea.martin");
+  const idA = A.creer({ prenoms: "Léa et Tom", classe: "5A" });
+  ls.setItem(A.prefixe() + "etat", JSON.stringify({ courant: "2.3" }));
+  const B = ECL.creerTravaux(ls, stockage(), "lea.martin");
+  assert.strictEqual(B.courant(), null);
+  assert.deepStrictEqual(B.liste().map((t) => t.id), [idA]);
+  B.ouvrir(idA);
+  assert.strictEqual(JSON.parse(ls.getItem(B.prefixe() + "etat")).courant, "2.3");
+});
+
+test("travaux : deux comptes sur le même poste ne voient pas leurs travaux respectifs", () => {
+  const ls = stockage(), ss = stockage();
+  const A = ECL.creerTravaux(ls, ss, "lea.martin");
+  A.creer({ prenoms: "Léa et Tom", classe: "5A" });
+  const B = ECL.creerTravaux(ls, ss, "noe.durand");
+  assert.deepStrictEqual(B.liste(), []);
+  assert.strictEqual(B.courant(), null, "même onglet, autre compte : le travail de Léa ne s'ouvre pas");
+});
+
+test("travaux : deux binômes du même compte, le plus récent en tête", () => {
+  let t = 1000;
+  const T = ECL.creerTravaux(stockage(), stockage(), "lea.martin", () => t);
+  T.creer({ prenoms: "A", classe: "5A" }); t = 2000; T.creer({ prenoms: "B", classe: "5A" });
+  assert.deepStrictEqual(T.liste().map((x) => x.prenoms), ["B", "A"]);
+});
+
+test("travaux : un travail laissé 3 semaines est effacé avec ses clés, quel que soit le compte", () => {
+  let t = 0;
+  const ls = stockage();
+  const A = ECL.creerTravaux(ls, stockage(), "lea.martin", () => t);
+  A.creer({ prenoms: "Vieux", classe: "5A" }); ls.setItem(A.prefixe() + "etat", "x");
+  t = 10;
+  const B = ECL.creerTravaux(ls, stockage(), "noe.durand", () => t);
+  const recent = B.creer({ prenoms: "Récent", classe: "5A" });
+  t = ECL.CONSERVATION_MS + 5;
+  B.purger();
+  assert.deepStrictEqual(A.liste(), []);
+  assert.deepStrictEqual(B.liste().map((x) => x.prenoms), ["Récent"]);
+  assert.strictEqual([...ls._m.keys()].some((k) => k.startsWith("eclairage5e@") && !k.includes(recent)), false);
+});
+
+test("travaux : toucher met à jour l'avancement et la date ; supprimer efface", () => {
+  let t = 5;
+  const T = ECL.creerTravaux(stockage(), stockage(), "lea.martin", () => t);
+  const id = T.creer({ prenoms: "Léa", classe: "5A" });
+  t = 9; T.toucher({ avancement: "Partie 2 · Question 3" });
+  assert.strictEqual(T.liste()[0].avancement, "Partie 2 · Question 3");
+  assert.strictEqual(T.liste()[0].maj, 9);
+  T.supprimer(id);
+  assert.deepStrictEqual(T.liste(), []);
+  assert.strictEqual(T.courant(), null);
+});
+
 /* ── Exécution ─────────────────────────────────────────────────────────── */
 (async () => {
   let ok = 0, ko = 0;
