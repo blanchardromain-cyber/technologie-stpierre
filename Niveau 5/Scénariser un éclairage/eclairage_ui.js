@@ -405,8 +405,8 @@
     });
     if (d.type === "tri" && r.montrer) {
       valeurs = '<ul class="report-l">' + r.montrer.map(function (k) {
-        var cartes = d.cases.filter(function (c) { return e.rep[c.id] === k; }).map(function (c) { return V.t(c.t); });
-        return "<li><b>" + V.t(texteCol(d, k)) + " :</b> " + cartes.join(" ; ") + "</li>";
+        var cartes = d.cases.filter(function (c) { return e.rep[c.id] === k; }).map(function (c) { return "<li>" + V.t(c.t) + "</li>"; });
+        return "<li><b>" + V.t(texteCol(d, k)) + " :</b><ul class=\"report-sl\">" + cartes.join("") + "</ul></li>";
       }).join("") + "</ul>";
     } else if (!/\{/.test(r.texte) && !r.rien) {
       valeurs = '<ul class="report-l">' + d.cases.map(function (c) {
