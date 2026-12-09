@@ -247,6 +247,65 @@
     return (local.maj || 0) >= (distant.maj || 0);
   };
 
+  /* ── Travaux par binôme (repris de materiautheque/app/travaux.js) ───────
+     - index par compte : « eclairage5e-travaux:<compte> » (compte du site, ou
+       « classe:5B » en accès par code) : un compte ne voit que ses travaux ;
+     - données d'un travail : clés « eclairage5e@<id>: » ;
+     - travail ouvert dans l'onglet : sessionStorage (recharger le garde, un
+       navigateur relancé revient à l'écran d'entrée) ;
+     - un travail non modifié depuis 3 semaines est effacé (tous comptes). */
+  ECL.CONSERVATION_MS = 21 * 24 * 3600 * 1000;
+  var PFX_INDEX = "eclairage5e-travaux:", CLE_COURANT = "eclairage5e-travail-courant";
+  function sur(f, def) { try { return f(); } catch (e) { return def; } }
+  ECL.creerTravaux = function (ls, ss, compte, maintenant) {
+    maintenant = maintenant || function () { return Date.now(); };
+    var CLE_INDEX = PFX_INDEX + compte, enMemoire = null;
+    function lireIx(cle) { return sur(function () { return JSON.parse(ls.getItem(cle || CLE_INDEX)) || {}; }, {}); }
+    function ecrireIx(ix, cle) { sur(function () { ls.setItem(cle || CLE_INDEX, JSON.stringify(ix)); }); }
+    function cles() { return sur(function () { var t = []; for (var i = 0; i < ls.length; i++) t.push(ls.key(i)); return t; }, []); }
+    function prefixeDe(id) { return "eclairage5e@" + id + ":"; }
+    function courant() {
+      var id = sur(function () { return ss.getItem(CLE_COURANT); }, enMemoire);
+      if (id == null) id = enMemoire;
+      return id && lireIx()[id] ? id : null;
+    }
+    function ouvrir(id) { enMemoire = id; sur(function () { ss.setItem(CLE_COURANT, id); }); }
+    function fermer() { enMemoire = null; sur(function () { ss.removeItem(CLE_COURANT); }); }
+    function creer(infos) {
+      var id = maintenant().toString(36) + Math.random().toString(36).slice(2, 6), ix = lireIx();
+      ix[id] = { prenoms: infos.prenoms, classe: infos.classe, cree: maintenant(), maj: maintenant(), avancement: "Pas encore commencé" };
+      ecrireIx(ix); ouvrir(id);
+      return id;
+    }
+    function toucher(infos) {
+      var id = courant(); if (!id) return;
+      var ix = lireIx(), t = ix[id];
+      Object.keys(infos || {}).forEach(function (k) { t[k] = infos[k]; });
+      t.maj = maintenant(); ecrireIx(ix);
+    }
+    function effacer(id, cleIndex) {
+      var p = prefixeDe(id);
+      cles().filter(function (k) { return k && k.indexOf(p) === 0; }).forEach(function (k) { sur(function () { ls.removeItem(k); }); });
+      var ix = lireIx(cleIndex); delete ix[id]; ecrireIx(ix, cleIndex);
+    }
+    function supprimer(id) { effacer(id, CLE_INDEX); if (courant() === id || enMemoire === id) fermer(); }
+    function purger() {
+      var limite = maintenant() - ECL.CONSERVATION_MS;
+      cles().filter(function (k) { return k && k.indexOf(PFX_INDEX) === 0; }).forEach(function (cleIx) {
+        var ix = lireIx(cleIx);
+        Object.keys(ix).forEach(function (id) { if (!(ix[id].maj > limite)) effacer(id, cleIx); });
+      });
+    }
+    function liste() {
+      var ix = lireIx();
+      return Object.keys(ix).map(function (id) { var t = { id: id }; Object.keys(ix[id]).forEach(function (k) { t[k] = ix[id][k]; }); return t; })
+        .sort(function (a, b) { return b.maj - a.maj; });
+    }
+    function prefixe() { var id = courant(); return id ? prefixeDe(id) : ""; }
+    return { courant: courant, ouvrir: ouvrir, fermer: fermer, creer: creer, toucher: toucher, supprimer: supprimer,
+      purger: purger, liste: liste, prefixe: prefixe };
+  };
+
   if (typeof module === "object" && module.exports) module.exports = ECL;
   else racine.ECL = ECL;
 })(typeof window !== "undefined" ? window : globalThis);
