@@ -10,3 +10,13 @@ Codes de connexion.txt
 # Corrigés en clair (seule leur version chiffrée *.chiffre.json est publiée)
 *.source.html
 *.cles.json
+
+# Séquence 3 5e (éclairage) : sources brutes et documents de travail ; seuls les assets optimisés (img/) sont publiés
+Niveau 5/Scénariser un éclairage/Séquence 3.md
+Niveau 5/Scénariser un éclairage/Ressources images/
+Niveau 5/Scénariser un éclairage/Lien vidéo introduction.txt
+Niveau 5/Scénariser un éclairage/Prompt Claude Code - *.md
+Niveau 5/Scénariser un éclairage/Cadrage - *.md
+Niveau 5/Scénariser un éclairage/Plan - *.md
+
+Niveau 5/Scénariser un éclairage/recette/

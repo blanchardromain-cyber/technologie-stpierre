@@ -486,6 +486,13 @@
     /* Facteur d'agrandissement appliqué à la zone de contenu (1 = taille normale).
        À utiliser pour convertir un déplacement de souris en pixels de la page. */
     echelle: function () { return TAILLES[etat.taille] || 1; },
-    appliquer: appliquer
+    appliquer: appliquer,
+    /* Active des réglages depuis la page (mode adapté d'une capsule) : seules les clés
+       connues de DEFAUT sont prises, les autres choix de l'élève restent. Ajouté pour
+       eclairage5e ; sans appel, rien ne change pour les autres capsules. */
+    imposer: function (r) {
+      Object.keys(r || {}).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(DEFAUT, k)) etat[k] = r[k]; });
+      appliquer();
+    }
   };
 })();

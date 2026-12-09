@@ -50,6 +50,21 @@ points et lit les réponses dans le corrigé déchiffré, avec `get manuel()` vr
 qu'il ne l'est pas (« à noter /20 », jamais « 0/20 »). Le compte administrateur le
 déchiffre seul à la connexion (`roCorPrecharger`, code lu dans le coffre).
 
+**Dérogation : capsule formative vérifiée dans le navigateur (depuis P3 5e « Scénariser
+l'éclairage », `eclairage5e`).** Une capsule peut vérifier elle-même les réponses de la
+fiche quand elle est **formative et non notée** (pas de grille `EVALUATIONS`) et que
+l'autonomie des élèves exige un retour immédiat sans le professeur. Conditions :
+- la page ne contient **aucune réponse en clair** : seulement `SHA-256(sel + ":" + forme
+  canonique)`, tronquées, une empreinte par case (et par motif d'erreur, pour les retours
+  ciblés) ; les réponses vivent dans un `*.cles.json` hors dépôt, d'où un générateur tire
+  le fichier d'empreintes (`outils/empreintes_eclairage.js`) ;
+- les messages d'erreur nomment l'erreur probable sans donner la réponse ;
+- **limite assumée** : une empreinte empêche de lire la réponse dans le source, pas de la
+  retrouver par essais (quelques dizaines de combinaisons) ; l'encart « À reporter » montre
+  de toute façon la réponse validée. Ce qui doit rester secret (organisation, notes) va
+  dans le corrigé chiffré, comme ci-dessus ;
+- la capsule n'envoie que son **avancement** (`fields._av`), jamais une note.
+
 ## 2. La correction automatique tolère les fautes d'orthographe
 
 `evalMot(reponse, motsAttendus)` renvoie **1** (mot attendu bien écrit), **0,5**
@@ -93,8 +108,9 @@ s'arrêtent là, le travail restant en file locale. Une page locale peut malgré
 écrire dans un **déploiement de TEST**, branché sur une copie du classeur, désigné
 par `localStorage.apps_script_url_test`.
 
-Angle mort à connaître : les capsules P2, P3 et P4 sont servies depuis leurs
-propres dépôts (`reseau-5e`, `filius-5e`, `maison-5e`). Ouvrir `index.html` en
+Angle mort à connaître : les capsules 5e « P2 — Réseau informatique », « P10 — Réseau
+avec Filius » (ex-P3, déplacée le 9/12/2026) et « P4 — Mon réseau à la maison » sont
+servies depuis leurs propres dépôts (`reseau-5e`, `filius-5e`, `maison-5e`). Ouvrir `index.html` en
 local n'y change rien — l'iframe charge la page GitHub Pages, dont l'origine n'est
 pas locale, et l'envoi part donc bien en production. Pour tester ces trois
 capsules, il faut servir **leur dépôt** en local.
@@ -211,6 +227,25 @@ envoyer, vider le stockage local, relire depuis le classeur, afficher.
   « Page allégée ». `CONFORT_LECTURE.eleve` (identifiant du compte) range les
   réglages par élève sur un poste partagé. Polices : Luciole, OpenDyslexic, B612,
   Verdana (`pp4g/fonts/`, licences à côté).
+- **P3 5e « Scénariser l'éclairage » (`eclairage5e`)** : `Niveau 5/Scénariser un éclairage/` —
+  `eclairage_eleve.html` (page, configuration unique `ECLAIRAGE_CONFIG` : seuils, simulateur,
+  plafond par défaut, empreintes des codes de classe), `eclairage_logique.js` (vérification,
+  parcours, remédiation, travaux par binôme, interpréteur du programme Codecraft : testé par
+  `node outils/test_eclairage.js`), `eclairage_contenu.js` (libellés de la fiche, sans réponses),
+  `eclairage_vues.js` (schémas redessinés), `eclairage_ui.js`, `eclairage_empreintes.js` (généré).
+  Après toute modification d'une réponse ou d'une case : `node outils/empreintes_eclairage.js
+  "<…>/eclairage.cles.json"` (clé hors dépôt), puis les tests. Codes de classe (accès sans compte
+  par lien direct) : `outils/codes_classes_eclairage.py`. Câblage : `outils/cabler_eclairage5e.py`
+  (gabarits `outils/cablage_eclairage5e/`). Le bloc JS d'`index.html` est la copie de
+  `outils/cablage_eclairage5e/bloc.js` : modifier le gabarit, puis `python
+  outils/cablage_eclairage5e/maj_bloc.py` (refuse d'écrire si les deux ont divergé), et committer
+  les deux. Appels des binômes : bannière + son (`ecl5VeillerAppels`, interrupteur « Son des
+  appels » par poste), lancés après chaque synchronisation (`refreshProf` → `ecl5ApresSynchro`) ;
+  seuls les appels apparus depuis l'ouverture sonnent. Professeur : page « 📊 Suivi éclairage 5e » (vue
+  triable, plafond et pause par classe, mode adapté imposé) ; serveur : `PATCH-BACKEND-REGLAGES.md`
+  (action `capsule_reglages`). Ajouter une étape : contenu + clé + empreintes ; ouvrir à une autre
+  classe : un code de classe de plus. Banc Playwright hors dépôt (`recette/` du dossier source).
+  `ConfortLecture.imposer()` (ajouté pour elle) active des réglages dys depuis une capsule.
 - **Une capsule qui réunit plusieurs pages** (P11 exercices 1 et 2 partagent une même
   config dys) : `hote` et `racine` peuvent lister plusieurs sélecteurs, et les deux modules
   ne retiennent que l'élément **affiché**. Le bouton suit la page grâce à `placer()`, appelé
