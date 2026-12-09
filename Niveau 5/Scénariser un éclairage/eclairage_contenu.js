@@ -28,6 +28,11 @@
     { v: "ordre", t: "Ordre d'allumer ou d'éteindre la lampe" }, { v: "energie", t: "Énergie électrique" }, { v: "lumiere", t: "Lumière produite" }
   ];
   var TYPES = [{ v: "logique", t: "Logique" }, { v: "analogique", t: "Analogique" }];
+  var ALLUMER = [{ v: "A", t: "A", aria: "Allumer" }, { v: "E", t: "É", aria: "Éteindre" }];
+  var BINAIRE = [{ v: "0", t: "0" }, { v: "1", t: "1" }];
+  var LOGIGRAMME = [{ v: "presence", t: "Présence ?" }, { v: "nuit", t: "Nuit ?" }, { v: "allumer", t: "Allumer lampe" }, { v: "eteindre", t: "Éteindre lampe" }];
+  var ENTREE_SORTIE = [{ v: "entree", t: "Entrée" }, { v: "sortie", t: "Sortie" }];
+  var BROCHES = [{ v: "D2", t: "D2" }, { v: "D3", t: "D3" }, { v: "D4", t: "D4" }, { v: "A0", t: "A0" }, { v: "A1", t: "A1" }];
   var CONDITIONS = [
     { v: "nuit", t: "il fait nuit" }, { v: "presence", t: "une personne est présente" },
     { v: "jour", t: "il fait jour" }, { v: "heure", t: "il est 20 heures" }
@@ -232,7 +237,68 @@
         aide: "Logique (2 valeurs : 0 ou 1) — Analogique (infinité de valeurs)",
         indice: "Repère chaque pastille verte sur le schéma : d'où part la flèche, où arrive-t-elle ?",
         report: { ou: "Page 3, dans les cartes ②, ④ et ⑤",
-          texte: "Écris l'information dans le cadre pointillé et coche son type :" } }
+          texte: "Écris l'information dans le cadre pointillé et coche son type :" } },
+
+      /* ── Partie 3 ─────────────────────────────────────────────────── */
+      { id: "3.1", partie: 3, question: 1, page: 4, zone: "p4q1", type: "etiquettes", vue: "frise", picto: "cocher", notion: "et",
+        titre: "Complétez le schéma suivant par A (Allumer) ou É (Éteindre).",
+        consigne: "Pour chaque case de la frise, choisis A (allumer la lampe) ou É (l'éteindre). Regarde à la fois le ciel et la présence.",
+        cases: cases([["f1", "Case 1 : nuit, personne"], ["f2", "Case 2 : nuit, une présence"], ["f3", "Case 3 : nuit, personne"],
+          ["f4", "Case 4 : nuit, une présence"], ["f5", "Case 5 : jour levé, la présence se termine"], ["f6", "Case 6 : jour, une présence"],
+          ["f7", "Case 7 : jour, personne"]], ALLUMER),
+        indice: "La lampe ne doit éclairer que lorsque deux choses sont vraies en même temps.",
+        report: { ou: "Page 4, dans les cases de la frise (question 1)",
+          texte: "Écris A ou É dans chaque case, de gauche à droite :" } },
+
+      { id: "3.2", partie: 3, question: 2, page: 4, zone: "p4q2", type: "etiquettes", vue: "chrono", picto: "tableau", notion: "et", ensemble: true,
+        titre: "Complétez le tableau ci-dessous à l'aide du schéma suivant en donnant les valeurs pour la luminosité, la présence et donc pour la lampe.",
+        consigne: "Fais défiler le temps sur le chronogramme, puis écris dans le tableau les quatre situations possibles (une par ligne, dans l'ordre que tu veux).",
+        cases: cases([["r1l", "Ligne 1 : capteur de luminosité"], ["r1p", "Ligne 1 : capteur de présence"], ["r1a", "Ligne 1 : lampe"],
+          ["r2l", "Ligne 2 : capteur de luminosité"], ["r2p", "Ligne 2 : capteur de présence"], ["r2a", "Ligne 2 : lampe"],
+          ["r3l", "Ligne 3 : capteur de luminosité"], ["r3p", "Ligne 3 : capteur de présence"], ["r3a", "Ligne 3 : lampe"],
+          ["r4l", "Ligne 4 : capteur de luminosité"], ["r4p", "Ligne 4 : capteur de présence"], ["r4a", "Ligne 4 : lampe"]], BINAIRE),
+        lignesDe: [["r1l", "r1p", "r1a"], ["r2l", "r2p", "r2a"], ["r3l", "r3p", "r3a"], ["r4l", "r4p", "r4a"]],
+        colonnes: ["Capteur de luminosité (0 = Nuit / 1 = Jour)", "Capteur de présence (0 = Absence / 1 = Présence)", "Lampe (0 = Éteinte / 1 = Allumée)"],
+        /* amorce (aide 2, mode adapté) : les quatre combinaisons d'entrées, la colonne Lampe reste à trouver */
+        amorce: { r1l: "0", r1p: "0", r2l: "0", r2p: "1", r3l: "1", r3p: "0", r4l: "1", r4p: "1" },
+        indice: "Il y a quatre combinaisons des deux capteurs. Pour chacune, regarde sur le chronogramme si la lampe doit être allumée.",
+        report: { ou: "Page 4, tableau de la question 2",
+          texte: "Recopie les quatre lignes du tableau :" } },
+
+      { id: "3.3", partie: 3, question: 3, page: 5, zone: "p5q3", type: "liste", vue: "scenario", picto: "completer", notion: "et",
+        titre: "À l'aide de la question précédente, complétez le scénario de fonctionnement en français :",
+        consigne: "Complète le scénario : la condition (Si … et …), ce qu'on fait alors, et ce qu'on fait sinon.",
+        cases: cases([["c1", "Si"], ["c2", "et"],
+          ["alors", "Alors", [{ v: "allumer", t: "on allume la lampe" }, { v: "eteindre", t: "on éteint la lampe" }, { v: "attendre", t: "on attend une minute" }]],
+          ["sinon", "Sinon", [{ v: "allumer", t: "on allume la lampe" }, { v: "eteindre", t: "on éteint la lampe" }, { v: "attendre", t: "on attend une minute" }]]],
+          [{ v: "nuit", t: "il fait nuit" }, { v: "presence", t: "une présence est détectée" }, { v: "jour", t: "il fait jour" }, { v: "absence", t: "personne n'est là" }]),
+        groupes: [["c1", "c2"]],
+        indice: "Dans le tableau de la question 2, une seule ligne allume la lampe : quelles sont ses deux conditions ?",
+        report: { ou: "Page 5, sur les lignes Si / et / Alors / Sinon (question 3)",
+          texte: "Si {c1} et {c2}, alors {alors}, sinon {sinon}." } },
+
+      { id: "3.4", partie: 3, question: 4, page: 5, zone: "p5q4", type: "etiquettes", vue: "logigramme", picto: "schema", notion: "logigramme",
+        titre: "Complétez le logigramme suivant :",
+        intro: "Pour traduire ce scénario en programme, on utilise un logigramme.",
+        consigne: "Place les étiquettes du tableau « Évènements / Actions » : une question dans chaque losange, une action dans chaque rectangle.",
+        cases: cases([["l1", "Premier losange"], ["l2", "Deuxième losange"], ["oui", "Rectangle de gauche (Oui aux deux questions)"],
+          ["non", "Rectangle de droite (branche Non)"]], LOGIGRAMME),
+        groupes: [["l1", "l2"]],
+        indice: "Suis les flèches : on n'arrive au rectangle de gauche qu'en répondant Oui aux deux questions.",
+        report: { ou: "Page 5, dans le logigramme (question 4)",
+          texte: "Écris chaque étiquette à sa place dans le logigramme :" } },
+
+      { id: "3.5", partie: 3, question: 5, page: 5, zone: "p5q5", type: "etiquettes", vue: "broches", picto: "tableau", notion: "capteur-actionneur",
+        titre: "Identifiez les entrées et les sorties de l'interface programmable.",
+        intro: "L'interface reçoit les informations (entrées) et envoie les ordres (sorties).",
+        consigne: "Pour chaque composant : est-ce une entrée ou une sortie de l'interface ? Puis relève sa broche sur le shield Grove.",
+        cases: cases([["es_det", "Détecteur de présence : entrée ou sortie", ENTREE_SORTIE], ["br_det", "Détecteur de présence : broche"],
+          ["es_lampe", "Lampe : entrée ou sortie", ENTREE_SORTIE], ["br_lampe", "Lampe : broche"],
+          ["es_capt", "Capteur de luminosité : entrée ou sortie", ENTREE_SORTIE], ["br_capt", "Capteur de luminosité : broche"]], BROCHES),
+        lignesTableau: [["Détecteur de présence", "es_det", "br_det"], ["Lampe", "es_lampe", "br_lampe"], ["Capteur de luminosité", "es_capt", "br_capt"]],
+        indice: "Une entrée apporte une information à l'interface ; une sortie reçoit un ordre de l'interface.",
+        report: { ou: "Page 5, tableau de la question 5",
+          texte: "Recopie le tableau :" } }
     ],
 
     /* Retours ciblés : nomment l'erreur probable, jamais la réponse. */
@@ -257,7 +323,16 @@
       "avant-conversion": "Avant la lampe, l'énergie n'a pas encore été convertie : elle a toujours la même forme.",
       "analogique": "Une information logique ne prend que deux valeurs (0 ou 1). La luminosité peut-elle prendre seulement deux valeurs ?",
       "logique": "Ici, il n'y a que deux possibilités : c'est une information à deux valeurs (0 ou 1).",
-      "info-energie": "Une information n'est pas de l'énergie : l'interface envoie un ordre, la lumière vient de la chaîne d'énergie."
+      "info-energie": "Une information n'est pas de l'énergie : l'interface envoie un ordre, la lumière vient de la chaîne d'énergie.",
+      "et-nuit": "Quand il fait nuit ET que quelqu'un est là, faut-il de la lumière ?",
+      "jour-presence": "Il fait jour : même si quelqu'un passe, faut-il allumer ?",
+      "nuit-absence": "Il fait nuit, mais personne n'est là : faut-il allumer ?",
+      "jour-absence": "Il fait jour et personne n'est là : faut-il allumer ?",
+      "sinon": "« Sinon » décrit ce qu'on fait quand la condition n'est pas remplie.",
+      "oui-non": "Suis les flèches : la branche Oui des deux questions mène à l'action faite quand tout est vrai.",
+      "formes": "Dans un logigramme, une question (?) va dans un losange, une action dans un rectangle.",
+      "entree-sortie": "Une entrée apporte une information à l'interface ; une sortie reçoit un ordre de l'interface.",
+      "broche": "Suis la flèche de chaque module jusqu'à sa prise sur le shield."
     },
 
     /* Lexique : une phrase et un pictogramme par mot, exemples pris hors de la fiche. */
@@ -315,11 +390,42 @@
       ]
     },
 
+    /* (suite des parcours bis, partie 3) */
+    bis3: {
+      "et": [
+        { titre: "Une porte à deux serrures", consigne: "Une porte ne s'ouvre que si la serrure du haut ET la serrure du bas sont ouvertes. Que se passe-t-il ?",
+          colonnes: [{ id: "1", t: "La porte s'ouvre (1)" }, { id: "0", t: "Elle reste fermée (0)" }],
+          items: [{ texte: "Haut ouverte, bas ouverte", va: "1" }, { texte: "Haut ouverte, bas fermée", va: "0" }],
+          bilan: "Avec ET, il faut que les deux conditions soient vraies en même temps." },
+        { titre: "Les quatre cas", consigne: "Même porte, mais on regarde maintenant tous les cas possibles.",
+          colonnes: [{ id: "1", t: "La porte s'ouvre (1)" }, { id: "0", t: "Elle reste fermée (0)" }],
+          items: [{ texte: "Haut fermée, bas fermée", va: "0" }, { texte: "Haut fermée, bas ouverte", va: "0" },
+            { texte: "Haut ouverte, bas fermée", va: "0" }, { texte: "Haut ouverte, bas ouverte", va: "1" }],
+          bilan: "Sur quatre cas, un seul donne 1 : celui où les deux conditions valent 1." }
+      ],
+      "logigramme": [
+        { titre: "Question ou action ?", consigne: "Le matin : « S'il pleut ET que je sors, je prends un parapluie. » Chaque étiquette va-t-elle dans un losange ou dans un rectangle ?",
+          colonnes: [{ id: "losange", t: "Losange (une question)" }, { id: "rectangle", t: "Rectangle (une action)" }],
+          items: [{ texte: "Il pleut ?", va: "losange" }, { texte: "Je prends un parapluie", va: "rectangle" },
+            { texte: "Je sors ?", va: "losange" }, { texte: "Je laisse le parapluie", va: "rectangle" }],
+          bilan: "Le losange pose une question à deux sorties (Oui / Non) ; le rectangle donne une action." },
+        { titre: "Où mène chaque branche ?", consigne: "On répond aux deux questions. Où arrive-t-on ?",
+          colonnes: [{ id: "prend", t: "Je prends un parapluie" }, { id: "laisse", t: "Je laisse le parapluie" }],
+          items: [{ texte: "Oui à « Il pleut ? », Oui à « Je sors ? »", va: "prend" }, { texte: "Oui à « Il pleut ? », Non à « Je sors ? »", va: "laisse" },
+            { texte: "Non à « Il pleut ? »", va: "laisse" }],
+          bilan: "Une seule branche mène à l'action « Oui / Oui » ; toutes les branches Non mènent à l'autre action." }
+      ]
+    },
+
     rappel: {
       notebooklm: { titre: "Comment pense une lumière intelligente", url: "https://drive.google.com/file/d/1afS_rGoUD6GI-JEXNAuZNXpeCMXSTID9/view" },
       youtube: { titre: "Éclairage public intelligent", id: "tPMINNTj8d0", url: "https://www.youtube.com/watch?v=tPMINNTj8d0" }
     }
   };
+
+  /* Les parcours bis de la partie 3 rejoignent ceux des parties 1 et 2. */
+  Object.keys(C.bis3).forEach(function (k) { C.bis[k] = C.bis3[k]; });
+  delete C.bis3;
 
   if (typeof module === "object" && module.exports) module.exports = C;
   else racine.ECL_CONTENU = C;
