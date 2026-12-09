@@ -11,11 +11,11 @@ window.ECL_EMPREINTES = {
   },
   "c": {
    "k1": "2ojJb79Tw2D5ZgvS",
-   "k6": "UbZhg1q1KsjkMn/F",
    "k5": "5byqVtgLIDii9miy",
+   "k6": "UbZhg1q1KsjkMn/F",
    "k3": "gyiz5dGTSVaFXync",
-   "k4": "PsrzAmLxOXsB1VCI",
-   "k2": "ZqoxTrPSDS6BGkIK"
+   "k2": "ZqoxTrPSDS6BGkIK",
+   "k4": "PsrzAmLxOXsB1VCI"
   }
  },
  "1.2a": {
@@ -255,6 +255,72 @@ window.ECL_EMPREINTES = {
    "br_lampe": "TDQA8F+GRjxLCFJx",
    "es_capt": "aWrG4qw7MfQPtER4",
    "br_capt": "F1hMc+uHUNUNmMAl"
+  }
+ },
+ "4.1b": {
+  "sel": "Qm2vB9xK",
+  "e": {
+   "YExGIFZ7yJLYNRvT": "inferieur",
+   "3i91d1+yZXZCp1Gy": "inferieur",
+   "8IF0Y5pRXifnH6pE": "et-ou",
+   "U3WwAr7zu26a6mNA": "d2-d3",
+   "KSXkpOjQQQHEC/WR": "d2-d3",
+   "de4EE4kbS7gesTcy": "d2-d3",
+   "8BtjYzh8A7afD6uv": "d2-d3",
+   "7ssYWn0QVSdD5BCI": "d2-d3",
+   "iBhgOFUahXTzTTQA": "a0",
+   "hll2/zL9ZOoA/oXp": "a0",
+   "6Ytl3qgJKUA06qf7": "a0",
+   "kcskU++PsN42LECL": "alors-sinon",
+   "j6W+SgpFWyXvMwY3": "alors-sinon",
+   "RmeQMrmYigPWBDqG": "pir-1",
+   "AgABnOv7bApwI4FD": "seuil",
+   "vhIWrDIv5fO7jvsa": "seuil",
+   "ZTJj1ExjfEk7gcr2": "setup",
+   "uaqR3rPtR22jkz/h": "delai",
+   "sh/2M6lkDPfBCsf4": "delai"
+  },
+  "c": {
+   "setup_br": "4wUv5MKETbyu8Xl4",
+   "setup_etat": "mtefpqcWGEPUmIXt",
+   "baud": "8ZUM21/hclpDfGv+",
+   "pir_br": "V/EOH78840Ba1l51",
+   "pir_op": "1MwZzFiQNhn+qBiF",
+   "pir_val": "QOuwwL+93f2vHDQO",
+   "et": "I4m8zWnjWvYF1ksz",
+   "lum_br": "JHCRmpqeNe2kk+ck",
+   "lum_op": "LRV2v8Bj3IRGekh9",
+   "lum_val": "Y8JiRe19wwZSjwW3",
+   "alors_br": "P++Z9PJYVpcnHauI",
+   "alors_etat": "svTCieyf0uoVKqiu",
+   "sinon_br": "BTd6Iy0Rtam+y1Bk",
+   "sinon_etat": "eAk0WNCyGByf8AxK",
+   "plot1": "QQgaGdN5esaCx+jb",
+   "plot2": "B6art+2INkujzlU0",
+   "delai": "0o13GHbFuKnsXm/3"
+  }
+ },
+ "4.2": {
+  "sel": "Fw7nH3sP",
+  "e": {
+   "W2sSp9/IE8odWmf6": "jn-400",
+   "9aE0VKEntMHW3B5H": "jn-400",
+   "g4AC22rEI1X2c9Aw": "jn-400",
+   "q1BzYGE19jEh0JVh": "jn-400",
+   "avEm9eMkOK7R+bk4": "jour-presence",
+   "4+ZPO+4hgVodlFoU": "jour-absence",
+   "gM0sPK5S3609J3rf": "nuit-absence",
+   "JV+AHc2dpd3VvedT": "et-nuit"
+  },
+  "c": {
+   "r1_jn": "7XaoQzHlHAchKLQX",
+   "r1_l": "BuZgRyaGmBAiZqoZ",
+   "r2_jn": "lwZ0g0SxzzqgyGOp",
+   "r2_l": "JpKaRcvyzZEIT8Sc",
+   "r3_jn": "UQuF5qQIAS0od4ID",
+   "r3_l": "xlOSvhCm0QDa3gJB",
+   "r4_jn": "xfWN6ooRhwAyFg6t",
+   "r4_l": "6YE5ykC5PDrPrlaB"
   }
  }
 };
