@@ -47,6 +47,14 @@ test("canon d'un ensemble ne dépend pas de l'ordre des lignes", () => {
   assert.strictEqual(a.global, b.global);
 });
 
+test("canon d'un ensemble saisi case par case (lignesDe) = canon des lignes", () => {
+  const def = { id: "t-tab", ensemble: true, lignesDe: [["a1", "b1"], ["a2", "b2"]] };
+  const parCases = ECL.canon(def, { a1: "1", b1: "0", a2: "0", b2: "1" });
+  const parLignes = ECL.canon(def, { lignes: ["0,1", "1,0"] });
+  assert.strictEqual(parCases.global, parLignes.global);
+  assert.deepStrictEqual(ECL.canon(def, { a1: "1" }).lignes, ["1,", ","], "case vide = valeur vide dans la ligne");
+});
+
 test("empreinte : 16 caractères base64, stable, dépend du sel", async () => {
   const h1 = await ECL.empreinte("s1", "x"), h2 = await ECL.empreinte("s1", "x"), h3 = await ECL.empreinte("s2", "x");
   assert.strictEqual(h1.length, 16);
