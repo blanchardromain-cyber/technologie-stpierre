@@ -179,8 +179,21 @@
     if ((etat.adapte || etat.impose) && n < 2) n = 2;
     return n;
   }
+  /* Amorce d'un tableau (aide 2 et plus, mode adapté) : les colonnes d'entrées sont
+     données, la colonne de sortie reste à trouver. Une ligne modifiée perd sa sortie. */
+  function amorceActive(d) { return !!(d.amorce && niveauOptions(d.id) >= 2 && !lectureSeule(d.id)); }
+  function appliquerAmorce(d) {
+    if (!amorceActive(d)) return;
+    var rep = repDe(d.id);
+    (d.lignesDe || []).forEach(function (cols) {
+      var change = false;
+      cols.forEach(function (c) { if (d.amorce[c] != null && rep[c] !== d.amorce[c]) { rep[c] = d.amorce[c]; change = true; } });
+      if (change) cols.forEach(function (c) { if (d.amorce[c] == null) delete rep[c]; });
+    });
+  }
   function preparerOptions(id) {
     var d = DEFS[id], n = niveauOptions(id);
+    if (d.ensemble) { appliquerAmorce(d); delete REDUITES[id]; return Promise.resolve(); }
     if (!n || d.type === "tri" || !EMP[id]) { delete REDUITES[id]; return Promise.resolve(); }
     if (REDUITES[id] && REDUITES[id]._n === n) return Promise.resolve();
     return ECL.optionsReduites(d, EMP[id], n).then(function (r) { r._n = n; REDUITES[id] = r; });
@@ -317,11 +330,77 @@
     if (d.vue === "cartes") return '<details class="rappel-schema" data-secondaire><summary>Revoir le schéma de la question 4 (pastilles ① à ⑤)</summary><div class="schema">'
       + V.chaines({ cases: function (cid) { return caseChaines(DEFS[cid.charAt(0) === "e" ? "2.4b" : "2.4a"], cid, true); } }) + "</div></details>"
       + banque + V.cartes({ cases: slot });
+    if (d.vue === "frise") return '<div class="schema">' + V.frise({ cases: slot }) + "</div>";
+    if (d.vue === "chrono") return htmlChrono(d, lu);
+    if (d.vue === "logigramme") return '<div class="lg-cadre">' + (lu ? "" : htmlBanqueLogigramme(d)) + '<div class="lg-schema">' + V.logigramme({ cases: slot }) + "</div></div>";
+    if (d.vue === "broches") return htmlBroches(d, lu);
+    if (d.vue === "scenario") return banque + '<div class="scenario">' + d.cases.map(function (c) {
+      return '<p class="sc-l"><span class="sc-m">' + V.t(c.t) + "</span>" + slot(c.id) + "</p>";
+    }).join("") + "</div>";
     if (d.type === "phrase") return banque + '<p class="phrase">' + htmlMorceaux(d, slot) + "</p>";
     if (d.type === "liste") return banque + '<ul class="liste">' + d.cases.map(function (c) {
       return '<li><span class="liste-l">' + V.t(c.t) + "</span><span class=\"liste-fl\" aria-hidden=\"true\">→</span>" + slot(c.id) + "</li>";
     }).join("") + "</ul>";
     return banque + '<div class="grille-cases">' + d.cases.map(function (c) { return '<label class="gc"><span>' + V.t(c.t) + "</span>" + slot(c.id) + "</label>"; }).join("") + "</div>";
+  }
+  /* — Partie 3 : chronogramme à curseur + tableau 0 / 1 — */
+  var CHRONO_T = 0, chronoAnim = null;
+  function htmlChrono(d, lu) {
+    var fait = lectureSeule(d.id);
+    var h = '<div class="chrono-cadre"><div class="schema">' + V.chrono({ t: CHRONO_T, lampe: fait }) + "</div>"
+      + '<div class="chrono-ctrl"><label for="chrono-t">Faire défiler le temps</label>'
+      + '<input type="range" id="chrono-t" min="0" max="100" step="1" value="' + Math.round(CHRONO_T * 100) + '" data-f="chrono-t">'
+      + '<button type="button" class="bouton-2" id="chrono-lire" data-f="chrono-lire">▶ Faire défiler</button></div>'
+      + '<p id="chrono-lecture" class="chrono-lecture" aria-live="polite">' + lectureChrono(CHRONO_T, fait) + "</p></div>";
+    var amorce = amorceActive(d), m = MARQUES[d.id] || {};
+    h += '<table class="tab-fiche"><thead><tr>' + d.colonnes.map(function (c) { return "<th scope=\"col\">" + V.t(c) + "</th>"; }).join("") + "</tr></thead><tbody>"
+      + d.lignesDe.map(function (cols, i) {
+        return "<tr" + (m["ligne" + i] ? ' class="faux"' : "") + ">" + cols.map(function (cid) {
+          var fixe = amorce && d.amorce[cid] != null;
+          return "<td>" + (lu || fixe ? '<span class="slot-lu">' + V.esc(repDe(d.id)[cid] || "—") + "</span>" : htmlCase(d, cid, false)) + "</td>";
+        }).join("") + "</tr>";
+      }).join("") + "</tbody></table>";
+    if (amorce) h += '<p class="aide">Aide : les colonnes des capteurs sont remplies ; à toi de trouver la lampe.</p>';
+    return h;
+  }
+  function lectureChrono(t, lampe) {
+    var nuit = V.nuit(t), p = V.presence(t);
+    return "<b>À cet instant :</b> luminosité " + (nuit ? "sous la valeur limite : <b>nuit</b>" : "au-dessus de la valeur limite : <b>jour</b>")
+      + " · présence : <b>" + p + "</b> (" + (p ? "quelqu'un" : "personne") + ")"
+      + (lampe ? " · lampe : <b>" + (nuit && p ? "1 (allumée)" : "0 (éteinte)") + "</b>" : "");
+  }
+  function majChrono(t) {
+    CHRONO_T = Math.max(0, Math.min(1, t));
+    var d = DEFS[VUE], fait = lectureSeule(d.id), cur = document.querySelector(".chrono-curseur");
+    if (cur) cur.setAttribute("transform", "translate(" + (110 + CHRONO_T * 870).toFixed(1) + " 0)");
+    var r = $("chrono-t"); if (r && document.activeElement !== r) r.value = Math.round(CHRONO_T * 100);
+    var l = $("chrono-lecture"); if (l) l.innerHTML = lectureChrono(CHRONO_T, fait);
+  }
+  function lireChrono() {
+    clearInterval(chronoAnim);
+    var reduit = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (CHRONO_T >= 1) CHRONO_T = 0;
+    chronoAnim = setInterval(function () {
+      majChrono(CHRONO_T + (reduit ? 0.05 : 0.005));
+      if (CHRONO_T >= 1 || !document.querySelector(".chrono-curseur")) clearInterval(chronoAnim);
+    }, reduit ? 500 : 40);
+  }
+  function htmlBanqueLogigramme(d) {
+    function chip(v) { var o = caseDef(d, "l1").options.filter(function (x) { return x.v === v; })[0]; var sel = CHOIX && CHOIX.opt === v;
+      return '<button type="button" class="chip' + (sel ? " sel" : "") + '" draggable="true" data-opt="' + v + '" data-f="o-' + v + '" aria-pressed="' + !!sel + '">' + V.t(o.t) + "</button>"; }
+    return '<table class="tab-fiche lg-table" aria-label="Étiquettes : glisse-les dans le logigramme, ou clique une étiquette puis une case"><thead><tr><th scope="col">Évènements</th><th scope="col">Actions</th></tr></thead><tbody>'
+      + "<tr><td>" + chip("presence") + "</td><td>" + chip("allumer") + "</td></tr><tr><td>" + chip("nuit") + "</td><td>" + chip("eteindre") + "</td></tr></tbody></table>";
+  }
+  function htmlBroches(d, lu) {
+    var h = '<div class="broches"><table class="tab-fiche"><thead><tr><th scope="col">Nom du composant</th><th scope="col">Entrée/Sortie</th><th scope="col">N° de broche</th></tr></thead><tbody>'
+      + d.lignesTableau.map(function (l) { return "<tr><th scope=\"row\">" + V.t(l[0]) + "</th><td>" + htmlCase(d, l[1], lu) + "</td><td>" + htmlCase(d, l[2], lu) + "</td></tr>"; }).join("")
+      + '</tbody></table><div class="shield-cadre"><p class="aide">Vue du shield Grove : clique une prise, puis la case « N° de broche » ; ou glisse la prise dans la case.</p>'
+      + V.shield({ port: lu ? null : function (nom) {
+        var ok = caseDef(d, "br_det").options.some(function (o) { return o.v === nom; }); if (!ok) return "";
+        var sel = CHOIX && CHOIX.opt === nom;
+        return '<button type="button" class="chip port' + (sel ? " sel" : "") + '" draggable="true" data-opt="' + nom + '" data-f="o-' + nom + '" aria-pressed="' + !!sel + '" aria-label="Prise ' + nom + '">' + nom + "</button>";
+      } }) + "</div></div>";
+    return h;
   }
   function htmlMorceaux(d, slot) {
     return d.morceaux.map(function (m) { return m.charAt(0) === "@" ? slot(m.slice(1)) : V.t(m); }).join("");
@@ -348,7 +427,8 @@
       return '<span class="bascules' + (faux ? " faux" : "") + '" role="radiogroup" aria-label="' + V.esc(c.t) + (faux ? " (à revoir)" : "") + '">'
         + c.options.map(function (o, i) {
           var sel = v === o.v;
-          return '<button type="button" role="radio" class="bascule" aria-checked="' + sel + '" tabindex="' + (sel || (!v && i === 0) ? 0 : -1) + '" data-case="' + cid + '" data-v="' + o.v + '" data-f="b-' + cid + "-" + o.v + '">'
+          return '<button type="button" role="radio" class="bascule" aria-checked="' + sel + '" tabindex="' + (sel || (!v && i === 0) ? 0 : -1) + '" data-case="' + cid + '" data-v="' + o.v + '" data-f="b-' + cid + "-" + o.v + '"'
+            + (o.aria ? ' title="' + V.esc(o.aria) + '" aria-label="' + V.esc(o.t + " : " + o.aria) + '"' : "") + ">"
             + '<span class="coche" aria-hidden="true">' + (sel ? "✓" : "") + "</span>" + V.t(o.t) + "</button>";
         }).join("") + "</span>";
     }
@@ -403,7 +483,13 @@
       var ee = etat.etapes[id];
       return ee && ee.rep[cid] ? "<b>" + V.t(texteOption(DEFS[id], cid, ee.rep[cid])) + "</b>" : "…";
     });
-    if (d.type === "tri" && r.montrer) {
+    if (d.ensemble) {
+      valeurs = '<table class="tab-fiche petit-tab"><thead><tr>' + d.colonnes.map(function (c) { return "<th>" + V.t(c) + "</th>"; }).join("") + "</tr></thead><tbody>"
+        + d.lignesDe.map(function (cols) { return "<tr>" + cols.map(function (cid) { return "<td>" + V.esc(e.rep[cid]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+    } else if (d.lignesTableau) {
+      valeurs = '<table class="tab-fiche petit-tab"><thead><tr><th>Nom du composant</th><th>Entrée/Sortie</th><th>N° de broche</th></tr></thead><tbody>'
+        + d.lignesTableau.map(function (l) { return "<tr><td>" + V.t(l[0]) + "</td><td>" + V.t(texteOption(d, l[1], e.rep[l[1]])) + "</td><td>" + V.esc(e.rep[l[2]]) + "</td></tr>"; }).join("") + "</tbody></table>";
+    } else if (d.type === "tri" && r.montrer) {
       valeurs = '<ul class="report-l">' + r.montrer.map(function (k) {
         var cartes = d.cases.filter(function (c) { return e.rep[c.id] === k; }).map(function (c) { return "<li>" + V.t(c.t) + "</li>"; });
         return "<li><b>" + V.t(texteCol(d, k)) + " :</b><ul class=\"report-sl\">" + cartes.join("") + "</ul></li>";
@@ -451,6 +537,11 @@
     var z = $("etape");
     var libre = $("libre");
     if (libre) libre.addEventListener("input", function () { ECL.etapeDe(etat, d.id).libre = libre.value; sauverPlusTard(); });
+    var rg = $("chrono-t");
+    if (rg) {
+      rg.addEventListener("input", function () { clearInterval(chronoAnim); majChrono(rg.value / 100); });
+      $("chrono-lire").addEventListener("click", lireChrono);
+    }
   }
   var minuterieSauver = null;
   function sauverPlusTard() { clearTimeout(minuterieSauver); minuterieSauver = setTimeout(function () { sauver(false); }, 600); }
@@ -612,12 +703,18 @@
         var b = $("btn-recopie"); if (b) b.focus();
         return;
       }
-      var m = {};
-      r.fausses.forEach(function (k) { String(k).split("+").forEach(function (cid) { m[cid] = true; }); });
+      var m = {}, n;
+      if (d.ensemble) {
+        r.fausses.forEach(function (i) { m["ligne" + i] = true; d.lignesDe[i].forEach(function (cid) { m[cid] = true; }); });
+        n = r.fausses.length;
+      } else {
+        r.fausses.forEach(function (k) { String(k).split("+").forEach(function (cid) { m[cid] = true; }); });
+        n = Object.keys(m).length;
+      }
       MARQUES[d.id] = m;
       var msg = r.codes.length ? C.messages[r.codes[0]] : null;
-      var n = Object.keys(m).length;
-      RETOUR = { id: d.id, ton: "ko", html: "<p>" + (msg ? V.t(msg) : "Pas encore.") + "</p><p class=\"petit\">" + n + (n > 1 ? " cases sont" : " case est") + " à revoir (bord rouge pointillé).</p>" };
+      var quoi = d.ensemble ? (n > 1 ? " lignes sont" : " ligne est") : (n > 1 ? " cases sont" : " case est");
+      RETOUR = { id: d.id, ton: "ko", html: "<p>" + (msg ? V.t(msg) : "Pas encore.") + "</p><p class=\"petit\">" + n + quoi + " à revoir (bord rouge pointillé).</p>" };
       sauver(res.appel ? "vite" : false);
       rendre(false);
       var bv = $("btn-verifier"); if (bv) bv.focus();
