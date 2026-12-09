@@ -165,7 +165,42 @@
   var RETOUR = null;         /* dernier retour affiché : {id, html, ton} */
   var verifEnCours = false;
 
+  /* ═════════════ Réglages du professeur (plafond, pause de la classe, mode adapté imposé) ═════════════
+     Action « capsule_reglages » du serveur (PATCH-BACKEND-REGLAGES.md). Lus à l'ouverture et à
+     chaque changement de partie. Serveur pas encore à jour ou réseau absent : rien ne change. */
+  var PLAFOND = CFG.plafondDefaut == null ? null : CFG.plafondDefaut, PAUSE = false;
+  function lireReglages(fini) {
+    var q = "?action=capsule_reglages&cap=" + CFG.cap + "&cls=" + encodeURIComponent(USER.c || "") + "&eid=" + encodeURIComponent(eid())
+      + "&secret=" + encodeURIComponent(CFG.secret) + "&t=" + Date.now();
+    fetch(urlLecture() + q).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) { try { console.info("[eclairage5e] réglages indisponibles : " + (d && d.error || "?")); } catch (e) {} if (fini) fini(); return; }
+      PLAFOND = d.plafond == null || d.plafond === "" ? (CFG.plafondDefaut == null ? null : CFG.plafondDefaut) : Number(d.plafond);
+      PAUSE = d.bloque === true;
+      if (etat && !!etat.impose !== (d.adapte === true)) {
+        etat.impose = d.adapte === true;
+        document.documentElement.classList.toggle("adapte", !!(etat.adapte || etat.impose));
+        $("btn-adapte").setAttribute("aria-pressed", String(!!(etat.adapte || etat.impose)));
+        if (etat.impose) confortAdapte();
+        sauver(false);
+      }
+      if (fini) fini();
+    }).catch(function () { if (fini) fini(); });
+  }
+  function appliquerReglages() {
+    if (!etat || VERROU) return;
+    if (PAUSE) {
+      $("ecran-verrou").innerHTML = '<div class="carte verrou"><h2>Activité en pause</h2><p>Ton professeur a mis l\'activité en pause pour la classe. Ton travail est gardé sur cet ordinateur : tu le retrouveras quand elle reprendra.</p></div>';
+      montrer("verrou"); return;
+    }
+    if (document.documentElement.getAttribute("data-ecran") === "parcours") rendre(false);
+  }
+  /* Mode adapté : consignes une par une, police Luciole, interligne (module de confort partagé). */
+  function confortAdapte() {
+    try { if (window.ConfortLecture && ConfortLecture.imposer) ConfortLecture.imposer({ fraction: true, police: "luciole", interligne: 1 }); } catch (e) {}
+  }
+
   function ouvrirParcours() {
+    lireReglages(appliquerReglages);
     montrer("parcours");
     document.documentElement.classList.toggle("adapte", !!(etat.adapte || etat.impose));
     $("btn-adapte").setAttribute("aria-pressed", String(!!(etat.adapte || etat.impose)));
@@ -223,6 +258,13 @@
     var d = DEFS[VUE];
     $("repere").innerHTML = "<b>Partie " + d.partie + " · Question " + d.question + "</b><span> — " + V.t(C.parties[d.partie - 1].titre) + "</span>";
     if (etat.fini && VUE === IDS[IDS.length - 1] && etat.etapes[VUE].recopie) { rendreFin(); return; }
+    if (!(etat.etapes[VUE] && etat.etapes[VUE].ok) && PLAFOND != null && d.partie > PLAFOND) {
+      $("etape").innerHTML = '<div class="fin"><div class="fin-maison" aria-hidden="true">' + V.maison(partiesValidees()) + "</div>"
+        + '<h2 id="etape-titre" tabindex="-1">La partie ' + d.partie + " s'ouvrira bientôt</h2>"
+        + "<p>Ton professeur ouvrira la partie " + d.partie + " après la mise en commun. En attendant, vérifie que ta fiche est complète : tu peux relire les étapes validées dans « Le parcours ».</p></div>";
+      if (focusTitre) { var tp = $("etape-titre"); if (tp) tp.focus(); }
+      return;
+    }
     preparerOptions(VUE).then(function () {
       $("etape").innerHTML = htmlEtape(d);
       brancherEtape(d);
@@ -263,7 +305,7 @@
       }
       h += '<li class="cp-partie"><span class="cp-n">' + p.n + '</span><span class="cp-t">' + V.t(p.titre) + '</span><ol class="cp-etapes">';
       ids.forEach(function (id) {
-        var e = etat.etapes[id], d = DEFS[id], ouverte = ECL.ouverte(etat, IDS, id, null);
+        var e = etat.etapes[id], d = DEFS[id], ouverte = ECL.ouverte(etat, IDS, id, PLAFOND);
         var cl = e && e.ok ? "ok" : ouverte ? "cours" : "verrou";
         if (e && e.bis && !e.ok) cl += " remed";
         if (e && e.appel && !e.ok) cl += " appel";
@@ -842,7 +884,7 @@
   function allerA(id) {
     if (!DEFS[id]) return;
     var e = etat.etapes[id];
-    if (!(e && e.ok) && !ECL.ouverte(etat, IDS, id, null)) return;
+    if (!(e && e.ok) && !ECL.ouverte(etat, IDS, id, null)) return;   /* étape suivante d'une partie plafonnée : écran d'attente */
     CHOIX = null; BIS = null; RETOUR = null; fermerMenu(false);
     VUE = id; rendre(true);
   }
@@ -907,6 +949,7 @@
     if (apres > avantPartie) annonce("Partie " + apres + " terminée : la maison s'éclaire un peu plus.");
     if (etat.fini) { rendreFin(); return; }
     VUE = etat.courant;
+    if (ECL.partieDe(etat.courant) !== ECL.partieDe(d.id)) lireReglages(appliquerReglages);   /* nouvelle partie : plafond relu */
     rendre(true);
   }
 
@@ -984,6 +1027,7 @@
       if (!etat) return;
       if (etat.impose) { annonce("Le mode adapté a été choisi par ton professeur."); return; }
       etat.adapte = !etat.adapte;
+      if (etat.adapte) confortAdapte();
       document.documentElement.classList.toggle("adapte", etat.adapte);
       this.setAttribute("aria-pressed", String(etat.adapte));
       sauver(false); rendre(false);
