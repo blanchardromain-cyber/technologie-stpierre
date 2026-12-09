@@ -386,24 +386,29 @@
       + '<defs><radialGradient id="plHalo"><stop offset="0" stop-color="#FF4D4D" stop-opacity=".95"/><stop offset=".45" stop-color="#FF6B6B" stop-opacity=".45"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient></defs>'
       + '<rect x="10" y="12" width="580" height="336" rx="18" fill="#E8EEF3" stroke="#B8C6D3" stroke-width="3"/>'
       + '<path d="' + trous + '" stroke="#A9B8C6" stroke-width="7" stroke-linecap="round"/>'
-      /* câbles */
-      + '<path d="M232 150C180 120 150 250 120 262" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M236 154C186 128 158 254 126 266" fill="none" stroke="#111827" stroke-width="3"/>'
-      + '<path d="M330 116C380 60 430 90 470 96" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M334 120C382 66 432 96 470 102" fill="none" stroke="#111827" stroke-width="3"/>'
-      + '<path d="M300 210C380 300 430 250 470 262" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M304 214C382 306 432 256 470 268" fill="none" stroke="#111827" stroke-width="3"/>'
-      /* boîtier Arduino + shield */
+      /* câble USB (petit côté gauche, en haut) */
+      + '<path d="M10 124H200" stroke="#9CA3AF" stroke-width="10"/><text x="60" y="112" font-size="12" fill="#475569">câble USB</text>'
+      /* câbles Grove : A0 sort par le petit côté (à gauche), D2 et D3 par le dessus du shield */
+      + '<path d="M218 206C170 206 150 236 130 248" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M218 210C172 212 154 240 134 252" fill="none" stroke="#111827" stroke-width="3"/>'
+      + '<path d="M328 112C330 56 420 60 462 90" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M332 112C334 62 422 66 462 96" fill="none" stroke="#111827" stroke-width="3"/>'
+      + '<path d="M296 112C300 50 450 70 440 170S440 258 462 262" fill="none" stroke="#F2C230" stroke-width="5"/><path d="M300 112C304 56 456 76 446 172S446 262 462 268" fill="none" stroke="#111827" stroke-width="3"/>'
+      /* boîtier Arduino + shield Grove : A3…A0 sur le petit côté, D4 D3 D2 UART sur le dessus */
       + '<rect x="200" y="100" width="190" height="140" rx="14" fill="#D7E3EE" fill-opacity=".9" stroke="#9AB0C4" stroke-width="3"/>'
-      + '<rect x="212" y="112" width="166" height="116" rx="8" fill="#1F3550"/>'
-      + '<g fill="#F4F4F2">' + [0, 1, 2, 3].map(function (i) { return '<rect x="' + (240 + i * 34) + '" y="124" width="20" height="24" rx="2"/><rect x="' + (240 + i * 34) + '" y="158" width="20" height="24" rx="2"/><rect x="' + (240 + i * 34) + '" y="192" width="20" height="24" rx="2"/>'; }).join("") + "</g>"
+      + '<rect x="212" y="108" width="170" height="124" rx="8" fill="#1F3550"/>'
+      + '<g fill="#F4F4F2">' + ["A3", "A2", "A1", "A0"].map(function (n, i) { return '<rect x="216" y="' + (118 + i * 28) + '" width="20" height="20" rx="2"/>'; }).join("")
+      + ["D4", "D3", "D2", "UART"].map(function (n, i) { return '<rect x="' + (252 + i * 32) + '" y="114" width="22" height="22" rx="2"/>'; }).join("")
+      + [0, 1, 2, 3].map(function (i) { return '<rect x="' + (252 + i * 32) + '" y="150" width="22" height="22" rx="2"/><rect x="' + (252 + i * 32) + '" y="186" width="22" height="22" rx="2"/>'; }).join("") + "</g>"
+      + '<g font-size="8" font-weight="700" fill="#FFFFFF">' + ["A3", "A2", "A1", "A0"].map(function (n, i) { return '<text x="239" y="' + (131 + i * 28) + '">' + n + "</text>"; }).join("")
+      + ["D4", "D3", "D2", "UART"].map(function (n, i) { return '<text x="' + (263 + i * 32) + '" y="145" text-anchor="middle">' + n + "</text>"; }).join("") + "</g>"
       + '<text x="295" y="262" text-anchor="middle" font-size="14" fill="#334155">Arduino Uno + shield Grove</text>'
-      + '<path d="M10 160H200" stroke="#9CA3AF" stroke-width="10"/><text x="60" y="150" font-size="12" fill="#475569">câble USB</text>'
-      /* capteur de luminosité (A0) */
-      + '<g transform="translate(462 66)"><rect width="84" height="58" rx="6" fill="#2563EB"/><rect x="14" y="18" width="20" height="16" fill="#111827"/>'
-      + '<circle cx="60" cy="24" r="10" fill="#F8FAFC"/><text x="42" y="76" font-size="13" text-anchor="middle" fill="#334155">Luminosité (A0)</text>'
-      + (o.main ? '<path d="M24 -18c10-6 30-6 40 4l14 30c4 10-4 20-14 18l-40-4c-10-1-16-10-12-20z" fill="#E9B98F" stroke="#B9835A" stroke-width="2"/>' : "") + "</g>"
-      + '<rect x="462" y="66" width="84" height="58" rx="6" fill="#0B1E3A" opacity="' + (0.55 * sombre).toFixed(2) + '"/>'
-      /* PIR (D2) */
-      + '<g transform="translate(64 236)"><rect width="104" height="62" rx="6" fill="#2563EB"/><circle cx="34" cy="31" r="19" fill="' + (o.pir ? "#FDE68A" : "#F1F5F9") + '" stroke="#CBD5E1" stroke-width="2"/>'
-      + '<text x="52" y="82" font-size="13" text-anchor="middle" fill="#334155">Détecteur (D2)</text></g>'
+      /* détecteur de présence PIR (D2), en haut à droite */
+      + '<g transform="translate(462 66)"><rect width="84" height="58" rx="6" fill="#2563EB"/><circle cx="30" cy="29" r="17" fill="' + (o.pir ? "#FDE68A" : "#F1F5F9") + '" stroke="#CBD5E1" stroke-width="2"/>'
+      + '<rect x="56" y="20" width="18" height="18" rx="2" fill="#111827"/><text x="42" y="76" font-size="13" text-anchor="middle" fill="#334155">Détecteur (D2)</text></g>'
+      /* capteur de luminosité (A0), en bas à gauche */
+      + '<g transform="translate(64 236)"><rect width="104" height="62" rx="6" fill="#2563EB"/><rect x="18" y="22" width="24" height="18" fill="#111827"/>'
+      + '<circle cx="74" cy="28" r="11" fill="#F8FAFC"/><text x="52" y="82" font-size="13" text-anchor="middle" fill="#334155">Luminosité (A0)</text>'
+      + (o.main ? '<path d="M44 -16c10-6 30-6 40 4l14 30c4 10-4 20-14 18l-40-4c-10-1-16-10-12-20z" fill="#E9B98F" stroke="#B9835A" stroke-width="2"/>' : "") + "</g>"
+      + '<rect x="64" y="236" width="104" height="62" rx="6" fill="#0B1E3A" opacity="' + (0.55 * sombre).toFixed(2) + '"/>'
       /* LED (D3) */
       + (o.led ? '<circle cx="497" cy="266" r="70" fill="url(#plHalo)"/>' : "")
       + '<g transform="translate(462 236)"><rect width="84" height="62" rx="6" fill="#2563EB"/><circle cx="35" cy="30" r="13" fill="' + (o.led ? "#FF3B3B" : "#7F1D1D") + '"/>'
