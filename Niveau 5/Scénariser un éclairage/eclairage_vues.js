@@ -195,5 +195,160 @@
       + '<div class="ci-seule">' + carte("5", o.cases("i5"), o.cases("t5")) + "</div></div>";
   };
 
+  /* ── Petits dessins réutilisés ──────────────────────────────────────── */
+  function lune(x, y, s) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + (s || 1) + ')"><path d="M30 4a26 26 0 1 0 22 38 20 20 0 0 1-22-38z" fill="#C9DAF3" stroke="#5B7DB8" stroke-width="2"/>'
+      + '<path d="M58 10l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#C9DAF3" stroke="#5B7DB8"/></g>';
+  }
+  function soleil(x, y, s) {
+    var r = "";
+    for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; r += '<line x1="' + (30 + 22 * Math.cos(a)) + '" y1="' + (30 + 22 * Math.sin(a)) + '" x2="' + (30 + 30 * Math.cos(a)) + '" y2="' + (30 + 30 * Math.sin(a)) + '" stroke="#F2B400" stroke-width="4" stroke-linecap="round"/>'; }
+    return '<g transform="translate(' + x + " " + y + ") scale(" + (s || 1) + ')">' + r + '<circle cx="30" cy="30" r="16" fill="#FFD33D" stroke="#F2B400" stroke-width="3"/></g>';
+  }
+  function bonhomme(x, y, s) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + (s || 1) + ')" fill="#111827"><circle cx="12" cy="8" r="7"/><rect x="4" y="17" width="16" height="28" rx="5"/><rect x="5" y="40" width="6" height="20" rx="3"/><rect x="13" y="40" width="6" height="20" rx="3"/></g>';
+  }
+
+  /* ── Frise A / É (question 3.1), d'après la fiche, page 4 ───────────── */
+  V.FRISE = { bornes: [10, 140, 300, 430, 690, 820, 990, 1110], jour: 690, presences: [[140, 300], [430, 755], [820, 990]] };
+  V.frise = function (o) {
+    var F = V.FRISE, s = '<svg class="frise" viewBox="0 0 1120 330" role="img" aria-label="Frise : la nuit à gauche, une ligne pointillée marque le lever du jour, trois périodes de présence ; une case par intervalle">';
+    s += lune(10, 2, 1.1) + soleil(F.jour + 20, 6, 1.2);
+    s += '<line x1="' + F.jour + '" y1="10" x2="' + F.jour + '" y2="320" stroke="#111827" stroke-width="4" stroke-dasharray="10 8"/>';
+    F.presences.forEach(function (p) {
+      var cx = (p[0] + p[1]) / 2;
+      s += '<path d="M' + (p[0] + 4) + ' 150V100a12 12 0 0 1 12-12H' + (p[1] - 16) + 'a12 12 0 0 1 12 12V150" fill="none" stroke="#D0362F" stroke-width="2.5"/>'
+        + '<text x="' + cx + '" y="134" text-anchor="middle" font-size="22" fill="#C9302C">Présence</text>' + bonhomme(cx - 12, 48, 1.05);
+    });
+    F.bornes.forEach(function (x) { s += '<line x1="' + x + '" y1="150" x2="' + x + '" y2="320" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="4 4"/>'; });
+    for (var i = 0; i < 7; i++) {
+      var a = F.bornes[i], b = F.bornes[i + 1];
+      s += '<path d="M' + (a + 4) + ' 196H' + (b - 4) + '" stroke="#111827" stroke-width="3" marker-start="url(#frD)" marker-end="url(#frF)"/>';
+      s += '<foreignObject x="' + (a + 6) + '" y="216" width="' + (b - a - 12) + '" height="92"><div class="fo fo-frise">' + (o.cases ? o.cases("f" + (i + 1)) : "") + "</div></foreignObject>";
+    }
+    s += '<defs><marker id="frF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10z" fill="#111827"/></marker>'
+      + '<marker id="frD" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M10 0L0 5 10 10z" fill="#111827"/></marker></defs>';
+    return s + "</svg>";
+  };
+
+  /* ── Chronogramme (question 3.2), d'après la fiche, page 4 ──────────────
+     Temps de 0 à 1. Luminosité : courbe qui passe la valeur limite à 0,22,
+     0,58 et 0,83 (nuit au départ). Présence : 1 / 0 aux instants de la fiche. */
+  var LUM_PTS = [[0, 0.03], [0.11, 0.18], [0.22, 0.5], [0.4, 0.95], [0.58, 0.5], [0.70, 0.08], [0.83, 0.5], [1, 0.86]];
+  var PRES = [[0, 0.08, 1], [0.08, 0.16, 0], [0.16, 0.40, 1], [0.40, 0.53, 0], [0.53, 0.77, 1], [0.77, 1.01, 0]];
+  V.CHRONO = { limite: 0.5, croisements: [0.22, 0.58, 0.83] };
+  V.lumiere = function (t) {
+    for (var i = 0; i < LUM_PTS.length - 1; i++) {
+      var a = LUM_PTS[i], b = LUM_PTS[i + 1];
+      if (t <= b[0]) { var u = (t - a[0]) / (b[0] - a[0]); var w = (1 - Math.cos(Math.PI * u)) / 2; return a[1] + (b[1] - a[1]) * w; }
+    }
+    return LUM_PTS[LUM_PTS.length - 1][1];
+  };
+  V.presence = function (t) { for (var i = 0; i < PRES.length; i++) if (t >= PRES[i][0] && t < PRES[i][1]) return PRES[i][2]; return 0; };
+  V.nuit = function (t) { return V.lumiere(t) < V.CHRONO.limite; };
+  V.chrono = function (o) {
+    var X0 = 110, X1 = 980, W = X1 - X0;
+    function x(t) { return X0 + t * W; }
+    var s = '<svg class="chrono" viewBox="0 0 1000 600" role="img" aria-label="Chronogramme : luminosité, présence et lampe en fonction du temps">';
+    function axe(y0, titre) {
+      return '<path d="M' + X0 + " " + (y0 + 140) + "H" + (X1 + 10) + '" stroke="#111827" stroke-width="2.5" marker-end="url(#chA)"/>'
+        + '<path d="M' + X0 + " " + (y0 + 140) + "V" + (y0 + 4) + '" stroke="#111827" stroke-width="2.5" marker-end="url(#chA)"/>'
+        + '<text x="' + (X1 + 8) + '" y="' + (y0 + 166) + '" font-size="18" font-style="italic" text-anchor="end">Temps</text>'
+        + '<text x="6" y="' + (y0 + 16) + '" font-size="18" font-weight="700" font-style="italic">' + titre + "</text>";
+    }
+    s += '<defs><marker id="chA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#111827"/></marker></defs>';
+    /* luminosité */
+    s += axe(0, "Luminosité") + soleil(18, 26, 0.8) + lune(16, 88, 0.62);
+    var yLim = 140 - 0.5 * 120, pts = [];
+    for (var i = 0; i <= 200; i++) { var t = i / 200; pts.push(x(t).toFixed(1) + "," + (140 - V.lumiere(t) * 120).toFixed(1)); }
+    s += '<line x1="' + X0 + '" y1="' + yLim + '" x2="' + X1 + '" y2="' + yLim + '" stroke="#111827" stroke-dasharray="5 5"/>'
+      + '<text x="' + (X1 - 6) + '" y="' + (yLim - 8) + '" font-size="16" font-style="italic" font-weight="700" text-anchor="end">Valeur limite</text>'
+      + '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#5B8C2A" stroke-width="3.5"/>';
+    V.CHRONO.croisements.forEach(function (t) { s += '<line x1="' + x(t) + '" y1="20" x2="' + x(t) + '" y2="560" stroke="#111827" stroke-dasharray="3 5" stroke-width="1.5"/>'; });
+    /* présence */
+    var y1 = 200;
+    s += axe(y1, "Présence") + bonhomme(26, y1 + 50, 1);
+    s += '<text x="' + (X0 - 10) + '" y="' + (y1 + 50) + '" font-size="17" text-anchor="end">1</text><text x="' + (X0 - 10) + '" y="' + (y1 + 140) + '" font-size="17" text-anchor="end">0</text>'
+      + '<line x1="' + X0 + '" y1="' + (y1 + 44) + '" x2="' + X1 + '" y2="' + (y1 + 44) + '" stroke="#111827" stroke-dasharray="3 5"/>';
+    var d = "";
+    PRES.forEach(function (p, k) { var yy = p[2] ? y1 + 44 : y1 + 138; d += (k ? "L" : "M") + x(p[0]) + " " + yy + "L" + x(Math.min(p[1], 1)) + " " + yy; });
+    s += '<path d="' + d + '" fill="none" stroke="#5B8C2A" stroke-width="3.5"/>';
+    PRES.forEach(function (p) { if (p[0] > 0) s += '<line x1="' + x(p[0]) + '" y1="' + (y1 + 140) + '" x2="' + x(p[0]) + '" y2="560" stroke="#94A3B8" stroke-dasharray="2 5"/>'; });
+    /* lampe : dessinée seulement quand la question est réussie (sinon elle donnerait la réponse) */
+    var y2 = 400;
+    s += axe(y2, "Lampe") + '<g transform="translate(20 ' + (y2 + 40) + ')"><path d="M18 4a14 14 0 0 0-8 25v6h16v-6a14 14 0 0 0-8-25z" fill="' + (o.lampe ? "#FFD666" : "#E5E7EB") + '" stroke="#111827" stroke-width="2.5"/><path d="M12 40h12" stroke="#111827" stroke-width="2.5"/></g>'
+      + '<text x="' + (X0 - 10) + '" y="' + (y2 + 50) + '" font-size="17" text-anchor="end">1</text><text x="' + (X0 - 10) + '" y="' + (y2 + 140) + '" font-size="17" text-anchor="end">0</text>'
+      + '<line x1="' + X0 + '" y1="' + (y2 + 44) + '" x2="' + X1 + '" y2="' + (y2 + 44) + '" stroke="#111827" stroke-dasharray="3 5"/>';
+    if (o.lampe) {
+      var dl = "", prec = null;
+      for (var k = 0; k <= 400; k++) {
+        var tt = k / 400, on = V.nuit(tt) && V.presence(tt) === 1, yy = on ? y2 + 44 : y2 + 138;
+        dl += (k ? "L" : "M") + x(tt).toFixed(1) + " " + (prec === null ? yy : prec) + (prec !== null && prec !== yy ? "L" + x(tt).toFixed(1) + " " + yy : "");
+        prec = yy;
+      }
+      s += '<path d="' + dl + '" fill="none" stroke="#C9302C" stroke-width="3.5"/>';
+    }
+    /* curseur temporel */
+    s += '<g class="chrono-curseur" transform="translate(' + x(o.t || 0) + ' 0)"><line x1="0" y1="8" x2="0" y2="572" stroke="#E0A100" stroke-width="4"/><circle cx="0" cy="8" r="7" fill="#E0A100"/></g>';
+    return s + "</svg>";
+  };
+
+  /* ── Logigramme (question 3.4), d'après la fiche, page 5 ─────────────── */
+  V.logigramme = function (o) {
+    function fo(x, y, w, h, id) { return '<foreignObject x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"><div class="fo">' + (o.cases ? o.cases(id) : "") + "</div></foreignObject>"; }
+    function los(cx, cy) { return '<path d="M' + cx + " " + (cy - 62) + "L" + (cx + 150) + " " + cy + "L" + cx + " " + (cy + 62) + "L" + (cx - 150) + " " + cy + 'Z" fill="#fff" stroke="#111827" stroke-width="2.5"/>'; }
+    function f(dd) { return '<path d="' + dd + '" fill="none" stroke="#111827" stroke-width="2.5" marker-end="url(#lgF)"/>'; }
+    var s = '<svg class="logigramme" viewBox="0 0 760 760" role="img" aria-label="Logigramme : Début, un premier losange, un second losange, un rectangle sous les deux réponses Oui, un rectangle pour les branches Non, puis retour au début">'
+      + '<defs><marker id="lgF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#111827"/></marker></defs>'
+      + '<ellipse cx="250" cy="44" rx="78" ry="32" fill="#fff" stroke="#111827" stroke-width="2.5"/><text x="250" y="52" text-anchor="middle" font-size="22">Début</text>'
+      + f("M250 76V178") + '<path d="M30 724V120H250" fill="none" stroke="#111827" stroke-width="2.5" marker-end="url(#lgF)"/>'
+      + los(250, 240) + fo(140, 212, 220, 56, "l1")
+      + '<text x="410" y="200" font-size="21" font-style="italic">Non</text><circle cx="412" cy="240" r="9" fill="#fff" stroke="#111827" stroke-width="2.5"/>'
+      + '<path d="M421 240H600V580" fill="none" stroke="#111827" stroke-width="2.5"/>'
+      + f("M250 302V378") + '<text x="262" y="336" font-size="21" font-style="italic">Oui</text>'
+      + los(250, 440) + fo(140, 412, 220, 56, "l2")
+      + '<text x="410" y="400" font-size="21" font-style="italic">Non</text><circle cx="412" cy="440" r="9" fill="#fff" stroke="#111827" stroke-width="2.5"/>'
+      + '<path d="M421 440H600" fill="none" stroke="#111827" stroke-width="2.5"/>'
+      + f("M250 502V578") + '<text x="262" y="536" font-size="21" font-style="italic">Oui</text>'
+      + '<rect x="120" y="580" width="260" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(132, 604, 236, 56, "oui")
+      + '<rect x="480" y="580" width="250" height="104" fill="#fff" stroke="#111827" stroke-width="2.5"/>' + fo(492, 604, 226, 56, "non")
+      + f("M250 684V722") + f("M605 684V722") + '<path d="M30 724H605" fill="none" stroke="#111827" stroke-width="2.5"/>'
+      + "</svg>";
+    return s;
+  };
+
+  /* ── Shield Grove et ses modules (question 3.5), d'après la fiche ──────
+     o.port(nom) → HTML d'un port cliquable (ou rien). */
+  V.shield = function (o) {
+    function prise(x, y, nom, vertical) {
+      var clic = o.port ? o.port(nom) : "";
+      var r = vertical ? '<rect x="' + x + '" y="' + y + '" width="40" height="52" rx="4" fill="#F4F4F2" stroke="#9CA3AF"/>' : '<rect x="' + x + '" y="' + y + '" width="40" height="52" rx="4" fill="#F4F4F2" stroke="#9CA3AF"/>';
+      return r + '<text x="' + (x + 50) + '" y="' + (y + 32) + '" font-size="14" fill="#fff" font-weight="700" transform="rotate(-90 ' + (x + 50) + " " + (y + 32) + ')">' + nom + "</text>"
+        + (clic ? '<foreignObject x="' + (x - 6) + '" y="' + (y - 4) + '" width="74" height="60"><div class="fo fo-port">' + clic + "</div></foreignObject>" : "");
+    }
+    var s = '<svg class="shield" viewBox="0 0 640 430" role="img" aria-label="Shield Grove : le module LED est relié à la prise D3, le détecteur de mouvement à la prise D2, le capteur de luminosité à la prise A0">'
+      + '<defs><marker id="shF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#111827"/></marker></defs>'
+      + '<path d="M150 150H600V410H150Z" fill="#3F4448" stroke="#1F2326" stroke-width="3"/>'
+      + '<rect x="230" y="140" width="330" height="12" fill="#2E6FD8"/><rect x="230" y="398" width="330" height="12" fill="#2E6FD8"/>';
+    ["D4", "D3", "D2", "UART"].forEach(function (n, i) { s += prise(230 + i * 82, 170, n); });
+    ["D8", "D7", "D6", "D5"].forEach(function (n, i) { s += prise(230 + i * 82, 250, n); });
+    ["I2C", "I2C", "I2C", "I2C"].forEach(function (n, i) { s += prise(230 + i * 82, 330, n); });
+    ["A3", "A2", "A1", "A0"].forEach(function (n, i) {
+      var cliquable = o.port && (n === "A1" || n === "A0") && o.port(n);
+      s += '<rect x="158" y="' + (168 + i * 58) + '" width="44" height="40" rx="4" fill="#F4F4F2" stroke="#9CA3AF"/>'
+        + (cliquable ? "" : '<text x="210" y="' + (194 + i * 58) + '" font-size="14" fill="#fff" font-weight="700">' + n + "</text>");
+    });
+    if (o.port) ["A1", "A0"].forEach(function (n) { var i = n === "A1" ? 2 : 3; s += '<foreignObject x="152" y="' + (162 + i * 58) + '" width="84" height="52"><div class="fo fo-port">' + o.port(n) + "</div></foreignObject>"; });
+    /* cercles verts et modules, comme sur la fiche */
+    s += '<circle cx="332" cy="196" r="32" fill="none" stroke="#7BC043" stroke-width="5"/><circle cx="414" cy="196" r="32" fill="none" stroke="#7BC043" stroke-width="5"/><circle cx="180" cy="362" r="30" fill="none" stroke="#7BC043" stroke-width="5"/>'
+      + '<g transform="translate(206 18)"><rect width="92" height="62" rx="6" fill="#2563EB"/><circle cx="30" cy="24" r="13" fill="#E11D48"/><rect x="56" y="22" width="24" height="22" rx="3" fill="#F59E0B"/><text x="46" y="78" font-size="12" text-anchor="middle" fill="#111827">LED</text></g>'
+      + '<path d="M270 84L322 160" stroke="#111827" stroke-width="3" marker-end="url(#shF)"/>'
+      + '<g transform="translate(470 10)"><rect width="110" height="62" rx="6" fill="#2563EB"/><circle cx="40" cy="32" r="18" fill="#F1F5F9"/><text x="55" y="80" font-size="12" text-anchor="middle" fill="#111827">Détecteur de mouvement</text></g>'
+      + '<path d="M486 76L424 160" stroke="#111827" stroke-width="3" marker-end="url(#shF)"/>'
+      + '<g transform="translate(18 300)"><rect width="92" height="58" rx="6" fill="#2563EB"/><rect x="16" y="20" width="22" height="18" fill="#111827"/><circle cx="66" cy="22" r="9" fill="#F8FAFC"/><text x="46" y="74" font-size="11" text-anchor="middle" fill="#111827">Capteur de</text><text x="46" y="87" font-size="11" text-anchor="middle" fill="#111827">luminosité</text></g>'
+      + '<path d="M110 336L146 356" stroke="#111827" stroke-width="3" marker-end="url(#shF)"/>';
+    return s + "</svg>";
+  };
+
   R.ECL_VUES = V;
 })(window);
