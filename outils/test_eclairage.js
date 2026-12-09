@@ -172,6 +172,103 @@ test("empreintes générées : aucune paire « case : réponse » ni ligne de r�
   });
 });
 
+/* ── Parcours et remédiation ───────────────────────────────────────────── */
+const IDS = ["1.1", "1.2a", "2.1", "2.3", "3.1"];
+const CFG = { seuilBis: 2 };
+const NOTIONS = { "2.3": "capteur-actionneur" };
+function etatNeuf() { return ECL.nouvelEtat({ prenoms: "Léa et Tom", binome: "Tom", classe: "5A" }, IDS); }
+function reussir(etat, id) { ECL.noterEssai(etat, id, true, [], CFG, NOTIONS[id]); ECL.recopier(etat, IDS, id); }
+
+test("parcours : seule la première étape est ouverte au départ ; une étape s'ouvre quand la précédente est recopiée", () => {
+  const e = etatNeuf();
+  assert.strictEqual(e.courant, "1.1");
+  assert.strictEqual(ECL.ouverte(e, IDS, "1.1", null), true);
+  assert.strictEqual(ECL.ouverte(e, IDS, "1.2a", null), false);
+  ECL.noterEssai(e, "1.1", true, [], CFG);
+  assert.strictEqual(ECL.ouverte(e, IDS, "1.2a", null), false, "validée mais pas recopiée");
+  ECL.recopier(e, IDS, "1.1");
+  assert.strictEqual(ECL.ouverte(e, IDS, "1.2a", null), true);
+  assert.strictEqual(e.courant, "1.2a");
+});
+
+test("parcours : on ne recopie pas une étape non validée", () => {
+  const e = etatNeuf();
+  ECL.recopier(e, IDS, "1.1");
+  assert.strictEqual(e.courant, "1.1");
+  assert.strictEqual(ECL.ouverte(e, IDS, "1.2a", null), false);
+});
+
+test("parcours : le plafond ferme les parties suivantes", () => {
+  const e = etatNeuf();
+  ["1.1", "1.2a", "2.1", "2.3"].forEach((id) => reussir(e, id));
+  assert.strictEqual(ECL.ouverte(e, IDS, "3.1", 2), false);
+  assert.strictEqual(ECL.ouverte(e, IDS, "3.1", 3), true);
+  assert.strictEqual(ECL.ouverte(e, IDS, "3.1", null), true);
+});
+
+test("remédiation : 2 échecs proposent le parcours bis ; après le bis, aide 2 ; l'échec suivant appelle le professeur avec l'aide 3", () => {
+  const e = etatNeuf();
+  ["1.1", "1.2a", "2.1"].forEach((id) => reussir(e, id));
+  assert.strictEqual(ECL.noterEssai(e, "2.3", false, ["capteur-actionneur"], CFG, "capteur-actionneur").proposerBis, false);
+  const r2 = ECL.noterEssai(e, "2.3", false, [], CFG, "capteur-actionneur");
+  assert.strictEqual(r2.proposerBis, true);
+  ECL.finirBis(e, "2.3", "capteur-actionneur");
+  assert.strictEqual(e.etapes["2.3"].aide, 2);
+  assert.deepStrictEqual(Object.keys(e.fragiles), ["capteur-actionneur"]);
+  const r3 = ECL.noterEssai(e, "2.3", false, [], CFG, "capteur-actionneur");
+  assert.strictEqual(r3.appel, true);
+  assert.strictEqual(e.etapes["2.3"].aide, 3);
+  assert.strictEqual(ECL.resume(e, IDS).appelEnCours, "2.3");
+  ECL.noterEssai(e, "2.3", true, [], CFG, "capteur-actionneur");
+  assert.strictEqual(ECL.resume(e, IDS).appelEnCours, "", "l'appel cesse quand l'étape est réussie");
+  assert.deepStrictEqual(ECL.resume(e, IDS).appels, ["2.3"], "mais reste dans l'historique");
+});
+
+test("remédiation sans notion : aide 1 au 2e échec, 2 au 3e, appel et aide 3 au 4e", () => {
+  const e = etatNeuf();
+  const aides = [1, 2, 3, 4].map(() => { ECL.noterEssai(e, "1.1", false, [], CFG); return e.etapes["1.1"].aide; });
+  assert.deepStrictEqual(aides, [0, 1, 2, 3]);
+  assert.strictEqual(e.etapes["1.1"].appel, true);
+});
+
+test("remédiation : le parcours bis se demande à tout moment (« Je veux m'entraîner d'abord »)", () => {
+  const e = etatNeuf();
+  ECL.demanderBis(e, "2.3");
+  assert.strictEqual(e.etapes["2.3"].bis, "propose");
+});
+
+test("une étape réussie ne compte plus d'essais (double appui)", () => {
+  const e = etatNeuf();
+  ECL.noterEssai(e, "1.1", true, [], CFG);
+  ECL.noterEssai(e, "1.1", false, [], CFG);
+  assert.strictEqual(e.etapes["1.1"].essais, 1);
+  assert.strictEqual(e.etapes["1.1"].ok, true);
+});
+
+test("résumé : étape atteinte, validées, essais, binôme, mode adapté ; aller-retour par fields", () => {
+  const e = etatNeuf();
+  reussir(e, "1.1"); ECL.noterEssai(e, "1.2a", false, ["veille"], CFG);
+  e.adapte = true; e.etapes["1.1"].libre = "=== ma réponse";
+  const r = ECL.resume(e, IDS);
+  assert.strictEqual(r.etape, "1.2a"); assert.strictEqual(r.partie, 1);
+  assert.strictEqual(r.valides, 1); assert.strictEqual(r.total, 5);
+  assert.deepStrictEqual(r.essais, { "1.1": 1, "1.2a": 1 });
+  assert.strictEqual(r.binome, "Tom"); assert.strictEqual(r.adapte, 1);
+  const f = ECL.versFields(e, IDS);
+  assert.deepStrictEqual(ECL.depuisFields(f), r);
+  assert.deepStrictEqual(JSON.parse(f._libre), { "1.1": "=== ma réponse" });
+  assert.strictEqual(ECL.depuisFields({}), null);
+  assert.strictEqual(ECL.depuisFields({ _av: "{cassé" }), null);
+});
+
+test("plusAvance : une copie locale moins avancée que la copie distante ne part pas", () => {
+  assert.strictEqual(ECL.plusAvance({ valides: 5, maj: 9 }, { valides: 8, maj: 1 }), false);
+  assert.strictEqual(ECL.plusAvance({ valides: 8, maj: 9 }, { valides: 8, maj: 1 }), true);
+  assert.strictEqual(ECL.plusAvance({ valides: 9, maj: 1 }, { valides: 8, maj: 9 }), true);
+  assert.strictEqual(ECL.plusAvance({ valides: 8, maj: 1 }, { valides: 8, maj: 9 }), false);
+  assert.strictEqual(ECL.plusAvance({ valides: 1, maj: 1 }, null), true);
+});
+
 /* ── Exécution ─────────────────────────────────────────────────────────── */
 (async () => {
   let ok = 0, ko = 0;
