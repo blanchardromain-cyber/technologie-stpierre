@@ -102,6 +102,76 @@ test("optionsReduites garde la bonne option : 3 choix au niveau 2, 2 au niveau 3
   assert.deepStrictEqual(n3, await ECL.optionsReduites(DEF_GROUPE, emp, 3), "ordre stable");
 });
 
+/* ── Contenu, clé hors dépôt, empreintes générées ──────────────────────── */
+const fs = require("fs");
+const DOSSIER = path.join(__dirname, "..", "Niveau 5", "Scénariser un éclairage");
+const CONTENU = require(path.join(DOSSIER, "eclairage_contenu.js"));
+/* La clé vit dans la copie principale (hors dépôt) ; chemin surchargeable. */
+const CHEMIN_CLE = process.env.ECLAIRAGE_CLE ||
+  path.join(__dirname, "..", "..", "Site Techno", "Niveau 5", "Scénariser un éclairage", "eclairage.cles.json");
+const CLE = fs.existsSync(CHEMIN_CLE) ? JSON.parse(fs.readFileSync(CHEMIN_CLE, "utf8")) : null;
+const CHEMIN_EMP = path.join(DOSSIER, "eclairage_empreintes.js");
+
+test("contenu : chaque étape a un identifiant unique, une partie, une page de fiche et un type", () => {
+  const ids = CONTENU.etapes.map((e) => e.id);
+  assert.strictEqual(new Set(ids).size, ids.length);
+  CONTENU.etapes.forEach((e) => {
+    assert.ok(e.partie >= 1 && e.partie <= 4, e.id);
+    assert.ok(e.page >= 1 && e.page <= 6, e.id);
+    assert.ok(e.type && e.titre && e.consigne, e.id);
+  });
+});
+
+test("contenu : aucune réponse attendue (pas de champ rep, juste, reponse, correct)", () => {
+  const txt = JSON.stringify(CONTENU);
+  ["\"rep\"", "\"juste\"", "\"reponse\"", "\"correct\"", "\"bonne\""].forEach((k) => assert.ok(!txt.includes(k), k));
+});
+
+test("contenu : chaque code d'erreur de la clé a son message, chaque notion de remédiation son parcours bis", () => {
+  if (!CLE) return console.log("       (clé absente : test sauté)");
+  Object.keys(CLE).filter((id) => id[0] !== "_").forEach((id) => (CLE[id].erreurs || []).forEach((er) => assert.ok(CONTENU.messages[er.code], id + " → " + er.code)));
+  CONTENU.etapes.forEach((e) => { if (e.notion) assert.ok(CONTENU.bis[e.notion] && CONTENU.bis[e.notion].length >= 2, e.id + " → " + e.notion); });
+});
+
+test("contenu : les parcours bis sont cohérents (chaque élément range dans une colonne existante)", () => {
+  Object.keys(CONTENU.bis).forEach((n) => CONTENU.bis[n].forEach((ex, i) => {
+    const cols = ex.colonnes.map((c) => c.id);
+    ex.items.forEach((it) => assert.ok(cols.includes(it.va), n + "#" + i + " : " + it.texte));
+  }));
+});
+
+test("clé : la réponse de référence de chaque étape définie passe la vérification des empreintes générées", async () => {
+  if (!CLE) return console.log("       (clé absente : test sauté)");
+  global.window = {}; delete require.cache[CHEMIN_EMP]; require(CHEMIN_EMP);
+  const EMP = global.window.ECL_EMPREINTES;
+  for (const def of CONTENU.etapes) {
+    if (!def.cases && !def.ensemble) continue;
+    assert.ok(CLE[def.id], "clé manquante : " + def.id);
+    assert.ok(EMP[def.id], "empreinte manquante : " + def.id + " (relancer node outils/empreintes_eclairage.js)");
+    const r = await ECL.verifier(def, CLE[def.id].rep, EMP[def.id]);
+    assert.ok(r.ok, def.id + " : " + r.fausses.join(","));
+    for (const er of CLE[def.id].erreurs || []) {
+      const rep = Object.assign({}, CLE[def.id].rep, er.cases || {});
+      if (er.lignes) rep.lignes = er.lignes.concat(CLE[def.id].rep.lignes.slice(er.lignes.length));
+      const f = await ECL.verifier(def, rep, EMP[def.id]);
+      assert.ok(!f.ok && f.codes.includes(er.code), def.id + " erreur " + er.code);
+    }
+  }
+});
+
+test("empreintes générées : aucune paire « case : réponse » ni ligne de réponse en clair", () => {
+  if (!CLE || !fs.existsSync(CHEMIN_EMP)) return console.log("       (clé ou empreintes absentes : test sauté)");
+  const txt = fs.readFileSync(CHEMIN_EMP, "utf8").toLowerCase().replace(/\s/g, "");
+  Object.keys(CLE).filter((id) => id[0] !== "_").forEach((id) => {
+    const r = CLE[id].rep;
+    if (r.lignes) r.lignes.forEach((l) => assert.ok(!txt.includes(JSON.stringify(ECL.normaliser(l))), id + " : " + l));
+    else Object.keys(r).forEach((k) => {
+      const v = ECL.normaliser(r[k]);
+      [`"${k}":"${v}"`, `${k}=${v}`].forEach((m) => assert.ok(!txt.includes(m), id + " : " + m));
+    });
+  });
+});
+
 /* ── Exécution ─────────────────────────────────────────────────────────── */
 (async () => {
   let ok = 0, ko = 0;
