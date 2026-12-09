@@ -236,7 +236,12 @@ envoyer, vider le stockage local, relire depuis le classeur, afficher.
   Après toute modification d'une réponse ou d'une case : `node outils/empreintes_eclairage.js
   "<…>/eclairage.cles.json"` (clé hors dépôt), puis les tests. Codes de classe (accès sans compte
   par lien direct) : `outils/codes_classes_eclairage.py`. Câblage : `outils/cabler_eclairage5e.py`
-  (gabarits `outils/cablage_eclairage5e/`). Professeur : page « 📊 Suivi éclairage 5e » (vue
+  (gabarits `outils/cablage_eclairage5e/`). Le bloc JS d'`index.html` est la copie de
+  `outils/cablage_eclairage5e/bloc.js` : modifier le gabarit, puis `python
+  outils/cablage_eclairage5e/maj_bloc.py` (refuse d'écrire si les deux ont divergé), et committer
+  les deux. Appels des binômes : bannière + son (`ecl5VeillerAppels`, interrupteur « Son des
+  appels » par poste), lancés après chaque synchronisation (`refreshProf` → `ecl5ApresSynchro`) ;
+  seuls les appels apparus depuis l'ouverture sonnent. Professeur : page « 📊 Suivi éclairage 5e » (vue
   triable, plafond et pause par classe, mode adapté imposé) ; serveur : `PATCH-BACKEND-REGLAGES.md`
   (action `capsule_reglages`). Ajouter une étape : contenu + clé + empreintes ; ouvrir à une autre
   classe : un code de classe de plus. Banc Playwright hors dépôt (`recette/` du dossier source).
