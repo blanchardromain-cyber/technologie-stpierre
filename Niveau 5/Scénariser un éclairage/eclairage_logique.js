@@ -19,6 +19,9 @@
       .replace(/\s+/g, " ").trim().toLowerCase();
   };
 
+  /* Une option s'écrit « texte » ou {v: valeur enregistrée, t: texte affiché}. */
+  ECL.valeur = function (o) { return o && typeof o === "object" ? o.v : o; };
+
   /* Forme canonique d'une réponse.
      - cases : {id: valeur} ; un groupe commutatif ["c1","c2"] devient la case
        virtuelle "c1+c2" dont les valeurs sont triées (l'ordre n'y compte pas).
@@ -122,7 +125,7 @@
     var nLeurres = niveau >= 3 ? 1 : 2, membres = {}, res = {};
     (def.groupes || []).forEach(function (g) { g.forEach(function (id) { membres[id] = g; }); });
     var parCase = {};
-    (def.cases || []).forEach(function (c) { parCase[c.id] = c.options || []; });
+    (def.cases || []).forEach(function (c) { parCase[c.id] = (c.options || []).map(ECL.valeur); });
     var travaux = [];
     var faits = {};
     (def.cases || []).forEach(function (c) {
