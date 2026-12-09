@@ -158,6 +158,95 @@
     return options.filter(function (o) { return bonnes.indexOf(o) >= 0 || leurres.indexOf(o) >= 0; });
   }
 
+  /* ── Parcours ──────────────────────────────────────────────────────────
+     Une étape s'ouvre quand la précédente est validée ET recopiée sur la fiche.
+     ids : ordre des étapes (ECL_CONTENU.etapes), plafond : dernière partie ouverte. */
+  ECL.partieDe = function (id) { return parseInt(String(id), 10) || 0; };
+  ECL.nouvelEtat = function (ident, ids) {
+    return { v: 1, ident: ident || {}, courant: ids[0], etapes: {}, fragiles: {}, appels: [], adapte: false, fini: false, maj: 0 };
+  };
+  ECL.etapeDe = function (etat, id) {
+    return etat.etapes[id] || (etat.etapes[id] = { essais: 0, echecs: 0, ok: false, aide: 0, bis: "", appel: false, recopie: false, rep: {}, libre: "" });
+  };
+  ECL.ouverte = function (etat, ids, id, plafond) {
+    var i = ids.indexOf(id);
+    if (i < 0) return false;
+    if (plafond != null && ECL.partieDe(id) > plafond) return false;
+    if (i === 0) return true;
+    var prec = etat.etapes[ids[i - 1]];
+    return !!(prec && prec.ok && prec.recopie);
+  };
+  /* Échafaudage : sans parcours bis, aide 1 au 2e échec, 2 au 3e, appel + aide 3 au 4e.
+     Avec une notion : bis proposé au seuil ; au retour du bis, aide 2 ; l'échec
+     suivant appelle le professeur et donne l'aide 3 (deux choix par case). */
+  ECL.noterEssai = function (etat, id, ok, codes, cfg, notion) {
+    var e = ECL.etapeDe(etat, id), r = { proposerBis: false, appel: false, aide: e.aide };
+    if (e.ok) return r;
+    e.essais++;
+    if (ok) { e.ok = true; e.appel = false; return r; }
+    e.echecs++;
+    var seuil = (cfg && cfg.seuilBis) || 2;
+    if (e.bis === "fait") {
+      e.aide = 3; e.appel = true;
+    } else {
+      if (notion && !e.bis && e.echecs >= seuil) { e.bis = "propose"; r.proposerBis = true; }
+      e.aide = Math.min(3, Math.max(e.aide, e.echecs - seuil + 1));
+      if (e.aide >= 3) e.appel = true;
+    }
+    if (e.appel && etat.appels.indexOf(id) < 0) etat.appels.push(id);
+    r.appel = e.appel; r.aide = e.aide;
+    return r;
+  };
+  ECL.demanderBis = function (etat, id) { var e = ECL.etapeDe(etat, id); if (e.bis !== "fait") e.bis = "propose"; };
+  ECL.finirBis = function (etat, id, notion) {
+    var e = ECL.etapeDe(etat, id);
+    e.bis = "fait"; e.aide = Math.max(e.aide, 2);
+    if (notion) etat.fragiles[notion] = 1;
+  };
+  ECL.recopier = function (etat, ids, id) {
+    var e = etat.etapes[id];
+    if (!e || !e.ok) return false;
+    e.recopie = true;
+    var i = ids.indexOf(id);
+    if (i === ids.length - 1) etat.fini = true; else if (etat.courant === id) etat.courant = ids[i + 1];
+    return true;
+  };
+
+  /* ── Résumé envoyé au professeur (fields._av) ─────────────────────────── */
+  ECL.resume = function (etat, ids) {
+    var essais = {}, bis = [], valides = 0, appelEnCours = "";
+    ids.forEach(function (id) {
+      var e = etat.etapes[id];
+      if (!e) return;
+      if (e.essais) essais[id] = e.essais;
+      if (e.ok) valides++;
+      if (e.bis === "fait") bis.push(id);
+      if (e.appel && !e.ok) appelEnCours = id;
+    });
+    var ident = etat.ident || {};
+    return {
+      v: 1, etape: etat.courant, partie: ECL.partieDe(etat.courant), valides: valides, total: ids.length,
+      essais: essais, bis: bis, fragiles: Object.keys(etat.fragiles || {}), appels: (etat.appels || []).slice(),
+      appelEnCours: appelEnCours, adapte: etat.adapte ? 1 : 0, impose: etat.impose ? 1 : 0,
+      prenoms: ident.prenoms || "", binome: ident.binome || "", fini: etat.fini ? 1 : 0, maj: etat.maj || 0
+    };
+  };
+  ECL.versFields = function (etat, ids) {
+    var libres = {};
+    ids.forEach(function (id) { var e = etat.etapes[id]; if (e && e.libre) libres[id] = e.libre; });
+    return { _av: JSON.stringify(ECL.resume(etat, ids)), _libre: JSON.stringify(libres) };
+  };
+  ECL.depuisFields = function (f) {
+    try { var r = f && f._av ? JSON.parse(f._av) : null; return r && r.v ? r : null; } catch (e) { return null; }
+  };
+  /* La copie locale peut partir si elle n'est pas moins avancée que la distante
+     (à avancement égal : si elle est plus récente). */
+  ECL.plusAvance = function (local, distant) {
+    if (!distant) return true;
+    if (local.valides !== distant.valides) return local.valides > distant.valides;
+    return (local.maj || 0) >= (distant.maj || 0);
+  };
+
   if (typeof module === "object" && module.exports) module.exports = ECL;
   else racine.ECL = ECL;
 })(typeof window !== "undefined" ? window : globalThis);
