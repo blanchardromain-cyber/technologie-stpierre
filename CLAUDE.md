@@ -268,7 +268,10 @@ même dans un commentaire ou un exemple.**
   `doLogin` compare l'empreinte de la saisie.
 - **Codes d'accès** : un `code:"#…"` de `SEQUENCES_DEF` (et `DC_CODES_ANCIENS`) est
   une empreinte ; `codeCorrect()` compare. Un code sans `#` vient du modal « Codes
-  d'accès » du professeur, rangé sur son seul navigateur.
+  d'accès » du professeur, rangé sur son seul navigateur. **Nouvelle tuile à code :
+  `python outils/coffre.py code --id <id>`**, qui écrit l'empreinte ET range le code dans le
+  coffre. Un script qui n'écrit que l'empreinte verrouille la tuile mais laisse le panneau
+  « Codes d'accès » vide (vécu avec `eclairage5e`, 9 décembre 2026).
 - **Professeur** : pas de mot de passe dans `CFG`. `CFG.COFFRE` (AES-GCM, clé dérivée
   de son mot de passe, 600 000 itérations) contient les mots de passe et codes en
   clair ; il s'ouvre à la connexion professeur et se referme à la déconnexion.
