@@ -298,6 +298,80 @@
   .fo-port .chip.port{min-height:50px;width:100%;justify-content:center;padding:4px;font-size:17px;background:rgba(255,255,255,.92)}
   .broches .tab-fiche .slot{min-width:5em}
 
+  /* Partie 4 : blocs aux couleurs de Codecraft-PC */
+  .schema-cc{overflow-x:auto;padding:4px 2px 8px}
+  .cc{--cc-hat:#29B6F6;--cc-led:#E35D9B;--cc-serie:#13A89E;--cc-si:#7C8CA8;--cc-cond:#4CAF50;--cc-lum:#5C6BC0;--cc-ctrl:#6B7A90;
+    display:inline-flex;flex-direction:column;align-items:flex-start;font-size:14.5px;font-weight:600;color:#fff;min-width:min(100%,640px)}
+  .cc-chapeau{background:var(--cc-hat);border-radius:14px 14px 0 0;padding:8px 18px 6px;min-width:120px}
+  .cc-chapeau.mini{display:inline-block;border-radius:8px;padding:2px 10px;color:#fff;font-weight:700;font-size:13px}
+  .cc-corps{border-left:14px solid var(--cc-hat);padding:6px 0 6px 4px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px;border-bottom:12px solid var(--cc-hat);border-radius:0 0 8px 8px}
+  .cc-b{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 10px;border-radius:8px}
+  .cc-led{background:var(--cc-led)} .cc-serie{background:var(--cc-serie)} .cc-ctrl{background:var(--cc-ctrl)}
+  .cc-si{background:var(--cc-si);border-radius:8px;padding:6px 8px 0}
+  .cc-si-l{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 2px}
+  .cc-mot{font-weight:700}
+  .cc-cond{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;background:var(--cc-cond);padding:5px 10px;border-radius:24px}
+  .cc-hex{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;background:rgba(255,255,255,.18);padding:4px 8px;border-radius:20px}
+  .cc-r{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:18px}
+  .cc-pir{background:var(--cc-led)} .cc-lum{background:var(--cc-lum)}
+  .cc-ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,.9);color:#334155;font-size:13px}
+  .cc-dans{margin-left:18px;padding:4px 0}
+  .cc-si-fin{height:10px}
+  .cc .slot{min-width:4.2em;background:rgba(0,0,0,.22);color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:999px;padding:4px 12px}
+  .cc .slot.vide{background:#fff;color:#334155;border:2px dashed #334155}
+  .cc .slot.rempli{background:rgba(0,0,0,.25);color:#fff;border:2px solid #fff}
+  .cc .slot.faux{background:#FEE2E2;color:#7A2219;border:2.5px dashed #B03A2E}
+  .cc .slot-lu{background:rgba(0,0,0,.25);color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:999px;min-height:32px}
+  .essai-sim{margin-top:14px;border:2px solid var(--gb);border-radius:12px;padding:8px 12px}
+  .essai-sim summary{cursor:pointer;font-weight:700;color:var(--bl);min-height:36px}
+
+  /* Simulateur */
+  .sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 16px;margin-top:10px;align-items:start}
+  .sim-platine .platine{width:100%;height:auto;display:block}
+  .sim-ctrl{display:flex;flex-direction:column;gap:8px}
+  .sim-ctrl input[type=range]{min-height:44px;accent-color:#E0A100}
+  .sim-ctrl .case{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+  .sim-ctrl .case input{width:22px;height:22px}
+  .sim-val{font-variant-numeric:tabular-nums;font-weight:700;background:var(--gr);border-radius:10px;padding:8px 12px}
+  .sim-traceur,.sim-lg{grid-column:1/-1}
+  .sim-lg .logigramme{max-width:420px;margin:0 auto}
+  .sim-t{font-weight:700;color:var(--td);font-size:13.5px}
+  .traceur{width:100%;height:auto;display:block;border-radius:8px}
+  .leg{display:inline-block;width:18px;height:4px;vertical-align:middle;border-radius:2px}
+  .leg-b{background:#38BDF8} .leg-o{background:#FB923C}
+  .sim-console{grid-column:1/-1;font-variant-numeric:tabular-nums;background:#0F172A;color:#E2E8F0;border-radius:10px;padding:8px 12px;min-height:38px}
+  .sim-situations{grid-column:1/-1;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .sim-situations li{padding:8px 10px;border-radius:10px;border:2px dashed #CBD5E1}
+  .sim-situations li.vu{border:2px solid var(--vt);background:var(--vp)}
+  .lg-on{stroke:#E0A100!important;stroke-width:7!important}
+
+  /* Guide Codecraft, rotation, FAQ */
+  .guide{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .g-etape{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px;border:2px solid var(--gb);border-radius:12px}
+  .g-etape.ok{border-color:var(--vt);background:#F4FAF1}
+  .g-etape.verrou{opacity:.6;align-items:center}
+  .g-n{width:36px;height:36px;border-radius:50%;background:var(--nuit);color:#fff;display:grid;place-items:center;font-weight:700}
+  .g-etape.ok .g-n{background:var(--vt)}
+  .g-t{font-size:16px}
+  .g-q{margin:8px 0 6px}
+  .g-illus{margin:8px 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--td)}
+  .cc-bouton{display:inline-flex;align-items:center;padding:5px 12px;border-radius:8px;background:#EEF2F7;border:1px solid #CBD5E1;color:#1A202C;font-weight:600;font-size:13.5px}
+  .cc-bouton.go{background:#22C55E;color:#fff;border-color:#16A34A}.cc-bouton.ok{background:#DCFCE7;border-color:#16A34A}
+  .cc-bouton.port{background:#DBEAFE;border-color:#2563EB}.cc-bouton.barre{text-decoration:line-through;opacity:.7}
+  .faq dt{font-weight:700;margin-top:8px}
+  .faq dd{margin:2px 0 0 0;color:var(--td)}
+  .faq.mise{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--ambre-p);border:2px solid #E0A100}
+  .faq-tout{margin-top:12px;border:1px solid var(--gb);border-radius:12px;padding:8px 12px}
+  .faq-tout summary{cursor:pointer;font-weight:600;color:var(--bl);min-height:32px}
+  .rotation{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:#EEF4FB;border:2px solid var(--info)}
+  .rotation .bascules{margin-top:6px}
+  .attente{border:2px dashed var(--info);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .attente ol{margin:6px 0 4px 20px}
+  .attente .bouton{margin-top:12px}
+  .test-sur{margin-top:14px}
+  .tab-test td{min-width:90px}
+  @media (max-width:900px){.sim{grid-template-columns:1fr}.sim-situations{grid-template-columns:1fr}}
+
   /* À reporter sur ta fiche */
   .report{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;border:3px solid #E0A100;background:#FFFBEB;border-radius:14px;padding:16px;margin-top:16px}
   .report-mini .mini-page{width:120px}
