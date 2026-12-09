@@ -210,7 +210,7 @@
     for (var i = 0; i < c.options.length; i++) if (ECL.valeur(c.options[i]) === v) return c.options[i].t || c.options[i];
     return v;
   }
-  function estBascule(d, cid) { var c = caseDef(d, cid); return !!c && c.options.length === 2 && d.type !== "tri"; }
+  function estBascule(d, cid) { var c = caseDef(d, cid); return !!c && c.options.length === 2 && d.type !== "tri" && !d.pasDeBascule; }
   function repDe(id) { return ECL.etapeDe(etat, id).rep; }
   function lectureSeule(id) { return !!(etat.etapes[id] && etat.etapes[id].ok); }
 
@@ -267,11 +267,11 @@
         var cl = e && e.ok ? "ok" : ouverte ? "cours" : "verrou";
         if (e && e.bis && !e.ok) cl += " remed";
         if (e && e.appel && !e.ok) cl += " appel";
-        var lib = "Question " + d.question + (/[ab]$/.test(id) ? (id.slice(-1) === "a" ? " (début)" : " (suite)") : "");
+        var lib = "Question " + d.question + (/[a-d]$/.test(id) ? " " + id.slice(-1) : "");
         var etatTxt = e && e.ok ? "validée" : ouverte ? "en cours" : "verrouillée";
         h += '<li><button type="button" class="cp-e ' + cl + (id === VUE ? " vue" : "") + '" data-aller="' + id + '"' + (ouverte || (e && e.ok) ? "" : ' aria-disabled="true"')
           + ' aria-label="Partie ' + d.partie + ", " + lib + " : " + etatTxt + '"' + (id === VUE ? ' aria-current="step"' : "") + ">"
-          + '<span aria-hidden="true">' + (e && e.ok ? "✓" : d.question + (/[ab]$/.test(id) ? id.slice(-1) : "")) + "</span></button></li>";
+          + '<span aria-hidden="true">' + (e && e.ok ? "✓" : d.question + (/[a-d]$/.test(id) ? id.slice(-1) : "")) + "</span></button></li>";
       });
       h += "</ol></li>";
     });
@@ -294,10 +294,15 @@
       + "</div>";
     h += htmlMedia(d);
     if (e.appel && !fait) h += '<div class="appel" role="alert">' + V.picto("main", 28) + "<p><b>Appelle ton professeur</b> : il viendra voir avec vous. En attendant, il ne reste que deux choix par case.</p></div>";
-    h += BIS && BIS.id === d.id ? htmlBis() : '<div class="zone" id="zone">' + htmlZone(d, fait) + "</div>";
+    if (d.platine && !fait) h += htmlRotation(d, e);
+    if (d.platine && !fait && e.platine === "autre") h += htmlAttente(d);
+    else if (d.type === "guide") h += htmlGuide(d, e, fait);
+    else if (d.type === "simulateur") h += htmlSimulateur({ checklist: true, prog: programmeValide() });
+    else h += BIS && BIS.id === d.id ? htmlBis() : '<div class="zone" id="zone">' + htmlZone(d, fait) + "</div>";
     if (d.libre && !BIS) h += '<label class="libre"><span>' + V.t(d.libre) + '</span><textarea id="libre" data-f="libre" rows="3" maxlength="600">' + V.esc(e.libre || "") + "</textarea></label>";
-    if (!BIS) {
-      if (!fait) {
+    if (!BIS && !(d.platine && !fait && e.platine === "autre")) {
+      if (!fait && d.type !== "guide") {
+        if (d.vue === "test") h += htmlTestSur(e);
         h += '<div class="actions"><button type="button" class="bouton" id="btn-verifier" data-f="verifier">Vérifier</button>';
         if (d.notion && e.bis !== "fait") h += '<button type="button" class="bouton-2" id="btn-bis" data-f="bis">Je veux m\'entraîner d\'abord</button>';
         h += "</div>";
@@ -330,6 +335,11 @@
     if (d.vue === "cartes") return '<details class="rappel-schema" data-secondaire><summary>Revoir le schéma de la question 4 (pastilles ① à ⑤)</summary><div class="schema">'
       + V.chaines({ cases: function (cid) { return caseChaines(DEFS[cid.charAt(0) === "e" ? "2.4b" : "2.4a"], cid, true); } }) + "</div></details>"
       + banque + V.cartes({ cases: slot });
+    if (d.vue === "programme") return '<div class="schema-cc">' + V.programme({ cases: slot }) + "</div>"
+      + (lu ? "" : '<details class="essai-sim" id="essai-sim"' + (SIM.ouvert ? " open" : "") + '><summary>Essayer mon programme dans le simulateur</summary>'
+        + (programmeComplet(d) ? htmlSimulateur({ prog: ECL.programme(repDe(d.id)) }) : '<p class="aide">Complète toutes les cases du programme pour le lancer sur la platine virtuelle.</p>') + "</details>");
+    if (d.vue === "test") return '<table class="tab-fiche tab-test"><thead><tr><th scope="col">Présence</th><th scope="col">Luminosité</th><th scope="col">Jour/Nuit</th><th scope="col">Lampe</th></tr></thead><tbody>'
+      + d.lignesTest.map(function (l) { return "<tr><td>" + V.t(l[0]) + "</td><td>" + V.esc(l[1]) + "</td><td>" + slot(l[2]) + "</td><td>" + slot(l[3]) + "</td></tr>"; }).join("") + "</tbody></table>";
     if (d.vue === "frise") return '<div class="schema">' + V.frise({ cases: slot }) + "</div>";
     if (d.vue === "chrono") return htmlChrono(d, lu);
     if (d.vue === "logigramme") return '<div class="lg-cadre">' + (lu ? "" : htmlBanqueLogigramme(d)) + '<div class="lg-schema">' + V.logigramme({ cases: slot }) + "</div></div>";
@@ -343,6 +353,148 @@
     }).join("") + "</ul>";
     return banque + '<div class="grille-cases">' + d.cases.map(function (c) { return '<label class="gc"><span>' + V.t(c.t) + "</span>" + slot(c.id) + "</label>"; }).join("") + "</div>";
   }
+  /* — Partie 4 : guide Codecraft, rotation des binômes, simulateur — */
+  function programmeComplet(d) { var r = repDe(d.id); return d.cases.every(function (c) { return !!r[c.id]; }); }
+  function programmeValide() { var e = etat.etapes["4.1b"]; return e && e.ok ? ECL.programme(e.rep) : null; }
+  function htmlGuide(d, e, fait) {
+    var h = '<ol class="guide">', ouvert = true;
+    d.guide.forEach(function (gid, i) {
+      var g = C.guide[gid], v = e.rep[gid], choisi = null;
+      g.options.forEach(function (o) { if (o.v === v) choisi = o; });
+      var reussi = !!(choisi && choisi.ok);
+      if (!ouvert && !fait) { h += '<li class="g-etape verrou"><span class="g-n">' + (i + 1) + '</span><span class="g-t">' + V.t(g.titre) + "</span></li>"; return; }
+      h += '<li class="g-etape' + (reussi ? " ok" : "") + '"><span class="g-n">' + (reussi ? "✓" : i + 1) + '</span><div class="g-c"><h3 class="g-t">' + V.t(g.titre) + "</h3>"
+        + '<p data-consigne>' + V.t(g.texte) + "</p>" + htmlIllustration(gid)
+        + '<p class="g-q"><b>' + V.t(g.question) + '</b></p><span class="bascules g-opts" role="radiogroup" aria-label="' + V.esc(g.question) + '">'
+        + g.options.map(function (o, j) {
+          var sel = v === o.v;
+          return '<button type="button" role="radio" class="bascule" aria-checked="' + sel + '" tabindex="' + (sel || (!v && j === 0) ? 0 : -1) + '" data-guide="' + gid + '" data-v="' + o.v + '" data-f="g-' + gid + "-" + o.v + '"' + (fait ? " disabled" : "") + ">"
+            + '<span class="coche" aria-hidden="true">' + (sel ? "✓" : "") + "</span>" + V.t(o.t) + "</button>";
+        }).join("") + "</span>";
+      if (choisi && !choisi.ok && choisi.faq) h += htmlFaq([choisi.faq], true);
+      h += "</div></li>";
+      if (!reussi) ouvert = false;
+    });
+    h += "</ol>";
+    return h + '<details class="faq-tout"><summary>Dépannage : toutes les questions fréquentes</summary>' + htmlFaq(C.faq.map(function (f) { return f.id; })) + "</details>";
+  }
+  function htmlFaq(ids, mise) {
+    return '<dl class="faq' + (mise ? " mise" : "") + '">' + ids.map(function (id) {
+      var f = C.faq.filter(function (x) { return x.id === id; })[0];
+      return f ? "<dt>" + V.t(f.q) + "</dt><dd>" + V.t(f.r) + "</dd>" : "";
+    }).join("") + "</dl>";
+  }
+  /* Repères visuels de Codecraft : le libellé réel de l'élément à trouver. */
+  function htmlIllustration(gid) {
+    var b = function (t, cls) { return '<span class="cc-bouton ' + (cls || "") + '">' + V.t(t) + "</span>"; };
+    var m = {
+      ouvrir: b("Codecraft-PC", "logo"), langue: b("🌐 Français", "menu"), carte: b("Choisir un appareil") + " → " + b("Arduino Uno", "carte"),
+      port: b("Connecter l'appareil") + " → " + b("COM1", "barre") + b("COM4 ✓", "port"), reproduire: '<span class="cc-chapeau mini">setup</span> <span class="cc-chapeau mini">boucle</span>',
+      televerser: b("Téléverser", "go") + " → " + b("Téléchargement réussi", "ok"), traceur: b("Moniteur Série") + " → " + b("Traceur série")
+    };
+    return m[gid] ? '<p class="g-illus" aria-hidden="true">' + m[gid] + "</p>" : "";
+  }
+  function htmlRotation(d, e) {
+    var opts = [["nous", "Nous avons la platine"], ["autre", "L'autre binôme teste en ce moment"], ["panne", "La platine ne fonctionne pas"]];
+    return '<div class="rotation"><p><b>La platine est partagée entre deux binômes.</b> Qui l\'a en ce moment ?</p><span class="bascules" role="radiogroup" aria-label="Qui a la platine ?">'
+      + opts.map(function (o, j) {
+        var sel = e.platine === o[0];
+        return '<button type="button" role="radio" class="bascule" aria-checked="' + sel + '" tabindex="' + (sel || (!e.platine && j === 0) ? 0 : -1) + '" data-platine="' + o[0] + '" data-f="pl-' + o[0] + '">' + V.t(o[1]) + "</button>";
+      }).join("") + "</span>"
+      + (e.platine === "panne" ? '<p class="retour info">Préviens ton professeur. En attendant, le simulateur remplace la platine : ' + (d.type === "guide" ? '<button type="button" class="bouton-2" data-panne-suite data-f="panne-suite">Continuer avec le simulateur</button>' : "teste les situations sur la platine virtuelle, puis indique « simulateur » sous le tableau.") + "</p>" : "")
+      + (e.platine === "panne" && d.type !== "guide" ? htmlSimulateur({ prog: programmeValide() }) : "")
+      + "</div>";
+  }
+  function htmlAttente(d) {
+    return '<section class="attente" aria-labelledby="attente-t"><h3 id="attente-t">Pendant que l\'autre binôme teste</h3>'
+      + "<ol><li><b>Prédisez</b> le comportement : faites les quatre situations sur la platine virtuelle ci-dessous et notez ce que fait la lampe.</li>"
+      + "<li><b>Relisez</b> le dépannage : vous gagnerez du temps sur la vraie platine.</li><li><b>Vérifiez</b> que votre fiche est à jour (parties 1 à 3).</li></ol>"
+      + htmlSimulateur({ checklist: true, prog: programmeValide() })
+      + '<details class="faq-tout"><summary>Dépannage : questions fréquentes</summary>' + htmlFaq(C.faq.map(function (f) { return f.id; })) + "</details>"
+      + '<button type="button" class="bouton" data-tour data-f="tour">C\'est notre tour</button></section>';
+  }
+  function htmlTestSur(e) {
+    var opts = [["platine", "la platine"], ["simulateur", "le simulateur (platine indisponible)"]];
+    return '<div class="test-sur"><p><b>Nous avons fait le test sur :</b></p><span class="bascules" role="radiogroup" aria-label="Test fait sur">'
+      + opts.map(function (o, j) {
+        var sel = e.testSur === o[0];
+        return '<button type="button" role="radio" class="bascule" aria-checked="' + sel + '" tabindex="' + (sel || (!e.testSur && j === 0) ? 0 : -1) + '" data-testsur="' + o[0] + '" data-f="ts-' + o[0] + '"><span class="coche" aria-hidden="true">' + (sel ? "✓" : "") + "</span>" + V.t(o[1]) + "</button>";
+      }).join("") + "</span></div>";
+  }
+
+  /* Simulateur : platine virtuelle qui exécute le programme de l'élève. */
+  var SIM = { pir: 0, jusqua: 0, rester: false, lum: 650, lumAvantMain: 650, main: false, led: false, hist: [], timer: null, vus: {}, prog: null, ouvert: false };
+  var SITUATIONS = [["an", "Personne, nuit"], ["pn", "Présence, nuit"], ["aj", "Personne, jour"], ["pj", "Présence, jour"]];
+  function htmlSimulateur(o) {
+    SIM.prog = o.prog;
+    if (!o.prog) return '<p class="aide">Le simulateur s\'ouvre quand le programme de la question 1 est validé.</p>';
+    var e34 = etat.etapes["3.4"], lg = e34 && e34.ok ? e34.rep : null;
+    return '<div class="sim">'
+      + '<div class="sim-platine" id="sim-platine">' + V.platine({ led: SIM.led, pir: SIM.pir, lum: SIM.lum, main: SIM.main }) + "</div>"
+      + '<div class="sim-ctrl"><button type="button" class="bouton-2" id="sim-passer" data-f="sim-passer">🚶 Passer devant le détecteur</button>'
+      + '<label class="case"><input type="checkbox" id="sim-rester" data-f="sim-rester"' + (SIM.rester ? " checked" : "") + "> Rester devant</label>"
+      + '<label for="sim-lum">Lumière de la salle</label><input type="range" id="sim-lum" min="0" max="1023" value="' + Math.round(SIM.main ? SIM.lumAvantMain : SIM.lum) + '" data-f="sim-lum">'
+      + '<button type="button" class="bouton-2" id="sim-main" data-f="sim-main" aria-pressed="' + SIM.main + '">✋ ' + (SIM.main ? "Retirer la main" : "Cacher le capteur avec la main") + "</button>"
+      + '<p class="sim-val" id="sim-val" aria-live="polite"></p></div>'
+      + '<div class="sim-traceur"><p class="sim-t">Traceur série simulé (comme dans Codecraft)</p><div id="sim-traceur">' + V.traceur(SIM.hist) + "</div>"
+      + '<p class="aide"><span class="leg leg-b"></span> détecteur (D2) · <span class="leg leg-o"></span> luminosité (A0) · pointillé : 400</p></div>'
+      + (lg ? '<div class="sim-lg"><p class="sim-t">Ton logigramme (question 3.4)</p><div id="sim-lg">' + V.logigramme({ cases: function (cid) { return '<span class="slot-lu">' + V.t(texteOption(DEFS["3.4"], cid, lg[cid])) + "</span>"; } }) + "</div></div>" : "")
+      + '<p class="sim-console" id="sim-console" aria-live="off"></p>'
+      + (o.checklist ? '<ul class="sim-situations" id="sim-situations">' + htmlSituations() + "</ul>" : "")
+      + "</div>";
+  }
+  function htmlSituations() {
+    return SITUATIONS.map(function (s) {
+      var v = SIM.vus[s[0]];
+      return '<li class="' + (v !== undefined ? "vu" : "") + '"><span aria-hidden="true">' + (v !== undefined ? "✓" : "○") + "</span> " + V.t(s[1]) + (v !== undefined ? " : lampe " + (v ? "allumée" : "éteinte") : " : pas encore observée") + "</li>";
+    }).join("");
+  }
+  function tourSim() {
+    if (!SIM.prog || !$("sim-platine")) { clearInterval(SIM.timer); SIM.timer = null; return; }
+    SIM.pir = (SIM.rester || Date.now() < SIM.jusqua) ? 1 : 0;
+    var r = ECL.executer(SIM.prog, { pir: SIM.pir, lum: SIM.lum }, SIM.led);
+    SIM.led = r.led;
+    SIM.hist.push(r.trace); if (SIM.hist.length > 80) SIM.hist.shift();
+    SIM.vus[(SIM.pir ? "p" : "a") + (SIM.lum < 400 ? "n" : "j")] = r.led;
+    $("sim-platine").innerHTML = V.platine({ led: SIM.led, pir: SIM.pir, lum: SIM.lum, main: SIM.main });
+    $("sim-traceur").innerHTML = V.traceur(SIM.hist);
+    $("sim-val").textContent = "D2 = " + r.trace[0] + " · A0 = " + r.trace[1] + " · lampe " + (r.led ? "allumée" : "éteinte");
+    var e34 = etat.etapes["3.4"], lg = e34 && e34.ok ? e34.rep : null, on = {};
+    if (lg) {
+      var rep = function (q) { return q === "presence" ? r.c1 : r.c2; };
+      on.l1 = true; if (rep(lg.l1)) on.l2 = true;
+      on[r.branche === "alors" ? "oui" : "non"] = true;
+      Array.prototype.forEach.call(document.querySelectorAll("#sim-lg [data-lg]"), function (el) { el.classList.toggle("lg-on", !!on[el.getAttribute("data-lg")]); });
+      var nom = function (q) { return q === "presence" ? "Présence ?" : "Nuit ?"; };
+      $("sim-console").textContent = "Ton programme répond : " + nom(lg.l1) + (rep(lg.l1) ? " Oui → " + nom(lg.l2) + (rep(lg.l2) ? " Oui" : " Non") : " Non") + " → " + (r.branche === "alors" ? "programme : alors (LED " + SIM.prog.alors.etat + ")" : "programme : sinon (LED " + SIM.prog.sinon.etat + ")");
+    }
+    var ls = $("sim-situations"); if (ls) ls.innerHTML = htmlSituations();
+  }
+  function lancerSim() {
+    clearInterval(SIM.timer); SIM.timer = null;
+    if (!SIM.prog || !$("sim-platine")) return;
+    SIM.led = ECL.demarrer(SIM.prog);
+    SIM.timer = setInterval(tourSim, Math.max(80, Math.min(1000, SIM.prog.delai)));
+    tourSim();
+    $("sim-passer").addEventListener("click", function () { SIM.jusqua = Date.now() + 3000; tourSim(); });
+    $("sim-rester").addEventListener("change", function () { SIM.rester = this.checked; tourSim(); });
+    $("sim-lum").addEventListener("input", function () { SIM.main = false; SIM.lum = Number(this.value); var b = $("sim-main"); b.setAttribute("aria-pressed", "false"); b.textContent = "✋ Cacher le capteur avec la main"; tourSim(); });
+    $("sim-main").addEventListener("click", function () {
+      SIM.main = !SIM.main;
+      if (SIM.main) { SIM.lumAvantMain = SIM.lum; SIM.lum = 40; } else SIM.lum = SIM.lumAvantMain;
+      this.setAttribute("aria-pressed", String(SIM.main)); this.textContent = "✋ " + (SIM.main ? "Retirer la main" : "Cacher le capteur avec la main");
+      tourSim();
+    });
+  }
+  function validerLocal(d, ok, html) {
+    if (ok) {
+      ECL.noterEssai(etat, d.id, true, [], CFG, null);
+      RETOUR = { id: d.id, ton: "ok", html: "<p><b>Validé.</b> " + (html || "") + "</p>" };
+      sauver(true); rendre(false);
+      var b = $("btn-recopie"); if (b) b.focus();
+    } else { RETOUR = { id: d.id, ton: "info", html: "<p>" + html + "</p>" }; rendre(false); }
+  }
+
   /* — Partie 3 : chronogramme à curseur + tableau 0 / 1 — */
   var CHRONO_T = 0, chronoAnim = null;
   function htmlChrono(d, lu) {
@@ -486,6 +638,9 @@
     if (d.ensemble) {
       valeurs = '<table class="tab-fiche petit-tab"><thead><tr>' + d.colonnes.map(function (c) { return "<th>" + V.t(c) + "</th>"; }).join("") + "</tr></thead><tbody>"
         + d.lignesDe.map(function (cols) { return "<tr>" + cols.map(function (cid) { return "<td>" + V.esc(e.rep[cid]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+    } else if (d.lignesTest) {
+      valeurs = '<table class="tab-fiche petit-tab"><thead><tr><th>Présence</th><th>Luminosité</th><th>Jour/Nuit</th><th>Lampe</th></tr></thead><tbody>'
+        + d.lignesTest.map(function (l) { return "<tr><td>" + V.t(l[0]) + "</td><td>" + V.esc(l[1]) + "</td><td>" + V.t(texteOption(d, l[2], e.rep[l[2]])) + "</td><td>" + V.t(texteOption(d, l[3], e.rep[l[3]])) + "</td></tr>"; }).join("") + "</tbody></table>";
     } else if (d.lignesTableau) {
       valeurs = '<table class="tab-fiche petit-tab"><thead><tr><th>Nom du composant</th><th>Entrée/Sortie</th><th>N° de broche</th></tr></thead><tbody>'
         + d.lignesTableau.map(function (l) { return "<tr><td>" + V.t(l[0]) + "</td><td>" + V.t(texteOption(d, l[1], e.rep[l[1]])) + "</td><td>" + V.esc(e.rep[l[2]]) + "</td></tr>"; }).join("") + "</tbody></table>";
@@ -537,6 +692,9 @@
     var z = $("etape");
     var libre = $("libre");
     if (libre) libre.addEventListener("input", function () { ECL.etapeDe(etat, d.id).libre = libre.value; sauverPlusTard(); });
+    lancerSim();
+    var es = $("essai-sim");
+    if (es) es.addEventListener("toggle", function () { SIM.ouvert = es.open; });
     var rg = $("chrono-t");
     if (rg) {
       rg.addEventListener("input", function () { clearInterval(chronoAnim); majChrono(rg.value / 100); });
@@ -613,6 +771,17 @@
       ouvrirMenu(d, t); return;
     }
     if (t.classList.contains("bascule") && t.hasAttribute("data-case")) { poser(d, t.getAttribute("data-case"), t.getAttribute("data-v")); rendre(false); return; }
+    if (t.hasAttribute("data-guide") && !lectureSeule(d.id)) {
+      var eg = ECL.etapeDe(etat, d.id); eg.rep[t.getAttribute("data-guide")] = t.getAttribute("data-v"); sauver(false);
+      var fini = d.guide.every(function (gid) { return C.guide[gid].options.some(function (o) { return o.ok && o.v === eg.rep[gid]; }); });
+      if (fini) validerLocal(d, true, d.id === "4.1a" ? "Codecraft est prêt." : "Ton programme tourne sur la platine.");
+      else rendre(false);
+      return;
+    }
+    if (t.hasAttribute("data-platine")) { ECL.etapeDe(etat, d.id).platine = t.getAttribute("data-platine"); sauver(false); rendre(false); return; }
+    if (t.hasAttribute("data-tour")) { ECL.etapeDe(etat, d.id).platine = "nous"; sauver(false); rendre(false); var tt = $("etape-titre"); if (tt) tt.focus(); return; }
+    if (t.hasAttribute("data-panne-suite")) { ECL.etapeDe(etat, d.id).panne = true; etat.panne = d.id; validerLocal(d, true, "La suite se fait au simulateur. Ton professeur verra que la platine était en panne."); return; }
+    if (t.hasAttribute("data-testsur")) { var et = ECL.etapeDe(etat, d.id); et.testSur = t.getAttribute("data-testsur"); etat.testSur = et.testSur; sauver(false); rendre(false); return; }
     if (t.classList.contains("bascule") && t.hasAttribute("data-bis-i")) { BIS.rep[t.getAttribute("data-bis-i")] = t.getAttribute("data-v"); if (BIS.faux) delete BIS.faux[t.getAttribute("data-bis-i")]; BIS.msg = ""; rendre(false); return; }
     if (t.classList.contains("carte-t")) { var id = t.getAttribute("data-carte"); CHOIX = CHOIX && CHOIX.carte === id ? null : { carte: id }; rendre(false); return; }
     if (t.hasAttribute("data-col") && CHOIX && CHOIX.carte) { placerCarte(d, CHOIX.carte, t.getAttribute("data-col")); return; }
@@ -685,6 +854,15 @@
   }
   function verifier(d) {
     if (verifEnCours || lectureSeule(d.id)) return;
+    if (d.type === "simulateur") {
+      var manquent = SITUATIONS.filter(function (s) { return SIM.vus[s[0]] === undefined; }).map(function (s) { return s[1].toLowerCase(); });
+      validerLocal(d, !manquent.length, manquent.length ? "Il te reste à observer : " + manquent.join(", ") + ". Utilise « Passer devant le détecteur » et la lumière de la salle." : "Tu as observé les quatre situations.");
+      return;
+    }
+    if (d.vue === "test" && !ECL.etapeDe(etat, d.id).testSur) {
+      RETOUR = { id: d.id, ton: "info", html: "<p>Indique d'abord si vous avez fait le test sur la platine ou sur le simulateur.</p>" };
+      rendre(false); return;
+    }
     var manque = casesManquantes(d);
     if (manque) {
       RETOUR = { id: d.id, ton: "info", html: "<p>" + (d.type === "tri" ? "Range d'abord toutes les cartes" : "Complète d'abord toutes les cases") + " : il en reste " + manque + ".</p>" };
@@ -766,9 +944,11 @@
     rendreCarteParcours(); majProgression();
     $("maison").innerHTML = V.maison(partiesValidees());
     var derniereDispo = partiesValidees();
+    var tout = derniereDispo >= 4;
     $("etape").innerHTML = '<div class="fin"><div class="fin-maison" aria-hidden="true">' + V.maison(derniereDispo) + "</div>"
-      + '<h2 id="etape-titre" tabindex="-1">Les parties disponibles sont terminées</h2>'
-      + "<p>Vous avez validé et recopié toutes les étapes ouvertes pour l'instant. Votre professeur ouvrira la suite de l'activité.</p></div>";
+      + '<h2 id="etape-titre" tabindex="-1">' + (tout ? "Activité terminée : la maison est éclairée" : "Les parties disponibles sont terminées") + "</h2>"
+      + (tout ? "<p>Vous avez répondu à la situation problème : la lampe extérieure s'allume seulement la nuit, quand quelqu'un est là. Votre fiche est complète ; montrez-la à votre professeur.</p>"
+        : "<p>Vous avez validé et recopié toutes les étapes ouvertes pour l'instant. Votre professeur ouvrira la suite de l'activité.</p>") + "</div>";
     var t = $("etape-titre"); if (t) t.focus();
   }
 
