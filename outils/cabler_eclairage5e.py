@@ -181,6 +181,11 @@ def main():
     # 17. Export CSV.
     ancre = crlf('  if (cap === "p11-syn") {\n')
     t = remplacer(t, ancre, crlf(CSV) + ancre, "export CSV")
+    # 17 bis. Appels : veille après chaque synchronisation du professeur, remise à zéro à la déconnexion.
+    ancre = crlf("      profPulling = false;\n      renderStats();\n      renderSubs();\n")
+    t = remplacer(t, ancre, ancre + crlf("      ecl5ApresSynchro();\n"), "refreshProf")
+    ancre = crlf("stopProfAutoRefresh(); COFFRE = null;\n")
+    t = remplacer(t, ancre, crlf("stopProfAutoRefresh(); COFFRE = null; ecl5AppelsReinit();\n"), "doLogout")
     # 18. Marqueur de version.
     t = remplacer(t, BUILD_AVANT, BUILD_APRES, "marqueur build")
 
