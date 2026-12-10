@@ -43,6 +43,50 @@ test("plan : la gaine de l'ascenseur et la fibre", () => {
   assert.ok(dans([P.fibre.x, P.fibre.y], bureau.poly), "fibre hors du bureau");
 });
 
+/* ── Task 2 : modèle Wi-Fi ──────────────────────────────────────────────── */
+function centre(P, nom) {
+  const p = P.pieces.find((q) => q.nom === nom);
+  const xs = p.poly.map((q) => q[0]), ys = p.poly.map((q) => q[1]);
+  // centre de la boîte englobante, ramené dans la pièce si la pièce est en L
+  let c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  if (!dans(c, p.poly)) c = [p.poly.reduce((s, q) => s + q[0], 0) / p.poly.length, p.poly.reduce((s, q) => s + q[1], 0) / p.poly.length];
+  return { niveau: p.niveau, x: c[0], y: c[1] };
+}
+const BOX = { niveau: "level0", x: 9.9, y: 5.6 };          // dans le bureau, près de la fibre
+
+test("signal : la box seule (bureau) ne couvre pas la chambre de l'enfant ni la chambre de l'étage", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  for (const nom of ["Chambre de l'enfant", "Chambre de la sœur"]) {
+    const n = L.niveauSignal(L.signal(P, BOX, centre(P, nom)));
+    assert.ok(n !== "bon", nom + " : " + n);
+  }
+});
+test("signal : un répéteur au milieu du séjour couvre la chambre de l'enfant (bon)", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  assert.strictEqual(L.niveauSignal(L.signal(P, centre(P, "Séjour"), centre(P, "Chambre de l'enfant"))), "bon");
+});
+test("signal : un répéteur sur le palier couvre la chambre de la sœur (bon)", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  assert.strictEqual(L.niveauSignal(L.signal(P, centre(P, "Palier"), centre(P, "Chambre de la sœur"))), "bon");
+});
+test("signal : 3 m sans mur = bon", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  const a = { niveau: "level0", x: 3, y: 6 }, b = { niveau: "level0", x: 6, y: 6 };
+  assert.strictEqual(L.murEntre(P, "level0", a, b), 0);
+  assert.strictEqual(L.niveauSignal(L.signal(P, a, b)), "bon");
+});
+test("signal : traverser le plancher fait chuter de 55 en plus de la distance", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  const R = L.REGLAGES_WIFI;
+  const a = { niveau: "level0", x: 9.9, y: 0.9 }, b = { niveau: "level1", x: 9.9, y: 0.9 };   // mezzanine au-dessus du porche
+  assert.ok(Math.abs(L.signal(P, a, b) - (100 - 100 * 2.62 / R.portee - R.plancher)) < 0.01);
+});
+test("signal : niveaux bon / faible / aucun aux seuils", () => {
+  const L = charger("lamy_logique.js");
+  assert.strictEqual(L.niveauSignal(45), "bon"); assert.strictEqual(L.niveauSignal(44.9), "faible");
+  assert.strictEqual(L.niveauSignal(20), "faible"); assert.strictEqual(L.niveauSignal(19.9), "aucun");
+});
+
 /* ── exécution ──────────────────────────────────────────────────────────── */
 let ok = 0, ko = 0;
 for (const [nom, f] of tests) {
