@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2 — Évaluation n°3 — Organiser un réseau numérique — 5ème</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root{
+    --br:#C55A11; --brl:#FCE4D6;
+    --bl:#1F4E79; --bc:#2E75B6; --bp:#DEEAF1;
+    --vt:#1E6B3B; --vp:#E2EFDA;
+    --rg:#C0392B; --rgp:#FADBD8;
+    --vi:#5B34C7; --vip:#EDE7FF;
+    --gr:#F4F6F8; --gb:#E2E8F0;
+    --tx:#1A202C; --td:#4A5568;
+    --r:12px; --sh:0 4px 20px rgba(0,0,0,.07);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:"DM Sans",system-ui,sans-serif;background:var(--gr);color:var(--tx);font-size:15px;line-height:1.6}
+
+  /* ═══ EN-TÊTE ═══ */
+  header{background:linear-gradient(135deg,var(--vi),#3A1F8C);color:#fff;padding:16px 22px;
+    position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1080px;margin:0 auto}
+  .hbadge{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#CDBBFF}
+  header h1{font-size:19px;font-weight:700;line-height:1.25}
+  .ident{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .fld{display:flex;flex-direction:column;gap:3px}
+  .fld label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#CDBBFF;font-weight:600}
+  .fld input{background:rgba(255,255,255,.95);border:2px solid transparent;border-radius:8px;
+    padding:7px 10px;font-size:14px;font-family:inherit;color:var(--tx);width:150px;outline:none}
+  .fld input:focus{border-color:#CDBBFF}
+  .fld input[readonly]{background:rgba(255,255,255,.72);color:#2D3748;cursor:default}
+  .fld input[readonly]:focus{border-color:transparent}
+  .classe-row{display:flex;align-items:stretch}
+  .classe-pfx{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);
+    border-radius:8px 0 0 8px;padding:0 11px;font-weight:700;font-size:15px;color:#fff}
+  #inp-classe{width:52px;border-radius:0 8px 8px 0;text-align:center;text-transform:uppercase;font-weight:700}
+
+  /* ═══ BARRE D'OUTILS ═══ */
+  .pbar-wrap{background:#fff;border-bottom:1px solid var(--gb);padding:9px 22px;position:sticky;top:var(--h-entete,58px);z-index:40}
+  .pbar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .pbar{flex:1;min-width:150px;height:9px;background:var(--gb);border-radius:9px;overflow:hidden}
+  .pbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vi),#8A6BE0);transition:width .35s}
+  .pcount{font-size:12.5px;color:var(--td);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sauve{font-size:12px;color:var(--vt);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .toolbtn{background:var(--gr);border:1px solid var(--gb);border-radius:8px;padding:6px 12px;
+    font-family:inherit;font-size:12px;font-weight:600;color:var(--td);cursor:pointer;transition:.15s;min-height:34px}
+  .toolbtn:hover{background:var(--bp);border-color:var(--bc);color:var(--bl)}
+
+  /* ═══ CORPS ═══ */
+  main{max-width:1080px;margin:0 auto;padding:22px 22px 150px}
+  .bandeau{background:linear-gradient(135deg,var(--vi),#7C4DFF);color:#fff;border-radius:var(--r);
+    padding:20px 24px;margin-bottom:18px;box-shadow:var(--sh);position:relative;overflow:hidden}
+  .bandeau::after{content:"\1F6E1";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:58px;opacity:.18}
+  .bandeau .lb{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.85}
+  .bandeau h2{font-size:19px;font-weight:700;margin:4px 0 8px;max-width:80%}
+  .bandeau p{font-size:13.5px;max-width:78%;opacity:.95;margin-bottom:10px;line-height:1.55}
+  .bandeau .meta{display:flex;gap:8px;flex-wrap:wrap}
+  .bandeau .meta span{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600}
+  .bandeau .meta span.adapte-pill{background:#fff;color:var(--vi)}
+
+  .consigne{display:flex;gap:12px;background:#FFF9E6;border:2px solid #E8B84B;border-radius:var(--r);
+    padding:13px 17px;margin-bottom:18px;font-size:13.5px;color:#6B4E00;line-height:1.65}
+  .consigne b{color:#5A4000}
+
+  section.exo{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin-bottom:18px;overflow:hidden}
+  .exhdr{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--vip);border-left:6px solid var(--vi)}
+  .exhdr .num{width:30px;height:30px;border-radius:50%;background:var(--vi);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:0 0 auto}
+  .exhdr h3{font-size:16px;font-weight:700;color:var(--vi);flex:1}
+  .exhdr .pts{background:#fff;border:1.5px solid var(--vi);border-radius:999px;padding:3px 12px;
+    font-size:12px;font-weight:700;color:var(--vi);white-space:nowrap}
+  .exbody{padding:18px 20px 22px}
+  .consexo{font-size:14px;color:var(--td);margin-bottom:14px;line-height:1.7}
+  .recit{background:#F7FBF8;border:1.5px solid #B9D8C4;border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.7;color:#22442E;margin-bottom:16px}
+
+  /* ═══ CHAMPS ═══ */
+  .qbloc{margin-bottom:20px}
+  .qbloc:last-child{margin-bottom:0}
+  .qlabel{display:block;font-size:14.5px;font-weight:600;margin-bottom:7px;line-height:1.6}
+  .qlabel .qn{display:inline-flex;align-items:center;justify-content:center;background:var(--vi);color:#fff;
+    border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;margin-right:8px}
+  .qlabel .qp{font-size:12px;font-weight:600;color:var(--td);margin-left:6px}
+  .sq{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
+  textarea,input.txt{width:100%;border:1.5px solid var(--gb);border-radius:9px;padding:10px 12px;
+    font-family:inherit;font-size:14px;color:var(--tx);background:#fff;outline:none;resize:vertical;transition:.15s;min-height:44px}
+  textarea{min-height:74px}
+  textarea:focus,input.txt:focus,select:focus{border-color:var(--vi);box-shadow:0 0 0 3px var(--vip)}
+  textarea.filled,input.txt.filled,select.filled{background:#FBFDFB;border-color:#B9D8C4}
+  select{width:100%;border:1.5px solid var(--gb);border-radius:9px;padding:9px 11px;font-family:inherit;font-size:14px;
+    color:var(--tx);background:#fff;outline:none;min-height:44px;cursor:pointer}
+  .microw{display:flex;justify-content:flex-end;margin-top:5px}
+  .micbtn{background:var(--gr);border:1px solid var(--gb);border-radius:8px;padding:5px 11px;min-height:36px;
+    font-family:inherit;font-size:12px;font-weight:600;color:var(--td);cursor:pointer;transition:.15s}
+  .micbtn:hover{background:var(--vip);border-color:var(--vi);color:var(--vi)}
+  .micbtn.rec{background:var(--rgp);border-color:var(--rg);color:var(--rg)}
+  .avecmic{display:flex;gap:6px;align-items:center}
+  .avecmic .micbtn{flex:0 0 auto;padding:8px 10px;min-height:44px}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .phrase{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px;font-weight:600}
+  .phrase select{width:auto;flex:1 1 220px}
+
+  /* ═══ VERSIONS ═══ la version adaptée est imposée par le professeur, jamais choisie ici. */
+  .v-ad{display:none}
+  html.adapte .v-ad{display:block}
+  html.adapte .v-std{display:none}
+  .adapte-note{display:none;background:var(--vip);border:1.5px solid var(--vi);border-radius:10px;padding:9px 14px;margin-bottom:16px;font-size:13.5px;color:#3A1F8C}
+  html.adapte .adapte-note{display:block}
+
+  /* ═══ CASES À COCHER ═══ */
+  .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0)}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts label.coche{position:relative;display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1.5px solid var(--gb);border-radius:9px;
+    background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:var(--td);user-select:none;min-height:44px}
+  .opts label.coche:hover{border-color:var(--vi)}
+  .opts label.coche.pris{background:var(--vip);border-color:var(--vi);color:var(--vi)}
+  .opts input:focus-visible + .boite{outline:3px solid var(--vi);outline-offset:2px}
+  .opts.colonne{flex-direction:column;align-items:stretch}
+  .boite{width:22px;height:22px;border:2px solid #9AA5B1;border-radius:5px;background:#fff;display:inline-flex;
+    align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex:0 0 auto}
+  .rond{border-radius:50%}
+  label.coche.pris .boite{background:var(--vi);border-color:var(--vi)}
+  label.coche.pris .rond::after{content:"\25CF";font-size:12px}
+
+  /* ═══ SCHÉMA D'ARCHITECTURE (exercice 1) ═══ */
+  .tscroll{overflow-x:auto;padding-bottom:4px}
+  .archi{position:relative;min-width:660px;width:100%;line-height:0}
+  .archi svg{display:block;width:100%;height:auto}
+  .zone{position:absolute;top:22%;height:58%;width:16%;border:2.5px dashed var(--vi);border-radius:12px;background:#FBF9FF;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;cursor:pointer;
+    font-family:inherit;line-height:1.2;color:var(--vi);touch-action:manipulation}
+  .zone .n{font-size:12px;font-weight:700;color:var(--td)}
+  .zone .lib{font-size:15px;font-weight:700}
+  .zone .lib.vide{font-size:12.5px;font-weight:600;color:#8A7FB0;font-style:italic}
+  .zone.remplie{border-style:solid;background:var(--vip)}
+  .zone.survol,.zone:focus-visible{outline:3px solid var(--bc);outline-offset:2px}
+  .zone.cible{box-shadow:0 0 0 4px rgba(91,52,199,.25)}
+  .banque{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px;align-items:center}
+  .banque .lb{font-size:13px;font-weight:700;color:var(--td);margin-right:4px}
+  .etiq{border:2px solid var(--vi);background:#fff;color:var(--vi);border-radius:999px;padding:8px 16px;min-height:44px;
+    font-family:inherit;font-size:14px;font-weight:700;cursor:grab;touch-action:manipulation}
+  .etiq[aria-pressed="true"]{background:var(--vi);color:#fff}
+  .etiq.posee{border-style:dashed;opacity:.75}
+  .aide-glisser{font-size:13px;color:var(--td);margin:4px 0 10px;line-height:1.55}
+  .selects-schema{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .selects-schema label{display:block;font-size:13px;font-weight:700;color:var(--td);margin-bottom:4px}
+
+  /* ═══ TABLEAU DES FONCTIONS ═══ */
+  table.fct{width:100%;border-collapse:collapse}
+  table.fct th{background:var(--bp);color:var(--bl);font-size:13px;padding:9px 11px;border:1px solid var(--gb);text-align:left}
+  table.fct td{border:1px solid var(--gb);padding:10px;vertical-align:top}
+  table.fct td.rep{width:120px;font-weight:700;color:var(--vi);text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums}
+
+  /* ═══ INCIDENTS ═══ */
+  .incident{border:1.5px solid var(--gb);border-radius:10px;padding:13px 15px;margin-bottom:14px}
+  .incident:last-child{margin-bottom:0}
+  .incident h4{font-size:15px;color:var(--vi);margin-bottom:6px}
+  .incident .recit{margin-bottom:10px}
+
+  /* ═══ BARRE D'ENVOI ═══ */
+  .sendbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--gb);
+    box-shadow:0 -4px 20px rgba(0,0,0,.08);padding:11px 22px;z-index:60}
+  .sendin{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .btn{border:none;border-radius:9px;padding:11px 20px;font-family:inherit;font-size:14px;min-height:44px;
+    font-weight:700;cursor:pointer;transition:.15s}
+  .btn-p{background:var(--vi);color:#fff}
+  .btn-p:hover{background:#4726A8}
+  .btn-p:disabled{background:var(--gb);color:var(--td);cursor:not-allowed}
+  .btn-s{background:var(--gr);color:var(--td);border:1px solid var(--gb)}
+  .btn-s:hover{background:var(--bp);border-color:var(--bc);color:var(--bl)}
+  .msg{flex:1;min-width:210px;font-size:13px;line-height:1.5}
+  .msg.ok{color:var(--vt)} .msg.err{color:var(--rg)} .msg.wait{color:var(--td)}
+
+  @media (max-width:760px){
+    .bandeau h2,.bandeau p{max-width:none}
+    .duo,.selects-schema{grid-template-columns:1fr}
+  }
+
+  /* ── Correction du professeur (identique à l'évaluation n°1) ── */
+  .corr-prof{border:2px solid var(--vt,#1E6B3B);border-radius:12px;padding:14px 18px;margin:0 0 18px;background:#E8F5E9}
+  .corr-prof.moyen{border-color:#C55A11;background:#FCE4D6}
+  .corr-prof.faible{border-color:#C0392B;background:#FADBD8}
+  .corr-tete{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .corr-tete .lb{flex:1;min-width:170px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#1E6B3B}
+  .corr-prof.moyen .corr-tete .lb{color:#C55A11}
+  .corr-prof.faible .corr-tete .lb{color:#C0392B}
+  .corr-note{background:#1E6B3B;color:#fff;border-radius:10px;padding:7px 18px;font-size:23px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .corr-prof.moyen .corr-note{background:#C55A11}
+  .corr-prof.faible .corr-note{background:#C0392B}
+  .corr-note small{font-size:13px;font-weight:600}
+  .corr-tab{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;background:#fff;border-radius:8px;overflow:hidden}
+  .corr-tab th{background:#1E6B3B;color:#fff;padding:6px 10px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+  .corr-prof.moyen .corr-tab th{background:#C55A11}
+  .corr-prof.faible .corr-tab th{background:#C0392B}
+  .corr-tab td{padding:6px 10px;border-bottom:1px solid #E2E8F0}
+  .corr-tab tr:last-child td{border-bottom:none}
+  .corr-tab .pts{text-align:center;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .corr-appr{margin-top:12px;background:#fff;border-radius:8px;padding:10px 13px;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+  .corr-attente{border:1.5px dashed #C55A11;background:#FFF8E1;color:#5D4E00;border-radius:10px;padding:11px 16px;margin:0 0 18px;font-size:13px}
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+
+  @media print{
+    @page{size:A4 portrait;margin:11mm 12mm}
+    header,.pbar-wrap,.sendbar,.micbtn,.microw,.consigne,.li-barre,.cl-btn,.compteur,.banque,.aide-glisser,.selects-schema{display:none!important}
+    body{background:#fff;font-size:10.5pt;line-height:1.5}
+    main{max-width:none;padding:0}
+    .entete-papier{display:flex!important}
+    .corr-prof,.corr-attente{break-inside:avoid;page-break-inside:avoid}
+    .corr-prof{background:#fff!important;border-width:1.5pt}
+    .corr-note{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .bandeau{background:none;color:var(--tx);border:1.5pt solid var(--vi);box-shadow:none;padding:6pt 10pt;margin-bottom:8pt}
+    .bandeau::after{display:none}
+    .bandeau .lb{color:var(--vi)}
+    .bandeau h2{font-size:12pt;color:#3A1F8C;max-width:none}
+    .bandeau p{font-size:9pt;max-width:none;margin-bottom:4pt}
+    .bandeau .meta span{background:none;border:1pt solid var(--vi);color:var(--vi);font-size:8.5pt}
+    section.exo{box-shadow:none;border:none;margin-bottom:8pt;break-inside:auto}
+    .exhdr{background:none;border-left:none;border-bottom:1.2pt solid var(--vi);padding:0 0 3pt;margin-bottom:6pt;break-inside:avoid;break-after:avoid}
+    .exhdr .num{width:15pt;height:15pt;font-size:9pt}
+    .exhdr h3{font-size:12pt}
+    .exbody{padding:0}
+    .consexo,.recit{font-size:9.5pt;margin-bottom:7pt}
+    .recit{background:#fff;padding:4pt 8pt}
+    .qbloc,.incident{break-inside:avoid;margin-bottom:9pt}
+    .qlabel{font-size:10pt}
+    textarea,input.txt,select{border:1pt solid #9AA5B1;font-size:9.5pt;min-height:22pt;background:#fff!important}
+    textarea{min-height:48pt}
+    .archi{min-width:0}
+    .zone{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .opts label.coche{padding:2pt 5pt;font-size:9pt;min-height:0}
+    .boite{-webkit-print-color-adjust:exact;print-color-adjust:exact;width:12pt;height:12pt;font-size:9pt}
+  }
+  .entete-papier{display:none;align-items:flex-end;justify-content:space-between;gap:14px;
+    border-bottom:2.5pt solid #5B34C7;padding-bottom:5pt;margin-bottom:9pt}
+  .entete-papier .gauche .sur{font-size:8pt;letter-spacing:1.4pt;text-transform:uppercase;color:#5B34C7;font-weight:700}
+  .entete-papier .gauche h1{font-size:15pt;color:#3A1F8C;line-height:1.2}
+  .entete-papier .droite{font-size:9pt;color:#4A5568;text-align:right;white-space:nowrap}
+  .entete-papier .droite .nom{font-weight:700;color:#1A202C;font-size:10pt}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div>
+      <div class="hbadge">Technologie · Cycle 4 · 5<sup>e</sup> · Séquence 2</div>
+      <h1>P2 — Évaluation n°3</h1>
+    </div>
+    <div class="ident">
+      <div class="fld"><label for="inp-prenom">Prénom</label><input id="inp-prenom" type="text" autocomplete="off"></div>
+      <div class="fld"><label for="inp-nom">Nom</label><input id="inp-nom" type="text" autocomplete="off"></div>
+      <div class="fld"><label for="inp-classe">Classe</label>
+        <div class="classe-row"><span class="classe-pfx">5</span><input id="inp-classe" type="text" maxlength="2" autocomplete="off"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="pbar-wrap" data-nolecture>
+  <div class="pbar-in">
+    <span class="pcount" id="pcount" role="status" aria-live="polite">0 / 27 réponses</span>
+    <div class="pbar" aria-hidden="true"><span id="pbar-fill"></span></div>
+    <span class="sauve" id="sauve" aria-live="polite"></span>
+    <button class="toolbtn" onclick="window.print()">&#x1F5A8;&#xFE0F; Imprimer</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="entete-papier">
+    <div class="gauche">
+      <div class="sur">Technologie · 5<sup>e</sup> · Séquence 2</div>
+      <h1>Évaluation n°3 — Organiser un réseau numérique</h1>
+    </div>
+    <div class="droite">
+      <div class="nom" id="papier-nom">Nom :</div>
+      <div id="papier-date"></div>
+    </div>
+  </div>
+
+  <div class="bandeau">
+    <div class="lb">Évaluation</div>
+    <h2>Organiser un réseau numérique</h2>
+    <p data-secondaire>Relier le réseau du collège à Internet, se protéger des logiciels malveillants, diagnostiquer des incidents de sécurité et agir face au cyberharcèlement.</p>
+    <div class="meta">
+      <span>4 exercices</span><span>Noté sur 20 points</span><span>Travail individuel</span><span class="adapte-pill" id="pill-adapte" hidden>Version adaptée</span>
+    </div>
+  </div>
+
+  <div id="bloc-correction"></div>
+
+  <div class="consigne" data-nolecture>
+    <div>
+      <b>Avant de commencer.</b> Vérifie ton prénom, ton nom et ta classe en haut de la page.
+      Réponds à tous les exercices, puis clique sur <b>« Envoyer au professeur »</b> en bas de l'écran.
+      Attention : <b>une fois envoyée, ta copie peut être verrouillée</b> : relis-toi avant d'envoyer.
+      Ton travail est enregistré automatiquement sur cet appareil.
+      Le bouton <b>« Lecture immersive »</b> lit l'énoncé à voix haute, chaque consigne a son bouton <b>🔊</b>, et <b>« 🎤 »</b> te permet de répondre à la voix.
+    </div>
+  </div>
+
+  <p class="adapte-note" data-nolecture>Dans cette version, tu réponds en <b>choisissant</b> parmi des propositions ou en <b>complétant des phrases</b>. Les questions et les points sont les mêmes que pour toute la classe.</p>
+
+  <!-- ════════════════ EXERCICE 1 ════════════════ -->
+  <section class="exo" id="ex1">
+    <div class="exhdr">
+      <span class="num">1</span>
+      <h3>Connecter le réseau du collège</h3>
+      <span class="pts">5 points</span>
+    </div>
+    <div class="exbody" data-etapes>
+      <div class="qbloc etape">
+        <p class="consexo" data-consigne>Pour permettre aux élèves et aux professeurs d'accéder à Internet en toute sécurité, le réseau local du collège a été relié au réseau public.</p>
+        <span class="qlabel" data-consigne><span class="qn">1.</span>Complétez le schéma d'architecture ci-dessous en choisissant les 3 équipements manquants parmi la liste suivante (attention aux intrus) : Modem - Serveur - Routeur - Passerelle - Commutateur.<span class="qp">(1,5 pt)</span></span>
+        <p class="aide-glisser" data-nolecture>Fais glisser une étiquette dans une case vide. Tu peux aussi cliquer sur une étiquette, puis sur la case, ou choisir dans les listes sous le schéma.</p>
+        <div class="banque" id="banque" data-nolecture>
+          <span class="lb">Étiquettes&nbsp;:</span>
+        </div>
+        <div class="tscroll">
+          <div class="archi" id="archi">
+            <svg viewBox="0 0 1000 150" role="img" aria-labelledby="archi-titre">
+              <title id="archi-titre">Schéma d'architecture : Internet, puis l'équipement n°1, l'équipement n°2, l'équipement n°3, puis le réseau local du collège, reliés de gauche à droite par des flèches.</title>
+              <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F4E79"/></marker></defs>
+              <rect x="8" y="33" width="150" height="87" rx="14" fill="#DEEAF1" stroke="#1F4E79" stroke-width="2.5"/>
+              <text x="83" y="84" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-size="21" font-weight="700" fill="#1F4E79">Internet</text>
+              <rect x="842" y="33" width="150" height="87" rx="14" fill="#E2EFDA" stroke="#1E6B3B" stroke-width="2.5"/>
+              <text x="917" y="72" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-size="19" font-weight="700" fill="#1E6B3B">Réseau</text>
+              <text x="917" y="97" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-size="19" font-weight="700" fill="#1E6B3B">local</text>
+              <g stroke="#1F4E79" stroke-width="3" marker-end="url(#fl)">
+                <line x1="162" y1="76" x2="196" y2="76"/>
+                <line x1="366" y1="76" x2="410" y2="76"/>
+                <line x1="580" y1="76" x2="624" y2="76"/>
+                <line x1="794" y1="76" x2="838" y2="76"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="selects-schema" data-nolecture>
+          <div><label for="sel-c1">Équipement n°1</label><select id="sel-c1" data-case="1"></select></div>
+          <div><label for="sel-c2">Équipement n°2</label><select id="sel-c2" data-case="2"></select></div>
+          <div><label for="sel-c3">Équipement n°3</label><select id="sel-c3" data-case="3"></select></div>
+        </div>
+      </div>
+
+      <div class="qbloc etape">
+        <span class="qlabel" data-consigne><span class="qn">2.</span>Indiquez la fonction précise de chacun dans le tableau.<span class="qp">(1,5 pt)</span></span>
+        <table class="fct">
+          <tr><th>Repère</th><th>Rôle / fonction dans le réseau</th></tr>
+          <tr><td class="rep">1</td><td>
+            <div class="v-std"><textarea id="e1-f1" rows="2" aria-label="Rôle de l'équipement n°1"></textarea><div class="microw"><button class="micbtn" id="mic-e1-f1" data-nolecture onclick="dicter('mic-e1-f1','e1-f1')">&#x1F3A4; Dicter</button></div></div>
+            <div class="v-ad"><span class="sq" data-consigne>L'équipement n°1 permet de…</span><div class="opts colonne" data-champ="e1-f1" data-liste="fonction" role="radiogroup" aria-label="Rôle de l'équipement n°1"></div></div>
+          </td></tr>
+          <tr><td class="rep">2</td><td>
+            <div class="v-std"><textarea id="e1-f2" rows="2" aria-label="Rôle de l'équipement n°2"></textarea><div class="microw"><button class="micbtn" id="mic-e1-f2" data-nolecture onclick="dicter('mic-e1-f2','e1-f2')">&#x1F3A4; Dicter</button></div></div>
+            <div class="v-ad"><span class="sq" data-consigne>L'équipement n°2 permet de…</span><div class="opts colonne" data-champ="e1-f2" data-liste="fonction" role="radiogroup" aria-label="Rôle de l'équipement n°2"></div></div>
+          </td></tr>
+          <tr><td class="rep">3</td><td>
+            <div class="v-std"><textarea id="e1-f3" rows="2" aria-label="Rôle de l'équipement n°3"></textarea><div class="microw"><button class="micbtn" id="mic-e1-f3" data-nolecture onclick="dicter('mic-e1-f3','e1-f3')">&#x1F3A4; Dicter</button></div></div>
+            <div class="v-ad"><span class="sq" data-consigne>L'équipement n°3 permet de…</span><div class="opts colonne" data-champ="e1-f3" data-liste="fonction" role="radiogroup" aria-label="Rôle de l'équipement n°3"></div></div>
+          </td></tr>
+        </table>
+      </div>
+
+      <div class="qbloc etape">
+        <label class="qlabel" for="e1-box" data-consigne><span class="qn">3.</span>À la maison, quel appareil unique regroupe tous ces équipements&nbsp;?<span class="qp">(1 pt)</span></label>
+        <div class="v-std"><div class="avecmic"><input class="txt" id="e1-box" type="text" autocomplete="off"><button class="micbtn" id="mic-e1-box" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e1-box','e1-box')">&#x1F3A4;</button></div></div>
+        <div class="v-ad"><span class="sq" data-consigne>À la maison, l'appareil unique qui regroupe tous ces équipements est…</span><div class="opts" data-champ="e1-box" data-liste="box" role="radiogroup" aria-label="Appareil unique de la maison"></div></div>
+      </div>
+
+      <div class="qbloc etape">
+        <span class="qlabel" data-consigne><span class="qn">4.</span>Citez deux équipements du quotidien (hors ordinateur et smartphone) qui font passer votre installation domestique d'un simple réseau informatique à un réseau numérique.<span class="qp">(1 pt)</span></span>
+        <div class="v-std duo">
+          <div class="avecmic"><input class="txt" id="e1-o1" type="text" autocomplete="off" aria-label="Équipement du quotidien n°1"><button class="micbtn" id="mic-e1-o1" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e1-o1','e1-o1')">&#x1F3A4;</button></div>
+          <div class="avecmic"><input class="txt" id="e1-o2" type="text" autocomplete="off" aria-label="Équipement du quotidien n°2"><button class="micbtn" id="mic-e1-o2" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e1-o2','e1-o2')">&#x1F3A4;</button></div>
+        </div>
+        <div class="v-ad duo">
+          <div><label class="sq" for="ad-e1-o1">Équipement n°1</label><select id="ad-e1-o1" data-sel="e1-o1" data-liste="objet"></select></div>
+          <div><label class="sq" for="ad-e1-o2">Équipement n°2</label><select id="ad-e1-o2" data-sel="e1-o2" data-liste="objet"></select></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ EXERCICE 2 ════════════════ -->
+  <section class="exo" id="ex2">
+    <div class="exhdr">
+      <span class="num">2</span>
+      <h3>Menaces et protections logicielles</h3>
+      <span class="pts">4 points</span>
+    </div>
+    <div class="exbody" data-etapes>
+      <div class="qbloc etape">
+        <p class="recit" data-consigne>Pour réaliser son exposé, Camille télécharge gratuitement un logiciel de montage vidéo trouvé sur un forum inconnu. Le logiciel s'installe et fonctionne, mais en arrière-plan, un programme caché enregistre ses mots de passe et les envoie à un pirate. Une semaine plus tard, ses fichiers personnels sont tous verrouillés et un message réclame 200 € pour les débloquer.</p>
+        <span class="qlabel" data-consigne><span class="qn">1.</span>Identifiez les deux types de logiciels malveillants (malwares) qui ont infecté l'ordinateur de Camille et justifiez chaque réponse à l'aide du texte.<span class="qp">(2 pts)</span></span>
+        <div class="v-std">
+          <label class="sq" for="e2-m1">Malware 1&nbsp;:</label>
+          <div class="avecmic"><input class="txt" id="e2-m1" type="text" autocomplete="off"><button class="micbtn" id="mic-e2-m1" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e2-m1','e2-m1')">&#x1F3A4;</button></div>
+          <label class="sq" for="e2-m1-j">Car&nbsp;:</label>
+          <textarea id="e2-m1-j" rows="2"></textarea>
+          <div class="microw"><button class="micbtn" id="mic-e2-m1-j" data-nolecture onclick="dicter('mic-e2-m1-j','e2-m1-j')">&#x1F3A4; Dicter</button></div>
+          <label class="sq" for="e2-m2">Malware 2&nbsp;:</label>
+          <div class="avecmic"><input class="txt" id="e2-m2" type="text" autocomplete="off"><button class="micbtn" id="mic-e2-m2" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e2-m2','e2-m2')">&#x1F3A4;</button></div>
+          <label class="sq" for="e2-m2-j">Car&nbsp;:</label>
+          <textarea id="e2-m2-j" rows="2"></textarea>
+          <div class="microw"><button class="micbtn" id="mic-e2-m2-j" data-nolecture onclick="dicter('mic-e2-m2-j','e2-m2-j')">&#x1F3A4; Dicter</button></div>
+        </div>
+        <div class="v-ad">
+          <div class="phrase"><label for="ad-e2-m1">Malware 1&nbsp;:</label><select id="ad-e2-m1" data-sel="e2-m1" data-liste="malware"></select></div>
+          <div class="phrase" style="margin-top:8px"><label for="ad-e2-m1-j">Car&nbsp;:</label><select id="ad-e2-m1-j" data-sel="e2-m1-j" data-liste="justif"></select></div>
+          <div class="phrase" style="margin-top:16px"><label for="ad-e2-m2">Malware 2&nbsp;:</label><select id="ad-e2-m2" data-sel="e2-m2" data-liste="malware"></select></div>
+          <div class="phrase" style="margin-top:8px"><label for="ad-e2-m2-j">Car&nbsp;:</label><select id="ad-e2-m2-j" data-sel="e2-m2-j" data-liste="justif"></select></div>
+        </div>
+      </div>
+
+      <div class="qbloc etape">
+        <label class="qlabel" for="e2-av" data-consigne><span class="qn">2.</span>Quel logiciel de sécurité aurait dû détecter et supprimer ces programmes malveillants sur l'ordinateur de Camille&nbsp;?<span class="qp">(1 pt)</span></label>
+        <div class="v-std"><div class="avecmic"><input class="txt" id="e2-av" type="text" autocomplete="off"><button class="micbtn" id="mic-e2-av" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e2-av','e2-av')">&#x1F3A4;</button></div></div>
+        <div class="v-ad"><div class="opts" data-champ="e2-av" data-liste="antivirus" role="radiogroup" aria-label="Logiciel de sécurité"></div></div>
+      </div>
+
+      <div class="qbloc etape">
+        <label class="qlabel" for="e2-maj" data-consigne><span class="qn">3.</span>Quelle précaution indispensable faut-il prendre régulièrement pour que ce logiciel de sécurité reste efficace contre les nouvelles menaces&nbsp;?<span class="qp">(1 pt)</span></label>
+        <div class="v-std"><textarea id="e2-maj" rows="2"></textarea><div class="microw"><button class="micbtn" id="mic-e2-maj" data-nolecture onclick="dicter('mic-e2-maj','e2-maj')">&#x1F3A4; Dicter</button></div></div>
+        <div class="v-ad"><span class="sq" data-consigne>Pour qu'il reste efficace, il faut…</span><div class="opts colonne" data-champ="e2-maj" data-liste="precaution" role="radiogroup" aria-label="Précaution"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ EXERCICE 3 ════════════════ -->
+  <section class="exo" id="ex3">
+    <div class="exhdr">
+      <span class="num">3</span>
+      <h3>Mission Maintenance et Cybersécurité au collège</h3>
+      <span class="pts">6 points</span>
+    </div>
+    <div class="exbody" data-etapes>
+      <p class="consexo" data-consigne>En tant que technicien réseau, vous devez analyser 3 incidents survenus dans l'établissement. Pour chaque situation, cochez l'équipement ou la protection en cause et justifiez votre réponse. (2 pts par situation)</p>
+
+      <div class="incident etape" id="inc-A">
+        <h4>Incident A : Coupure sur le serveur pédagogique</h4>
+        <p class="recit" data-consigne>Les professeurs souhaitent envoyer les bulletins trimestriels vers le serveur académique situé à l'extérieur du collège. Le réseau local fonctionne parfaitement (impressions et partage de dossiers internes OK), mais aucun fichier ne parvient à sortir vers la ligne de l'opérateur téléphonique.</p>
+        <span class="sq">Matériel défaillant&nbsp;:</span>
+        <div class="opts" data-champ="e3-A" role="radiogroup" aria-label="Matériel défaillant, incident A"><label class="coche"><input class="vh" type="radio" name="e3-A" value="routeur"><span class="boite rond"></span>Le Routeur</label><label class="coche"><input class="vh" type="radio" name="e3-A" value="modem"><span class="boite rond"></span>Le Modem</label></div>
+        <div class="v-std"><label class="sq" for="e3-A-j">Justification&nbsp;:</label><textarea id="e3-A-j" rows="3"></textarea><div class="microw"><button class="micbtn" id="mic-e3-A-j" data-nolecture onclick="dicter('mic-e3-A-j','e3-A-j')">&#x1F3A4; Dicter</button></div></div>
+        <div class="v-ad"><span class="sq">Justification&nbsp;:</span><div class="phrase"><label for="ad-e3-A-pas">Ce n'est pas</label><select id="ad-e3-A-pas" data-sel="e3-A-pas" data-liste="pasA"></select><label for="ad-e3-A-car">car</label><select id="ad-e3-A-car" data-sel="e3-A-car" data-liste="carA"></select></div></div>
+      </div>
+
+      <div class="incident etape" id="inc-B">
+        <h4>Incident B : Tentative d'intrusion sur les caméras de surveillance</h4>
+        <p class="recit" data-consigne>Un pirate informatique repère que les caméras du collège sont reliées au réseau. Depuis son ordinateur à distance, il tente de contourner le point d'accès officiel du réseau pour prendre le contrôle des caméras, mais l'accès depuis l'extérieur est immédiatement bloqué.</p>
+        <span class="sq">Protection efficace&nbsp;:</span>
+        <div class="opts" data-champ="e3-B" role="radiogroup" aria-label="Protection efficace, incident B"><label class="coche"><input class="vh" type="radio" name="e3-B" value="passerelle"><span class="boite rond"></span>La Passerelle</label><label class="coche"><input class="vh" type="radio" name="e3-B" value="parefeu"><span class="boite rond"></span>Le Pare-feu</label><label class="coche"><input class="vh" type="radio" name="e3-B" value="antivirus"><span class="boite rond"></span>L'Antivirus</label></div>
+        <div class="v-std"><label class="sq" for="e3-B-j">Justification&nbsp;:</label><textarea id="e3-B-j" rows="3"></textarea><div class="microw"><button class="micbtn" id="mic-e3-B-j" data-nolecture onclick="dicter('mic-e3-B-j','e3-B-j')">&#x1F3A4; Dicter</button></div></div>
+        <div class="v-ad"><span class="sq">Justification&nbsp;:</span><div class="phrase"><label for="ad-e3-B-pas">Ce n'est pas</label><select id="ad-e3-B-pas" data-sel="e3-B-pas" data-liste="pasBC"></select><label for="ad-e3-B-car">car</label><select id="ad-e3-B-car" data-sel="e3-B-car" data-liste="carB"></select></div></div>
+      </div>
+
+      <div class="incident etape" id="inc-C">
+        <h4>Incident C : Téléchargement piégé au secrétariat</h4>
+        <p class="recit" data-consigne>La secrétaire reçoit un courriel contenant une facture en pièce jointe (Facture_fournisseur.pdf.exe). En double-cliquant dessus, le fichier lance localement sur son ordinateur un programme inconnu qui tente d'accéder au réseau pour envoyer des données vers l'extérieur. Heureusement, sur son poste, une fenêtre d'alerte s'affiche : « Application bloquée par sécurité ».</p>
+        <span class="sq">Protection efficace&nbsp;:</span>
+        <div class="opts" data-champ="e3-C" role="radiogroup" aria-label="Protection efficace, incident C"><label class="coche"><input class="vh" type="radio" name="e3-C" value="passerelle"><span class="boite rond"></span>La Passerelle</label><label class="coche"><input class="vh" type="radio" name="e3-C" value="parefeu"><span class="boite rond"></span>Le Pare-feu</label><label class="coche"><input class="vh" type="radio" name="e3-C" value="antivirus"><span class="boite rond"></span>L'Antivirus</label></div>
+        <div class="v-std"><label class="sq" for="e3-C-j">Justification&nbsp;:</label><textarea id="e3-C-j" rows="3"></textarea><div class="microw"><button class="micbtn" id="mic-e3-C-j" data-nolecture onclick="dicter('mic-e3-C-j','e3-C-j')">&#x1F3A4; Dicter</button></div></div>
+        <div class="v-ad"><span class="sq">Justification&nbsp;:</span><div class="phrase"><label for="ad-e3-C-pas">Ce n'est pas</label><select id="ad-e3-C-pas" data-sel="e3-C-pas" data-liste="pasBC"></select><label for="ad-e3-C-car">car</label><select id="ad-e3-C-car" data-sel="e3-C-car" data-liste="carC"></select></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ EXERCICE 4 ════════════════ -->
+  <section class="exo" id="ex4">
+    <div class="exhdr">
+      <span class="num">4</span>
+      <h3>Citoyenneté numérique et cyberharcèlement</h3>
+      <span class="pts">5 points</span>
+    </div>
+    <div class="exbody" data-etapes>
+      <div class="qbloc etape">
+        <p class="recit" data-consigne>Léo, élève de 5ème, se dispute avec un camarade. Le lendemain, un faux compte utilisant la photo de profil de Léo est créé sur un réseau social. Ce compte publie des montages photo humiliants de Léo accompagnés d'insultes, partagés par une dizaine d'élèves. Léo n'ose plus venir en cours.</p>
+        <span class="qlabel" data-consigne><span class="qn">1.</span>Relevez dans le texte deux formes de cyber dangers / cyberharcèlement dont Léo est victime.<span class="qp">(1 pt)</span></span>
+        <div class="v-std duo">
+          <div class="avecmic"><input class="txt" id="e4-f1" type="text" autocomplete="off" aria-label="Forme n°1"><button class="micbtn" id="mic-e4-f1" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e4-f1','e4-f1')">&#x1F3A4;</button></div>
+          <div class="avecmic"><input class="txt" id="e4-f2" type="text" autocomplete="off" aria-label="Forme n°2"><button class="micbtn" id="mic-e4-f2" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e4-f2','e4-f2')">&#x1F3A4;</button></div>
+        </div>
+        <div class="v-ad duo">
+          <div><label class="sq" for="ad-e4-f1">Forme n°1</label><select id="ad-e4-f1" data-sel="e4-f1" data-liste="forme"></select></div>
+          <div><label class="sq" for="ad-e4-f2">Forme n°2</label><select id="ad-e4-f2" data-sel="e4-f2" data-liste="forme"></select></div>
+        </div>
+      </div>
+
+      <div class="qbloc etape">
+        <label class="qlabel" for="e4-loi" data-consigne><span class="qn">2.</span>Quelle loi est enfreinte lorsque l'on publie la photo de Léo sans son accord&nbsp;?<span class="qp">(1 pt)</span></label>
+        <div class="v-std"><div class="avecmic"><input class="txt" id="e4-loi" type="text" autocomplete="off"><button class="micbtn" id="mic-e4-loi" data-nolecture title="Dicter" aria-label="Dicter" onclick="dicter('mic-e4-loi','e4-loi')">&#x1F3A4;</button></div></div>
+        <div class="v-ad"><span class="sq" data-consigne>Publier la photo de Léo sans son accord ne respecte pas…</span><div class="opts" data-champ="e4-loi" data-liste="loi" role="radiogroup" aria-label="Loi enfreinte"></div></div>
+      </div>
+
+      <div class="qbloc etape">
+        <span class="qlabel" data-consigne><span class="qn">3.</span>Donnez deux conseils précis à Léo sur ce qu'il doit faire (et ne pas faire) face à cette situation.<span class="qp">(2 pts)</span></span>
+        <div class="v-std">
+          <label class="sq" for="e4-non">À ne surtout pas faire&nbsp;:</label>
+          <textarea id="e4-non" rows="2"></textarea>
+          <div class="microw"><button class="micbtn" id="mic-e4-non" data-nolecture onclick="dicter('mic-e4-non','e4-non')">&#x1F3A4; Dicter</button></div>
+          <label class="sq" for="e4-oui">À faire en priorité&nbsp;:</label>
+          <textarea id="e4-oui" rows="2"></textarea>
+          <div class="microw"><button class="micbtn" id="mic-e4-oui" data-nolecture onclick="dicter('mic-e4-oui','e4-oui')">&#x1F3A4; Dicter</button></div>
+        </div>
+        <div class="v-ad">
+          <div class="phrase"><label for="ad-e4-non">À ne surtout pas faire&nbsp;:</label><select id="ad-e4-non" data-sel="e4-non" data-liste="conseil"></select></div>
+          <div class="phrase" style="margin-top:10px"><label for="ad-e4-oui">À faire en priorité&nbsp;:</label><select id="ad-e4-oui" data-sel="e4-oui" data-liste="conseil"></select></div>
+        </div>
+      </div>
+
+      <div class="qbloc etape">
+        <label class="qlabel" for="e4-regle" data-consigne><span class="qn">4.</span>Donnez une règle d'or pour protéger son identité numérique et sa vie privée sur Internet.<span class="qp">(1 pt)</span></label>
+        <div class="v-std"><textarea id="e4-regle" rows="2"></textarea><div class="microw"><button class="micbtn" id="mic-e4-regle" data-nolecture onclick="dicter('mic-e4-regle','e4-regle')">&#x1F3A4; Dicter</button></div></div>
+        <div class="v-ad"><span class="sq" data-consigne>Ma règle d'or&nbsp;:</span><div class="opts colonne" data-champ="e4-regle" data-liste="regle" role="radiogroup" aria-label="Règle d'or"></div></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="sendbar" data-nolecture>
+  <div class="sendin">
+    <span class="msg" id="msg">Ton travail est enregistré automatiquement sur cet appareil.</span>
+    <button class="btn btn-s" id="btn-reprise" onclick="reprendreEnvoi()">&#x2935;&#xFE0F; Reprendre mon envoi</button>
+    <button class="btn btn-p" id="btn-send" onclick="envoyerAuProf()">&#x1F4E4; Envoyer au professeur</button>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   P2 5e — ÉVALUATION n°3 : organiser un réseau numérique (cap "reseau5e-ev3")
+   Notée sur 20. Cette page ne contient AUCUNE réponse attendue : la clé de
+   correction est dans corrige_evaluation3.chiffre.json, déchiffrée côté
+   professeur (EVALUATIONS["reseau5e-ev3"] dans index.html, note ajustable).
+   Deux versions, mêmes compétences et même barème : standard (réponses
+   rédigées) et adaptée (choix, phrases à compléter). La version adaptée est
+   IMPOSÉE par le professeur, élève par élève (action « capsule_reglages » du
+   serveur, PATCH-BACKEND-REGLAGES.md) ; elle se fixe à la première réponse.
+   Envoi, brouillon, reprise et verrou : repris de l'évaluation n°1.
+   ════════════════════════════════════════════════════════════════════ */
+"use strict";
+
+var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvUMmHHkm6Ia0tKIos-yt7NABmGeudS6CgYItDdtQNy5lmjSHX9MhZZLvI8_9xMu3-/exec";
+var SYNC_SECRET = "TECHNO-RB-2026-12MAI";
+var CAP_ID      = "reseau5e-ev3";
+var CAP_LABEL   = "P2 5e — Évaluation n°3";
+var PREFILL_KEY = "reseau5e-ev3_prefill";
+var QUEUE_KEY   = "reseau5e_ev3_offline_queue";
+var DRAFT_PFX   = "reseau5e_ev3_draft_";
+
+var USER = { id:"", p:"", n:"", c:"" };
+var ADAPTE = false;                                         /* version en cours */
+
+/* Étiquettes du schéma (1.1) : les cinq restent proposées, deux sont des intrus. */
+var ETIQUETTES = [["modem","Modem"],["serveur","Serveur"],["routeur","Routeur"],["passerelle","Passerelle"],["commutateur","Commutateur"]];
+/* Propositions de la version adaptée. Aucune n'est marquée juste ici : la clé dit laquelle l'est. */
+var LISTES = {
+  fonction: [["internet","échanger des données avec Internet (convertir le signal de la ligne)"],["stocker","stocker les fichiers et les comptes des utilisateurs"],
+             ["proteger","protéger le réseau contre les attaques venant de l'extérieur"],["aiguiller","orienter les données vers le bon appareil du réseau"]],
+  box: [["serveur","le serveur"],["box","la box Internet"],["borne","la borne wifi"],["commutateur","le commutateur"]],
+  objet: [["ordinateur","un ordinateur portable"],["thermostat","un thermostat connecté"],["radio","une radio à piles"],["ampoule","une ampoule connectée"],
+          ["smartphone","un smartphone"],["enceinte","une enceinte connectée"],["lampe","une lampe de poche"],["volet","des volets roulants connectés"],
+          ["frigo","un réfrigérateur connecté"],["camera","une caméra de surveillance connectée"]],
+  malware: [["espion","un logiciel espion"],["pub","un logiciel publicitaire"],["troie","un cheval de Troie"],["rancon","un logiciel de rançon (rançongiciel)"]],
+  justif: [["verrou","ses fichiers sont verrouillés et on lui réclame 200 €"],["pub","des publicités s'affichent sans arrêt sur son écran"],
+           ["cache","le logiciel téléchargé fonctionne, mais il cache un autre programme"],["mdp","un programme caché enregistre ses mots de passe et les envoie à un pirate"]],
+  antivirus: [["parefeu","le pare-feu"],["antivirus","l'antivirus"],["routeur","le routeur"],["traitement","le traitement de texte"]],
+  precaution: [["eteindre","éteindre l'ordinateur chaque soir"],["maj","le mettre à jour régulièrement"],["desinstaller","le désinstaller de temps en temps"],["fond","changer le fond d'écran"]],
+  pasA: [["routeur","le Routeur"],["modem","le Modem"]],
+  pasBC: [["passerelle","la Passerelle"],["parefeu","le Pare-feu"],["antivirus","l'Antivirus"]],
+  carA: [["pirate","un pirate attaque le réseau depuis l'extérieur"],["local","le réseau local fonctionne : à l'intérieur, les données vont bien au bon appareil"],
+         ["programme","un programme inconnu a été lancé sur un ordinateur"]],
+  carB: [["programme","un programme a été lancé sur un ordinateur du collège"],["sortie","les fichiers ne sortent plus vers la ligne de l'opérateur"],
+         ["entree","l'attaque vient de l'extérieur et elle est bloquée à l'entrée du réseau, avant d'atteindre les caméras"]],
+  carC: [["lance","le programme s'est bien lancé sur le poste : c'est son accès au réseau vers l'extérieur qui a été bloqué"],
+         ["pirate","un pirate attaque le réseau depuis l'extérieur"],["sortie","les fichiers ne sortent plus vers la ligne de l'opérateur"]],
+  forme: [["piratage","le piratage de son mot de passe"],["usurpation","l'usurpation de son identité (un faux compte avec sa photo)"],["virus","un virus sur son ordinateur"],
+          ["montages","la diffusion de montages photo humiliants"],["pub","des courriels publicitaires"],["insultes","des insultes publiées et partagées"]],
+  loi: [["auteur","le droit d'auteur"],["route","le code de la route"],["image","le droit à l'image"],["consommation","le code de la consommation"]],
+  conseil: [["captures","garder les preuves (captures d'écran)"],["repondre","répondre aux insultes ou se venger"],["parler","en parler à un adulte (parents, CPE, professeur, 3018)"],
+            ["supprimer","supprimer les messages et les photos (les preuves)"],["signaler","bloquer et signaler le compte"]],
+  regle: [["public","mettre son profil en public pour avoir plus d'abonnés"],["perso","ne jamais partager ses informations personnelles (adresse, téléphone, mots de passe…)"],
+          ["mdp","donner son mot de passe à son meilleur ami"],["photos","publier des photos de ses amis sans leur demander"]]
+};
+
+/* Champs. COMMUNS : identiques dans les deux versions. STD : réponses rédigées.
+   AD : choix de la version adaptée (même clé quand la question est la même). */
+var CHAMPS_COMMUNS = ["e1-c1","e1-c2","e1-c3","e3-A","e3-B","e3-C"];
+var CHAMPS_STD = ["e1-f1","e1-f2","e1-f3","e1-box","e1-o1","e1-o2","e2-m1","e2-m1-j","e2-m2","e2-m2-j","e2-av","e2-maj",
+                  "e3-A-j","e3-B-j","e3-C-j","e4-f1","e4-f2","e4-loi","e4-non","e4-oui","e4-regle"];
+var CHAMPS_AD  = ["e1-f1","e1-f2","e1-f3","e1-box","e1-o1","e1-o2","e2-m1","e2-m1-j","e2-m2","e2-m2-j","e2-av","e2-maj",
+                  "e3-A-pas","e3-A-car","e3-B-pas","e3-B-car","e3-C-pas","e3-C-car","e4-f1","e4-f2","e4-loi","e4-non","e4-oui","e4-regle"];
+var EXOS = [["Exercice 1", /^e1-/], ["Exercice 2", /^e2-/], ["Exercice 3", /^e3-/], ["Exercice 4", /^e4-/]];
+var choix = {};          /* réponses à choisir : cases du schéma, cases cochées, listes */
+
+function $(id){ return document.getElementById(id); }
+function val(id){ var e = $(id); return e ? String(e.value || "").trim() : ""; }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function slug(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+}
+function flash(html, type){
+  var m = $("msg");
+  if (!m) return;
+  m.innerHTML = html;
+  m.className = "msg " + (type || "");
+}
+function champsActifs(){ return CHAMPS_COMMUNS.concat(ADAPTE ? CHAMPS_AD : CHAMPS_STD); }
+function totalRep(){ return champsActifs().length; }
+function estChoix(k){ return CHAMPS_COMMUNS.indexOf(k) >= 0 || ADAPTE; }
+function valeur(k){ return estChoix(k) ? (choix[k] || "") : val(k); }
+
+/* ════════════ VERSION ════════════ */
+function appliquerVersion(ad){
+  ADAPTE = !!ad;
+  document.documentElement.classList.toggle("adapte", ADAPTE);
+  $("pill-adapte").hidden = !ADAPTE;
+  try { if (window.LectureImmersive && LectureImmersive.consignes) LectureImmersive.consignes(); } catch(e){}
+  majProgression();
+}
+
+/* ════════════ CHOIX : cases cochées et listes ════════════
+   Aucun retour « juste / faux » : c'est une évaluation, pas un entraînement. */
+function remplirListes(){
+  var zones = document.querySelectorAll("[data-champ][data-liste]");
+  for (var i = 0; i < zones.length; i++){
+    var z = zones[i], ch = z.getAttribute("data-champ"), h = "";
+    LISTES[z.getAttribute("data-liste")].forEach(function(o){
+      h += '<label class="coche"><input class="vh" type="radio" name="ad-' + ch + '" value="' + o[0] + '"><span class="boite rond"></span>' + esc(o[1]) + '</label>';
+    });
+    z.innerHTML = h;
+  }
+  var sels = document.querySelectorAll("select[data-sel]");
+  for (var j = 0; j < sels.length; j++){
+    var s = sels[j], h2 = '<option value="">— choisir —</option>';
+    LISTES[s.getAttribute("data-liste")].forEach(function(o){ h2 += '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; });
+    s.innerHTML = h2;
+  }
+}
+function brancherChoix(){
+  var zones = document.querySelectorAll("[data-champ]");
+  for (var i = 0; i < zones.length; i++){
+    (function(zone){
+      var champ = zone.getAttribute("data-champ");
+      var radios = zone.querySelectorAll("input[type=radio]");
+      for (var j = 0; j < radios.length; j++){
+        radios[j].addEventListener("change", function(){
+          choix[champ] = this.value;
+          marquerChoix(zone, this.value);
+          apresReponse();
+        });
+      }
+    })(zones[i]);
+  }
+  var sels = document.querySelectorAll("select[data-sel]");
+  for (var k = 0; k < sels.length; k++){
+    sels[k].addEventListener("change", function(){
+      choix[this.getAttribute("data-sel")] = this.value;
+      this.classList.toggle("filled", !!this.value);
+      apresReponse();
+    });
+  }
+}
+function marquerChoix(zone, valeur){
+  var radios = zone.querySelectorAll("input[type=radio]");
+  for (var k = 0; k < radios.length; k++){
+    var pris = radios[k].value === valeur;
+    radios[k].checked = pris;
+    radios[k].parentNode.classList.toggle("pris", pris);
+  }
+}
+function appliquerChoix(){
+  var zones = document.querySelectorAll("[data-champ]");
+  for (var i = 0; i < zones.length; i++) marquerChoix(zones[i], choix[zones[i].getAttribute("data-champ")] || "");
+  var sels = document.querySelectorAll("select[data-sel]");
+  for (var j = 0; j < sels.length; j++){
+    sels[j].value = choix[sels[j].getAttribute("data-sel")] || "";
+    sels[j].classList.toggle("filled", !!sels[j].value);
+  }
+  afficherSchema();
+}
+
+/* ════════════ SCHÉMA À COMPLÉTER (1.1) ════════════
+   Glisser-déposer, clic sur l'étiquette puis sur la case, ou liste déroulante :
+   trois façons de répondre, la même réponse. Une étiquette ne se pose qu'une fois. */
+var CASES_X = [20, 41.4, 62.8];              /* position des cases, en % de la largeur (entre les flèches du SVG) */
+var etiquetteChoisie = "";
+function libEtiquette(v){ for (var i = 0; i < ETIQUETTES.length; i++) if (ETIQUETTES[i][0] === v) return ETIQUETTES[i][1]; return ""; }
+function construireSchema(){
+  var archi = $("archi"), banque = $("banque");
+  [1,2,3].forEach(function(n){
+    var z = document.createElement("button");
+    z.type = "button"; z.className = "zone"; z.id = "zone-" + n;
+    z.style.left = CASES_X[n-1] + "%";
+    z.setAttribute("data-nolecture", "");
+    z.addEventListener("click", function(){ cliquerCase(n); });
+    z.addEventListener("dragover", function(e){ e.preventDefault(); z.classList.add("survol"); });
+    z.addEventListener("dragleave", function(){ z.classList.remove("survol"); });
+    z.addEventListener("drop", function(e){
+      e.preventDefault(); z.classList.remove("survol");
+      var v = ""; try { v = e.dataTransfer.getData("text/plain"); } catch(x){}
+      if (v) poser(n, v);
+    });
+    archi.appendChild(z);
+  });
+  ETIQUETTES.forEach(function(t){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "etiq"; b.id = "etiq-" + t[0];
+    b.draggable = true; b.textContent = t[1];
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function(){ etiquetteChoisie = etiquetteChoisie === t[0] ? "" : t[0]; afficherSchema(); });
+    b.addEventListener("dragstart", function(e){ try { e.dataTransfer.setData("text/plain", t[0]); e.dataTransfer.effectAllowed = "move"; } catch(x){} });
+    banque.appendChild(b);
+  });
+  [1,2,3].forEach(function(n){
+    var s = $("sel-c" + n), h = '<option value="">— choisir —</option>';
+    ETIQUETTES.forEach(function(t){ h += '<option value="' + t[0] + '">' + t[1] + '</option>'; });
+    s.innerHTML = h;
+    s.addEventListener("change", function(){ poser(n, s.value); });
+  });
+}
+function cliquerCase(n){
+  if (etiquetteChoisie){ poser(n, etiquetteChoisie); etiquetteChoisie = ""; afficherSchema(); return; }
+  if (choix["e1-c" + n]){ poser(n, ""); return; }                       /* case remplie : on la vide */
+  flash("Choisis d'abord une étiquette, puis clique sur la case.", "wait");
+}
+function poser(n, v){
+  if (v) [1,2,3].forEach(function(m){ if (m !== n && choix["e1-c" + m] === v) choix["e1-c" + m] = ""; });
+  choix["e1-c" + n] = v || "";
+  afficherSchema(); apresReponse();
+}
+function afficherSchema(){
+  [1,2,3].forEach(function(n){
+    var v = choix["e1-c" + n] || "", z = $("zone-" + n);
+    if (!z) return;
+    z.innerHTML = '<span class="n">Équipement n°' + n + '</span><span class="lib' + (v ? "" : " vide") + '">' + (v ? esc(libEtiquette(v)) : "à compléter") + "</span>";
+    z.classList.toggle("remplie", !!v);
+    z.classList.toggle("cible", !!etiquetteChoisie);
+    z.setAttribute("aria-label", "Équipement n°" + n + " : " + (v ? libEtiquette(v) : "vide") + (etiquetteChoisie ? ". Clique pour y poser " + libEtiquette(etiquetteChoisie) : v ? ". Clique pour vider la case" : ""));
+    var s = $("sel-c" + n); if (s){ s.value = v; s.classList.toggle("filled", !!v); }
+  });
+  ETIQUETTES.forEach(function(t){
+    var b = $("etiq-" + t[0]); if (!b) return;
+    b.setAttribute("aria-pressed", etiquetteChoisie === t[0] ? "true" : "false");
+    var posee = [1,2,3].some(function(n){ return choix["e1-c" + n] === t[0]; });
+    b.classList.toggle("posee", posee);
+  });
+}
+
+/* ════════════ DICTÉE VOCALE ════════════ */
+var _micActif = null;
+function dicter(btnId, cibleId){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    flash("La dictée n'est pas disponible dans ce navigateur. Sur iPad, utilise le <strong>micro du clavier</strong> " +
+          "(touche &#x1F3A4; en bas du clavier) ; sur ordinateur, ouvre la page avec Chrome ou Edge.", "err");
+    return;
+  }
+  if (_micActif && _micActif.btnId === btnId){ try{ _micActif.recog.stop(); }catch(e){} return; }
+  if (_micActif){ try{ _micActif.recog.stop(); }catch(e){} }
+
+  var recog = new SR();
+  recog.lang = "fr-FR"; recog.continuous = true; recog.interimResults = true;
+  var btn = $(btnId), ta = $(cibleId);
+  var libelle = btn ? btn.innerHTML : "";
+  if (btn){ btn.classList.add("rec"); btn.innerHTML = "&#x23F9;" + (btn.textContent.length > 3 ? " Arrêter" : ""); }
+  if (ta) ta.focus();
+  var base = ta ? ta.value : "", provisoire = "";
+
+  recog.onresult = function(e){
+    provisoire = "";
+    var fin = base;
+    for (var i = e.resultIndex; i < e.results.length; i++){
+      if (e.results[i].isFinal){
+        fin += (fin && !/\s$/.test(fin) ? " " : "") + e.results[i][0].transcript;
+        base = fin;
+      } else provisoire = e.results[i][0].transcript;
+    }
+    if (ta){ ta.value = base + (provisoire ? " " + provisoire : ""); marquerRempli(ta); }
+  };
+  function arreter(){
+    if (ta && provisoire){ ta.value = base; marquerRempli(ta); }
+    _micActif = null;
+    if (btn){ btn.classList.remove("rec"); btn.innerHTML = libelle; }
+    apresReponse();
+  }
+  recog.onerror = function(e){
+    arreter();
+    if (e.error === "not-allowed") flash("Micro refusé : autorise le microphone dans la barre d'adresse du navigateur.", "err");
+    else if (e.error !== "aborted") flash("Problème de micro : " + e.error, "err");
+  };
+  recog.onend = arreter;
+  try { recog.start(); _micActif = { recog:recog, btnId:btnId }; }
+  catch(e){ arreter(); }
+}
+
+/* ════════════ PROGRESSION ════════════ */
+function marquerRempli(el){
+  if (!el || !el.classList) return;
+  el.classList.toggle("filled", String(el.value || "").trim().length > 0);
+}
+function compterRepondu(){
+  return champsActifs().filter(function(k){ return !!valeur(k); }).length;
+}
+function copieVierge(){
+  var tout = CHAMPS_COMMUNS.concat(CHAMPS_STD);
+  for (var i = 0; i < tout.length; i++) if (val(tout[i])) return false;
+  for (var k in choix) if (choix.hasOwnProperty(k) && choix[k]) return false;
+  return true;
+}
+function majProgression(){
+  var n = compterRepondu(), t = totalRep();
+  $("pcount").textContent = n + " / " + t + " réponse" + (n > 1 ? "s" : "");
+  $("pbar-fill").style.width = (n / t * 100) + "%";
+}
+function apresReponse(){ majProgression(); enregistrerBrouillon(); }
+
+/* ════════════ BROUILLON (par appareil) ════════════ */
+function cleAnonyme(){ return DRAFT_PFX + "anon"; }
+function cleBrouillon(){
+  if (USER.id) return DRAFT_PFX + USER.id;
+  var p = val("inp-prenom"), n = val("inp-nom");
+  if (!p || !n) return cleAnonyme();
+  return DRAFT_PFX + (slug(p + " " + n) || "anon");
+}
+function etatCourant(){
+  var champs = {};
+  champsActifs().forEach(function(k){ champs[k] = valeur(k); });
+  champs._adapte = ADAPTE ? "oui" : "non";
+  return { p:val("inp-prenom"), n:val("inp-nom"), c:val("inp-classe"), champs:champs };
+}
+function enregistrerBrouillon(){
+  try {
+    var cle = cleBrouillon();
+    /* Garde-fou : une copie vide ne remplace jamais une copie déjà enregistrée. */
+    if (copieVierge() && localStorage.getItem(cle)) return;
+    localStorage.setItem(cle, JSON.stringify({ etat:etatCourant(), ts:Date.now() }));
+    if (cle !== cleAnonyme()) localStorage.removeItem(cleAnonyme());
+    if (!copieVierge()){
+      var d = new Date();
+      $("sauve").textContent = "✓ Enregistré à " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    }
+  } catch(e){}
+}
+function appliquerEtat(etat){
+  if (!etat) return;
+  if (etat.p && !val("inp-prenom")) $("inp-prenom").value = etat.p;
+  if (etat.n && !val("inp-nom"))    $("inp-nom").value    = etat.n;
+  if (etat.c && !val("inp-classe")) $("inp-classe").value = etat.c;
+  var f = etat.champs || {};
+  appliquerVersion(f._adapte === "oui");
+  choix = {};
+  CHAMPS_COMMUNS.forEach(function(k){ if (f[k]) choix[k] = f[k]; });
+  if (ADAPTE) CHAMPS_AD.forEach(function(k){ if (f[k]) choix[k] = f[k]; });
+  else CHAMPS_STD.forEach(function(k){ var e = $(k); if (e){ e.value = f[k] || ""; marquerRempli(e); } });
+  appliquerChoix();
+  majProgression();
+}
+var _minuteurBrouillon = null;
+function enregistrerBientot(){
+  clearTimeout(_minuteurBrouillon);
+  _minuteurBrouillon = setTimeout(enregistrerBrouillon, 700);
+}
+function restaurerBrouillon(){
+  try {
+    var brut = localStorage.getItem(cleBrouillon()) || localStorage.getItem(cleAnonyme());
+    if (!brut) return;
+    var d = JSON.parse(brut);
+    if (d && d.etat) appliquerEtat(d.etat);
+  } catch(e){}
+}
+
+/* ════════════ VERSION ADAPTÉE IMPOSÉE PAR LE PROFESSEUR ════════════
+   Lue à l'ouverture. Elle ne s'applique qu'à une copie vierge : une copie
+   commencée garde sa version, pour ne jamais effacer de réponses. */
+function lireReglages(){
+  if (!USER.id) return;
+  var q = "?action=capsule_reglages&cap=" + CAP_ID + "&cls=" + encodeURIComponent(USER.c || "") + "&eid=" + encodeURIComponent(USER.id)
+        + "&secret=" + encodeURIComponent(SYNC_SECRET) + "&t=" + Date.now();
+  fetch(urlLecture() + q).then(function(r){ return r.json(); }).then(function(d){
+    if (!d || !d.ok){ try { console.info("[reseau5e-ev3] réglages indisponibles : " + (d && d.error || "?")); } catch(e){} return; }
+    var voulu = d.adapte === true;
+    if (voulu !== ADAPTE && copieVierge()){ appliquerVersion(voulu); enregistrerBrouillon(); }
+  }).catch(function(){});
+}
+
+/* ════════════ REPRENDRE UN ENVOI ════════════ */
+function reprendreEnvoi(){
+  var p = val("inp-prenom"), n = val("inp-nom");
+  if (!p || !n){
+    flash("✋ Écris d'abord ton <strong>prénom et ton nom</strong> en haut de la page.", "err");
+    $(p ? "inp-nom" : "inp-prenom").focus(); return;
+  }
+  if (copieLocaleVerrouillee()){ flash(MSG_VERROU, "err"); return; }
+  if (!copieVierge() && !confirm("Ta copie actuelle sera remplacée par ton dernier envoi. Continuer ?")) return;
+  flash("⟳ Recherche de ton dernier envoi…", "wait");
+  var btn = $("btn-reprise"); btn.disabled = true;
+  var classeR = val("inp-classe") ? ("5" + val("inp-classe").toUpperCase()) : (USER.c || "");
+  var eidNom  = CAP_ID + "." + (slug(classeR) || "5x") + "." + (slug(p + " " + n) || "eleve");
+  lireEnvoisMoi([USER.id, eidNom], function(liste){
+    btn.disabled = false;
+    if (liste === null){ flash("La reprise n'a pas abouti (réseau ?). Préviens ton professeur.", "err"); return; }
+    var moi = slug(p + " " + n), trouve = null;
+    for (var i = 0; i < liste.length; i++){
+      var s = liste[i];
+      if (s.cap !== CAP_ID) continue;
+      if (slug(s.ename || "") !== moi) continue;
+      if (!trouve || new Date(s.dateISO) > new Date(trouve.dateISO)) trouve = s;
+    }
+    if (envoiVerrouille(trouve) || copieLocaleVerrouillee()){ flash(MSG_VERROU, "err"); return; }
+    if (!trouve || !trouve.fields){
+      flash("Aucun envoi retrouvé à ton nom. Vérifie l'orthographe de ton prénom et de ton nom.", "err");
+      return;
+    }
+    appliquerEtat({ p:p, n:n, c:val("inp-classe"), champs:trouve.fields });
+    enregistrerBrouillon();
+    flash("✅ Copie du " + new Date(trouve.dateISO).toLocaleString("fr-FR") + " rechargée. Tu peux continuer.", "ok");
+  });
+}
+
+/* ════════════ VERROU DE CONSULTATION ════════════
+   Le professeur peut verrouiller une copie rendue, ou armer la capsule pour que
+   toute copie naisse verrouillée (champ « locked », venu du serveur). Elle ne se
+   recharge plus et ne se renvoie plus ; le brouillon n'est jamais touché. */
+var MSG_VERROU = "Travail rendu — consultation temporairement indisponible.";
+function envoiVerrouille(sub){ return !!sub && (sub.locked === true || sub.locked === "TRUE" || sub.locked === "true"); }
+function copieLocaleVerrouillee(){
+  if (!USER.id) return false;
+  try {
+    var subs = JSON.parse(localStorage.getItem("subs") || "[]");
+    for (var i = 0; i < subs.length; i++)
+      if (subs[i] && subs[i].eid === USER.id && subs[i].cap === CAP_ID && envoiVerrouille(subs[i])) return true;
+  } catch(e){}
+  return false;
+}
+function urlLecture(){
+  try {
+    var hn = (location.hostname || "").toLowerCase();
+    if (hn === "localhost" || hn === "127.0.0.1" || hn === "::1" || hn === "[::1]" || hn === ""){
+      var u = localStorage.getItem("apps_script_url_test") || "";
+      if (/^https:\/\/script\.google\.com\//.test(u)) return u;
+    }
+  } catch(e){}
+  return APPS_SCRIPT_URL;
+}
+function lireEnvois(eid, onDone, sansRepli){
+  if (!eid){ onDone(null); return; }
+  var base = urlLecture(), q = "&secret=" + encodeURIComponent(SYNC_SECRET) + "&t=" + Date.now();
+  function lire(url, suite){ fetch(url).then(function(r){ return r.json(); }).then(suite).catch(function(){ onDone(null); }); }
+  lire(base + "?action=own&eid=" + encodeURIComponent(eid) + q, function(d){
+    if (d && d.ok && d.subs){ onDone(d.subs); return; }
+    if (d && d.error === "unknown_action" && !sansRepli){
+      lire(base + "?action=list" + q, function(d2){ onDone(d2 && d2.ok && d2.subs ? d2.subs : null); });
+      return;
+    }
+    onDone(null);
+  });
+}
+function voileVerrou(){
+  if (document.getElementById("voile-verrou")) return;
+  var v = document.createElement("div");
+  v.id = "voile-verrou";
+  v.setAttribute("role", "alert");
+  v.style.cssText = "position:fixed;inset:0;z-index:99999;background:#F4F6F8;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:600 17px/1.5 system-ui,sans-serif;color:#1F2D3D";
+  v.textContent = MSG_VERROU;
+  document.body.appendChild(v);
+}
+function controlerVerrou(){
+  if (!USER.id) return;
+  if (copieLocaleVerrouillee()){ voileVerrou(); return; }
+  lireEnvois(USER.id, function(liste){
+    if (!liste) return;
+    for (var i = 0; i < liste.length; i++)
+      if (liste[i] && liste[i].eid === USER.id && liste[i].cap === CAP_ID && envoiVerrouille(liste[i])){ voileVerrou(); return; }
+  }, true);
+}
+function lireEnvoisMoi(eids, onDone){
+  var vus = {}, liste = [], echec = true, i = 0;
+  eids = eids.filter(function(e){ if (!e || vus[e]) return false; vus[e] = 1; return true; });
+  (function suivant(){
+    if (i >= eids.length){ onDone(echec ? null : liste); return; }
+    lireEnvois(eids[i++], function(r){ if (r){ echec = false; liste = liste.concat(r); } suivant(); });
+  })();
+}
+
+/* ════════════ ENVOI AU PROFESSEUR ════════════ */
+function urlPrete(){ return APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf("VOTRE_URL") < 0; }
+function mettreEnFile(sub){
+  try {
+    var q = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    q = q.filter(function(x){ return x.eid !== sub.eid; });
+    q.push(sub);
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+  } catch(e){}
+}
+function retirerDeLaFile(sub){
+  try {
+    var q = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    q = q.filter(function(x){ return x.eid !== sub.eid; });
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+  } catch(e){}
+}
+function deposerEnLocal(sub){
+  try {
+    var subs = JSON.parse(localStorage.getItem("subs") || "[]");
+    subs = subs.filter(function(s){ return !(s.eid === sub.eid && s.cap === sub.cap); });
+    subs.push(sub);
+    localStorage.setItem("subs", JSON.stringify(subs));
+  } catch(e){}
+}
+/* Règle 4 : une page servie en local n'écrit jamais dans le classeur de production.
+   Seul un déploiement de TEST, désigné par localStorage.apps_script_url_test,
+   débloque l'écriture. "" = envoi refusé. */
+function urlEcriture(){
+  var hn = (location.hostname || "").toLowerCase();
+  if (!(hn === "localhost" || hn === "127.0.0.1" || hn === "::1" || hn === "[::1]" || hn === "")) return APPS_SCRIPT_URL;
+  try {
+    var u = localStorage.getItem("apps_script_url_test") || "";
+    if (u && u !== APPS_SCRIPT_URL && /^https:\/\/script\.google\.com\//.test(u)) return u;
+  } catch(e){}
+  return "";
+}
+function refuserEcritureLocale(){
+  try {
+    console.warn("[capsule] Page servie en local (" + (location.hostname || "fichier") +
+      ") : l'envoi vers le classeur de production a été bloqué. Le travail reste en file locale.");
+  } catch(e){}
+}
+function poster(sub, fini){
+  mettreEnFile(sub);
+  var cible = urlEcriture();
+  if (!cible){ refuserEcritureLocale(); if (fini) fini(false); return; }
+  if (!urlPrete()){ if (fini) fini(false); return; }
+  try {
+    fetch(cible, {
+      method:"POST", mode:"no-cors",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ secret: SYNC_SECRET, sub: sub })
+    }).then(function(){ retirerDeLaFile(sub); if (fini) fini(true); })
+      .catch(function(){ if (fini) fini(false); });
+  } catch(e){ if (fini) fini(false); }
+}
+function viderLaFile(){
+  try {
+    var q = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    if (!q.length || !urlPrete() || !urlEcriture()) return;
+    q.forEach(function(sub){ poster(sub); });
+  } catch(e){}
+}
+/* Résumé lisible (colonne « open » du classeur) : les réponses rédigées de la version standard. */
+function resumeOuvert(champs){
+  if (champs._adapte === "oui") return "Version adaptée (réponses à choisir).";
+  var bouts = [], lib = { "e1-f1":"Fonction 1", "e1-f2":"Fonction 2", "e1-f3":"Fonction 3", "e1-box":"Maison", "e2-m1":"Malware 1", "e2-m1-j":"Car",
+    "e2-m2":"Malware 2", "e2-m2-j":"Car", "e2-av":"Logiciel", "e2-maj":"Précaution", "e3-A-j":"Incident A", "e3-B-j":"Incident B", "e3-C-j":"Incident C",
+    "e4-loi":"Loi", "e4-non":"À ne pas faire", "e4-oui":"À faire", "e4-regle":"Règle d'or" };
+  Object.keys(lib).forEach(function(k){ if (champs[k]) bouts.push(lib[k] + " : " + champs[k]); });
+  return bouts.join("\n\n");
+}
+function fabriquerEnvoi(){
+  var etat = etatCourant();
+  var classe = etat.c ? ("5" + etat.c.toUpperCase()) : (USER.c || "");
+  var ename  = (etat.p + " " + etat.n).trim();
+  var eid    = USER.id || (CAP_ID + "." + (slug(classe) || "5x") + "." + (slug(ename) || "eleve"));
+  return {
+    id: Date.now(),
+    eid: eid,
+    ename: ename || "Élève",
+    ecls: classe,
+    cap: CAP_ID,
+    caplbl: CAP_LABEL,
+    score: compterRepondu(),
+    qcmTot: totalRep(),
+    open: resumeOuvert(etat.champs),
+    fields: etat.champs,
+    date: new Date().toLocaleDateString("fr-FR"),
+    dateISO: new Date().toISOString(),
+    status: "pending"
+  };
+}
+/* Avertissement doux : on dit où sont les réponses vides, sans bloquer l'envoi. */
+function videsParExercice(){
+  var vides = [];
+  EXOS.forEach(function(ex){
+    var n = champsActifs().filter(function(k){ return ex[1].test(k) && !valeur(k); }).length;
+    if (n) vides.push(ex[0] + " : " + n + " réponse" + (n > 1 ? "s" : "") + " vide" + (n > 1 ? "s" : ""));
+  });
+  return vides;
+}
+function envoyerAuProf(){
+  if (copieLocaleVerrouillee()){ flash(MSG_VERROU, "err"); return; }
+  var p = val("inp-prenom"), n = val("inp-nom"), c = val("inp-classe");
+  if (!p || !n){
+    flash("✋ Écris d'abord ton <strong>prénom et ton nom</strong> en haut de la page.", "err");
+    $(p ? "inp-nom" : "inp-prenom").focus(); return;
+  }
+  if (!c){
+    flash("✋ Indique la <strong>lettre de ta classe</strong> (exemple : A pour 5A) en haut de la page.", "err");
+    $("inp-classe").focus(); return;
+  }
+  var vides = videsParExercice();
+  var avert = vides.length ? ("Tu peux encore compléter ta copie :\n• " + vides.join("\n• ") + "\n\n") : "";
+  if (!confirm(avert + "Envoyer ta copie au professeur ?\nUne fois envoyée, elle peut être verrouillée : relis-toi bien avant.")) return;
+
+  var btn = $("btn-send");
+  btn.disabled = true;
+  flash("⟳ Envoi en cours…", "wait");
+  enregistrerBrouillon();
+  var sub = fabriquerEnvoi();
+  deposerEnLocal(sub);
+  try { if (window.parent && window.parent !== window && window.parent.renderDash) window.parent.renderDash(); } catch(e){}
+  poster(sub, function(ok){
+    btn.disabled = false;
+    if (ok){
+      flash("✅ <strong>Copie envoyée au professeur</strong> le " + new Date().toLocaleString("fr-FR") + ".", "ok");
+    } else {
+      flash("⚠️ L'envoi n'a pas abouti (réseau ?). Ta copie est <strong>conservée sur cet appareil</strong> " +
+            "et repartira automatiquement. Préviens ton professeur.", "err");
+    }
+  });
+}
+
+/* ════════════ IDENTITÉ ET EN-TÊTE PAPIER ════════════ */
+function lireIdentite(){
+  try {
+    var brut = localStorage.getItem(PREFILL_KEY);
+    if (!brut) return;
+    var d = JSON.parse(brut);
+    if (!d) return;
+    USER = { id:d.id || "", p:d.p || "", n:d.n || "", c:d.c || "" };
+    if (d.p) $("inp-prenom").value = d.p;
+    if (d.n) $("inp-nom").value    = d.n;
+    if (d.c) $("inp-classe").value = String(d.c).replace(/^5/, "");
+    verrouillerIdentite();
+  } catch(e){}
+}
+function verrouillerIdentite(){
+  if (!USER.p || !USER.n) return;
+  ["inp-prenom","inp-nom","inp-classe"].forEach(function(id){
+    var e = $(id);
+    if (!e) return;
+    e.readOnly = true;
+    e.tabIndex = -1;
+    e.title = "Identité de ton compte — elle ne se modifie pas ici.";
+  });
+  var z = document.querySelector(".ident");
+  if (z && !document.getElementById("ident-compte")){
+    var n = document.createElement("div");
+    n.id = "ident-compte";
+    n.setAttribute("data-nolecture","");
+    n.textContent = "\u{1F512} identité de ton compte";
+    n.style.cssText = "flex-basis:100%;font-size:10.5px;color:#CDBBFF;letter-spacing:.3px";
+    z.appendChild(n);
+  }
+}
+function majEntetePapier(){
+  var p = val("inp-prenom"), n = val("inp-nom"), c = val("inp-classe").toUpperCase();
+  var qui = (p + " " + n).trim();
+  $("papier-nom").textContent = qui ? (qui + (c ? "  ·  5" + c : "")) : "Nom :             Classe :";
+}
+function calerBarreOutils(){
+  var h = document.querySelector("header");
+  if (h) document.documentElement.style.setProperty("--h-entete", h.offsetHeight + "px");
+}
+
+/* ════════════ CORRECTION DU PROFESSEUR ════════════
+   La copie corrigée redescend par localStorage.subs, alimenté par le site. */
+var CORR_SECTIONS = [
+  { cle:"e1q1", label:"1.1 Schéma d'architecture", max:1.5 },
+  { cle:"e1q2", label:"1.2 Fonction des équipements", max:1.5 },
+  { cle:"e1q3", label:"1.3 L'appareil de la maison", max:1 },
+  { cle:"e1q4", label:"1.4 Réseau numérique", max:1 },
+  { cle:"e2q1", label:"2.1 Les deux malwares", max:2 },
+  { cle:"e2q2", label:"2.2 Logiciel de sécurité", max:1 },
+  { cle:"e2q3", label:"2.3 Précaution", max:1 },
+  { cle:"e3A", label:"3 Incident A", max:2 },
+  { cle:"e3B", label:"3 Incident B", max:2 },
+  { cle:"e3C", label:"3 Incident C", max:2 },
+  { cle:"e4q1", label:"4.1 Formes de cyberharcèlement", max:1 },
+  { cle:"e4q2", label:"4.2 La loi", max:1 },
+  { cle:"e4q3", label:"4.3 Conseils à Léo", max:2 },
+  { cle:"e4q4", label:"4.4 Règle d'or", max:1 }
+];
+var CORR_TOTAL = 20;
+function corrSections(){
+  try {
+    var d = window.parent && window.parent !== window && window.parent.EVALUATIONS && window.parent.EVALUATIONS[CAP_ID];
+    if (d && d.sections && d.sections.length) { CORR_TOTAL = d.total || CORR_TOTAL; return d.sections; }
+  } catch(e){}
+  return CORR_SECTIONS;
+}
+function corrMaSoumission(){
+  if (!USER || !USER.id) return null;
+  try {
+    var subs = JSON.parse(localStorage.getItem("subs") || "[]");
+    for (var i = 0; i < subs.length; i++) if (subs[i].eid === USER.id && subs[i].cap === CAP_ID) return subs[i];
+  } catch(e){}
+  return null;
+}
+function corrFmt(n){
+  n = Math.round(Number(n) * 100) / 100;
+  return (n % 1 === 0) ? String(n) : String(n).replace(".", ",");
+}
+function afficherCorrectionProf(){
+  var hote = document.getElementById("bloc-correction");
+  if (!hote) return;
+  var s = corrMaSoumission();
+  if (!s){ hote.innerHTML = ""; return; }
+  if (s.status === "pending"){
+    hote.innerHTML = '<div class="corr-attente">&#x23F3; Ta copie a bien été envoyée. Elle est <b>en attente de correction</b> par ton professeur.</div>';
+    return;
+  }
+  if (s.status === "rejected"){
+    hote.innerHTML = '<div class="corr-attente" style="border-color:#C0392B;background:#FADBD8;color:#8E2018">'
+      + '<b>&#x1F504; Travail à retravailler.</b> Ton professeur te demande de reprendre cette évaluation.'
+      + (s.appreciation ? '<div class="corr-appr">' + esc(s.appreciation) + '</div>' : '') + '</div>';
+    return;
+  }
+  if (s.status !== "validated" || s.adjustedScore === undefined || s.adjustedScore === ""){ hote.innerHTML = ""; return; }
+  var sections = corrSections();
+  var note = Number(s.adjustedScore), pct = note / CORR_TOTAL * 100;
+  var classe = pct >= 75 ? "" : pct >= 50 ? " moyen" : " faible";
+  var pts = s.adjustedPts || {};
+  var x = '<div class="corr-prof' + classe + '">';
+  x += '<div class="corr-tete"><div class="lb">&#x2705; Correction du professeur</div>'
+     + '<div class="corr-note">' + corrFmt(note) + '<small> / ' + CORR_TOTAL + '</small></div></div>';
+  var detail = sections.some(function(sec){ return pts[sec.cle] !== undefined; });
+  if (detail){
+    x += '<table class="corr-tab"><thead><tr><th>Détail de la notation</th><th class="pts">Points</th></tr></thead><tbody>';
+    sections.forEach(function(sec){
+      var v = pts[sec.cle];
+      x += '<tr><td>' + sec.label + '</td><td class="pts">' + (v === undefined ? "—" : corrFmt(v)) + ' / ' + corrFmt(sec.max) + '</td></tr>';
+    });
+    x += '</tbody></table>';
+  }
+  if (s.appreciation) x += '<div class="corr-appr"><b>&#x1F4AC; Appréciation :</b> ' + esc(s.appreciation) + '</div>';
+  x += '</div>';
+  hote.innerHTML = x;
+}
+
+/* ════════════ DÉMARRAGE ════════════ */
+function demarrer(){
+  remplirListes();
+  construireSchema();
+  brancherChoix();
+  afficherSchema();
+  lireIdentite();
+  controlerVerrou();
+  afficherCorrectionProf();
+  restaurerBrouillon();
+  majProgression();
+  majEntetePapier();
+  calerBarreOutils();
+  lireReglages();
+
+  CHAMPS_STD.forEach(function(k){
+    var el = $(k);
+    if (!el) return;
+    el.addEventListener("input", function(){ marquerRempli(el); majProgression(); enregistrerBientot(); });
+    el.addEventListener("blur", enregistrerBrouillon);
+  });
+  ["inp-prenom","inp-nom","inp-classe"].forEach(function(id){
+    $(id).addEventListener("input", majEntetePapier);
+    $(id).addEventListener("blur", function(){ restaurerSelonIdentite(); enregistrerBrouillon(); });
+  });
+
+  var d = new Date();
+  $("papier-date").textContent = ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth()+1)).slice(-2) + "/" + d.getFullYear();
+
+  setInterval(enregistrerBrouillon, 20000);
+  window.addEventListener("beforeunload", enregistrerBrouillon);
+  window.addEventListener("resize", calerBarreOutils);
+  document.addEventListener("confort-lecture", function(){ setTimeout(calerBarreOutils, 120); });
+  viderLaFile();
+}
+function restaurerSelonIdentite(){
+  if (copieVierge()) restaurerBrouillon();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer);
+else demarrer();
+</script>
+
+<!-- Aménagements dys et confort de lecture (module partagé). Les réglages sont
+     rangés par élève : sur un poste partagé, chacun retrouve les siens. -->
+<script>
+window.CONFORT_LECTURE = { hote:".pbar-in", racine:"main", fonts:"../../pp4g/fonts/",
+  eleve: (function(){ try { var d = JSON.parse(localStorage.getItem("reseau5e-ev3_prefill") || "null"); return d && d.id ? d.id : ""; } catch(e){ return ""; } })() };
+</script>
+<script src="../../assets/js/confort-lecture.js" defer></script>
+
+<!-- Lecture immersive : lit le sujet à voix haute en surlignant le texte. -->
+<script>
+window.LECTURE_IMMERSIVE = {
+  racine:"main", hote:".pbar-in",
+  sectionsFermees:"", classeFermeture:"",
+  selecteurs:"h2, h3, h4, .bandeau p, .consexo, .recit, .qlabel, .sq, th, td.rep, p"
+};
+</script>
+<script src="../../assets/js/lecture-immersive.js" defer></script>
+
+</body>
+</html>
