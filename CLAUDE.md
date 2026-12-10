@@ -246,6 +246,14 @@ envoyer, vider le stockage local, relire depuis le classeur, afficher.
   (action `capsule_reglages`). Ajouter une étape : contenu + clé + empreintes ; ouvrir à une autre
   classe : un code de classe de plus. Banc Playwright hors dépôt (`recette/` du dossier source).
   `ConfortLecture.imposer()` (ajouté pour elle) active des réglages dys depuis une capsule.
+- **P2 5e « Évaluation n°3 » (`reseau5e-ev3`)** : `evaluation3_eleve.html`, module `RE3` = gabarit
+  `outils/cablage_reseau5e_ev3/re3.js` (câblé par `outils/cabler_reseau5e_ev3.py`, testé par `node
+  outils/test_reseau5e_ev3.js`, clé `corrige_evaluation3.cles.json` hors dépôt). Version adaptée imposée par
+  élève (encadré de la page, action `capsule_reglages`, `fields._adapte`), fixée à la première réponse. Piège :
+  sur une clé courte, le demi-point phonétique d'`evalMot` rapprochait « cachait » de « c'est », « paquets » de
+  « pas », « parler » de « parce que » : des réponses hors sujet gagnaient des points. `RE3` ne garde le
+  demi-point que pour une clé dont le code phonétique compte au moins 8 lettres ; toute clé nouvelle se teste
+  avec des réponses hors sujet.
 - **Une capsule qui réunit plusieurs pages** (P11 exercices 1 et 2 partagent une même
   config dys) : `hote` et `racine` peuvent lister plusieurs sélecteurs, et les deux modules
   ne retiennent que l'élément **affiché**. Le bouton suit la page grâce à `placer()`, appelé
