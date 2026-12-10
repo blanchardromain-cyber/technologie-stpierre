@@ -28,7 +28,25 @@
   function decrire(m) { return nomType(m.type) + " — " + piece(m) + (m.niveau === "level1" ? " (étage)" : ""); }
 
   /* ── Sauvegarde ─────────────────────────────────────────────────────────── */
-  function cle() { return "reseau-lamy:" + (etat.binome.classe || "").trim().toUpperCase() + ":" + (etat.binome.noms || "").trim().toLowerCase(); }
+  /* Clé de sauvegarde : « Tom et léa » retrouve « Léa et Tom » (ordre, casse, accents, espaces). */
+  function normNoms(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .split(/\s+et\s+|\s*[,&\/+]\s*/).map(function (x) { return x.trim().replace(/\s+/g, " "); }).filter(Boolean).sort().join("+");
+  }
+  function cleDe(classe, nomsB) { return "reseau-lamy:" + String(classe || "").trim().toUpperCase().replace(/\s+/g, "") + ":" + normNoms(nomsB); }
+  function cle() { return cleDe(etat.binome.classe, etat.binome.noms); }
+  /* Garde le focus clavier sur l'élément équivalent quand un bloc est reconstruit. */
+  function signature(x) {
+    var lab = x.closest("label");
+    return [x.tagName, x.type || "", x.name || "", x.type === "radio" ? x.value : "", (lab || x).textContent.trim().slice(0, 60)].join("|");
+  }
+  function avecFocus(zone, reconstruire) {
+    var a = document.activeElement, s = a && zone.contains(a) ? signature(a) : null;
+    reconstruire();
+    if (!s) return;
+    var c = Array.prototype.filter.call(zone.querySelectorAll("input, select, button"), function (x) { return signature(x) === s; })[0];
+    if (c) c.focus();
+  }
   function sauver() {
     etat.modifie = Date.now();
     try { localStorage.setItem(cle(), L.serialiser(etat)); localStorage.setItem("reseau-lamy:dernier", JSON.stringify({ cle: cle() })); } catch (e) {}
@@ -150,7 +168,7 @@
     svg.querySelector("title").textContent = "Plan " + (niveau === "level0" ? "du rez-de-chaussée" : "de l'étage") + " avec le matériel posé";
   }
   function dessinerCouverture(g, niveau) {
-    var bornes = etat.materiel.filter(function (m) { return m.type === "box" || m.type === "repeteur"; });
+    var bornes = L.bornesActives(P, etat, SC);   // une borne non reliée n'émet rien
     P.pieces.filter(function (p) { return p.niveau === niveau; }).forEach(function (p) {
       var xs = p.poly.map(function (q) { return q[0]; }), ys = p.poly.map(function (q) { return q[1]; });
       for (var x = Math.floor(Math.min.apply(null, xs) * 2) / 2; x < Math.max.apply(null, xs); x += 0.5)
@@ -202,7 +220,7 @@
       if (p.niveau !== ui.niveau) return false;
       var xs = p.poly.map(function (q) { return q[0]; }), ys = p.poly.map(function (q) { return q[1]; });
       var pt = { niveau: p.niveau, x: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, y: (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2 };
-      var s = -999; etat.materiel.forEach(function (b) { if (b.type === "box" || b.type === "repeteur") s = Math.max(s, L.signal(P, b, pt)); });
+      var s = -999; L.bornesActives(P, etat, SC).forEach(function (b) { s = Math.max(s, L.signal(P, b, pt)); });
       return L.niveauSignal(s) !== "bon";
     });
     return faibles.map(function (p) { return p.nom; });
@@ -212,7 +230,7 @@
     Array.prototype.forEach.call($("palette").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.type === ui.outil)); });
     ui.zones = zonesGuidees(ui.outil);
     message(ui.outil ? "Cliquez sur le plan pour poser : " + nomType(ui.outil) + (ui.zones ? ". Les pièces possibles sont surlignées." : ".") : "");
-    var sel = $("pk-type"); if (sel && ui.outil) sel.value = ui.outil;
+    var sel = $("pk-type"); if (sel && ui.outil && sel.value !== ui.outil) { sel.value = ui.outil; sel.dispatchEvent(new Event("change")); }
     dessiner();
   }
   function construirePalette() {
@@ -274,6 +292,7 @@
         etat.cables = etat.cables.filter(function (c) { return c.de !== m.id && c.vers !== m.id; });
         Object.keys(etat.liaisons).forEach(function (k) { if (etat.liaisons[k] && etat.liaisons[k].vers === m.id) etat.liaisons[k].vers = null; });
         message("Retrait : " + nomType(m.type) + " — " + piece(m) + "."); sauver(); toutMettreAJour();
+        var suiv = $("liste-materiel").querySelector("button") || $("palette").querySelector("button"); if (suiv) suiv.focus();   // focus gardé pour le clavier
       });
       li.appendChild(s); li.appendChild(b); ul.appendChild(li);
     });
@@ -353,7 +372,7 @@
       var fs = el("fieldset"); fs.appendChild(el("legend", {}, "Liaison"));
       [["filaire", "Liaison filaire (câble RJ45)"], ["wifi", "Liaison sans fil (Wi-Fi)"]].forEach(function (o) {
         var lab = el("label"), r = el("input", { type: "radio", name: "q-lien", value: o[0] }); if (choix.type === o[0]) r.checked = true;
-        r.addEventListener("change", function () { choix.type = o[0]; rendreLiaison(); });
+        r.addEventListener("change", function () { choix.type = o[0]; avecFocus(f, rendreLiaison); });
         lab.appendChild(r); lab.appendChild(document.createTextNode(" " + o[1])); fs.appendChild(lab);
       });
       if (choix.type === "filaire") {
@@ -392,8 +411,9 @@
   }
 
   /* ── Mission 3 : sécurité ───────────────────────────────────────────────── */
-  function construireSecurite() {
-    var z = $("securite"); z.textContent = ""; var s = etat.securite;
+  function construireSecurite() { var z = $("securite"); avecFocus(z, function () { construireSecurite0(z); }); }
+  function construireSecurite0(z) {
+    z.textContent = ""; var s = etat.securite;
     function caseACocher(texte, valeur, quand) {
       var lab = el("label"), c = el("input", { type: "checkbox" }); c.checked = !!valeur;
       c.addEventListener("change", function () { quand(c.checked); sauver(); });
@@ -403,16 +423,19 @@
     f1.appendChild(caseACocher("Protéger le Wi-Fi par un mot de passe", s.wifiProtege, function (v) { s.wifiProtege = v; construireSecurite(); }));
     if (s.wifiProtege) {
       var m = el("div", { "class": "mdp" });
-      m.appendChild(el("p", { "class": "petit" }, "Règle : " + L.REGLE_MDP));
-      var lab = el("label", {}, "Mot de passe du Wi-Fi "), i = el("input", { type: "text", autocomplete: "off", spellcheck: "false" }); i.value = s.mdp || "";
+      m.appendChild(el("p", { "class": "petit" }, "Règle : " + L.REGLE_MDP + " Inventez-en un : n'écrivez jamais un vrai mot de passe."));
+      // Poste partagé : le mot de passe n'est jamais enregistré, seulement le résultat du contrôle.
+      delete s.mdp;
+      var lab = el("label", {}, "Mot de passe du Wi-Fi "), i = el("input", { type: "text", autocomplete: "off", spellcheck: "false" });
       var j = el("div", { "class": "jauge", "aria-hidden": "true" }), jb = el("span"); j.appendChild(jb);
       var t = el("p", { "aria-live": "polite" });
-      function maj() {
+      function maj(premier) {
+        if (premier && !i.value && s.mdpRobuste) { jb.style.width = "100%"; t.textContent = "✔ Un mot de passe robuste a été choisi (il n'est pas enregistré, par sécurité)."; return; }
         var r = L.robustesse(i.value); jb.style.width = (25 * (4 - r.manque.length)) + "%";
         t.textContent = r.ok ? "✔ Mot de passe robuste." : "↻ Pas encore robuste : " + r.manque.map(function (k) { return L.TEXTES_MDP[k]; }).join(", ") + ".";
       }
-      i.addEventListener("input", function () { s.mdp = i.value; maj(); sauver(); });
-      lab.appendChild(i); m.appendChild(lab); m.appendChild(j); m.appendChild(t); maj(); f1.appendChild(m);
+      i.addEventListener("input", function () { var r = L.robustesse(i.value); s.mdpRobuste = r.ok; s.mdpManque = r.manque; maj(); sauver(); });
+      lab.appendChild(i); m.appendChild(lab); m.appendChild(j); m.appendChild(t); maj(true); f1.appendChild(m);
     }
     z.appendChild(f1);
     ["camera", "box_domotique"].forEach(function (id) {
@@ -450,7 +473,7 @@
   function codeDuPoint(p) {
     if (p.etat === "valide") return null;
     if (p.id === "chemins") return p.details[0].code;
-    if (p.id === "wifi") return "wifi-faible";
+    if (p.id === "wifi") return p.details[0].code || "wifi-faible";
     if (p.id === "liaisons") return p.details[0].code;
     if (p.id === "securite") return "securite";
     if (p.id === "scenario") return p.details.arret.code === "non-relie" ? "liaison-inadaptee" : p.details.arret.code;
@@ -589,17 +612,29 @@
   function initialiserVues() { $("aide-niveau").value = etat.aide; $("binome-aff").textContent = "Projet 1 · étape 4 · " + etat.binome.noms + " (" + etat.binome.classe + ")"; construireSecurite(); ui.resultat = null; afficherResultats(); toutMettreAJour(); majRoles(false); }
   function accueil() {
     var d = $("d-accueil");
-    try { var u = window.parent !== window && window.parent.user; if (u && u.c) $("a-classe").value = u.c; } catch (e) {}   // site : classe de l'élève connecté
-    try { var der = JSON.parse(localStorage.getItem("reseau-lamy:dernier") || "null"); if (der && der.cle) { var r = L.restaurer(localStorage.getItem(der.cle) || "", SC); if (r.ok) { $("a-classe").value = r.etat.binome.classe; $("a-noms").value = r.etat.binome.noms; $("a-reprise").textContent = "Une progression est enregistrée sur ce poste pour ce binôme : elle sera reprise."; } } } catch (e) {}
+    var classeCompte = "";
+    try { var u = window.parent !== window && window.parent.user; if (u && u.c) classeCompte = $("a-classe").value = u.c; } catch (e) {}   // site : classe de l'élève connecté
+    // dernier binôme du poste : proposé seulement s'il est de la même classe que le compte connecté
+    try {
+      var der = JSON.parse(localStorage.getItem("reseau-lamy:dernier") || "null");
+      if (der && der.cle) { var r0 = L.restaurer(localStorage.getItem(der.cle) || "", SC);
+        if (r0.ok && (!classeCompte || r0.etat.binome.classe.trim().toUpperCase() === classeCompte.trim().toUpperCase())) {
+          $("a-classe").value = r0.etat.binome.classe; $("a-noms").value = r0.etat.binome.noms;
+          $("a-reprise").textContent = "Dernier binôme sur ce poste : " + r0.etat.binome.noms + ". Changez les prénoms si ce n'est pas vous."; } }
+    } catch (e) {}
+    // Échap ne ferme pas l'accueil : il faut la classe et les prénoms (Chrome n'annule pas toujours « cancel »)
+    var accueilFait = false;
+    d.addEventListener("cancel", function (ev) { ev.preventDefault(); });
+    d.addEventListener("close", function () { if (!accueilFait) setTimeout(function () { if (!d.open) d.showModal(); $("a-classe").focus(); }, 0); });
     $("form-accueil").addEventListener("submit", function () {
-      var classe = $("a-classe").value.trim(), nomsB = $("a-noms").value.trim();
+      var classe = $("a-classe").value.trim(), nomsB = $("a-noms").value.trim(); accueilFait = true;
       var aide = (document.querySelector("input[name=a-aide]:checked") || {}).value || "autonome";
       etat.binome = { classe: classe, noms: nomsB };
       var r = L.restaurer(localStorage.getItem(cle()) || "", SC);
       if (r.ok) {
         etat = r.etat; if (etat.modifie && Date.now() - etat.modifie > 90 * 60000) { etat.pilote = (etat.pilote || 0) + 1; setTimeout(function () { majRoles(true); }, 50); }
         message("Progression reprise. Bon travail !");
-      } else { etat.aide = aide; sauver(); }
+      } else { etat.aide = aide; sauver(); message("Aucune progression enregistrée sur ce poste pour ce binôme : nouvelle installation. (Vous avez un fichier ? Bouton « Reprendre ».)"); }
       initialiserVues();
     });
     if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");

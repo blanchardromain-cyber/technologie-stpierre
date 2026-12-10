@@ -178,7 +178,7 @@ test("pose : 4e répéteur refusé (« trois au plus »)", () => {
   const { P, L, S } = ctx(), e = reference();
   e.materiel.push({ id: "r3", type: "repeteur", niveau: "level0", x: 7, y: 2.5 });
   const r = L.poserPossible(P, e, S, "repeteur", "level0", 1.0, 2.0);
-  assert.strictEqual(r.ok, false); assert.ok(/trois répéteurs au plus/i.test(r.raison), r.raison);
+  assert.strictEqual(r.ok, false); assert.ok(/pas plus de 3 répéteurs/i.test(r.raison), r.raison);
 });
 test("pose : prise RJ45 seulement contre un mur", () => {
   const { P, L, S } = ctx(), e = reference();
@@ -290,6 +290,41 @@ test("référence : chaque objet respecte les règles de pose (une installation 
     const r = L.poserPossible(P, e, S, m.type, m.niveau, m.x, m.y); assert.ok(r.ok, m.id + " : " + r.raison); e.materiel.push(m);
   }
   for (const piece of S.prisesObligatoires) assert.ok(ref.materiel.some((m) => m.type === "prise" && L.pieceA(P, m.niveau, m.x, m.y) === piece), piece);
+});
+
+/* ── Relecture finale : corrections ─────────────────────────────────────── */
+test("relecture 3 : signal faible alors qu'un répéteur non câblé serait bon → cause nommée (repeteur-non-relie)", () => {
+  const { P, L, S } = ctx(), e = reference();
+  Object.assign(e.materiel.find((m) => m.id === "box"), { x: 13.3, y: 10.5 });
+  e.materiel = e.materiel.filter((m) => m.id !== "rep_rdc"); e.cables = e.cables.filter((c) => c.de !== "rep_rdc");
+  e.materiel.push({ id: "rep_hall", type: "repeteur", niveau: "level0", x: 7.0, y: 2.5 });
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "wifi");
+  const d = pt.details.find((x) => x.id === "volet_sejour");
+  assert.ok(d && d.code === "repeteur-non-relie", JSON.stringify(pt.details));
+  assert.ok(/pas relié par câble/i.test(pt.explication), pt.explication);
+});
+test("relecture 4 : « prises inutiles » ne dépend pas de l'ordre de pose", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel.unshift({ id: "pr_sejour_vide", type: "prise", niveau: "level0", x: 1.0, y: 9.55 });
+  assert.deepStrictEqual(L.prisesInutiles(P, e, S), ["pr_sejour_vide"]);
+});
+test("relecture : mot de passe en forme décomposée compté en caractères visibles", () => {
+  const { L } = ctx();
+  assert.ok(L.robustesse("été a mer2!").manque.includes("longueur"));
+});
+test("relecture : messages de pose accordés et limite lue dans le scénario", () => {
+  const { P, L, S } = ctx(), e = reference();
+  assert.ok(/qu'une seule box Internet/.test(L.poserPossible(P, e, S, "box", "level0", 10.5, 7).raison));
+  const S2 = Object.assign({}, S, { repeteurMax: 2 });
+  assert.ok(/pas plus de 2 répéteurs/i.test(L.poserPossible(P, e, S2, "repeteur", "level0", 1.0, 2.0).raison));
+});
+
+test("relecture 8 : le mot de passe n'est pas gardé, seul son résultat l'est (mdpRobuste)", () => {
+  const { P, L, S } = ctx(), e = reference(); delete e.securite.mdp; e.securite.mdpRobuste = true;
+  assert.strictEqual(L.controler(P, e, S).points.find((p) => p.id === "securite").etat, "valide");
+  e.securite.mdpRobuste = false; e.securite.mdpManque = ["chiffre"];
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "securite");
+  assert.strictEqual(pt.etat, "a-revoir"); assert.ok(/chiffre/.test(pt.explication), pt.explication);
 });
 
 /* ── exécution ──────────────────────────────────────────────────────────── */

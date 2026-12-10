@@ -70,9 +70,9 @@
     if (!L.pieceA(plan, niveau, x, y)) return { ok: false, raison: "Posez-le à l'intérieur de la maison, dans une pièce." };
     var memes = etat.materiel.filter(function (m) { return m.type === type; });
     if ((type === "box" || type === "switch") && memes.length)
-      return { ok: false, raison: "Il n'y a qu'un seul " + (type === "box" ? "box Internet" : "commutateur") + " : déplacez celui qui est déjà posé." };
+      return { ok: false, raison: type === "box" ? "Il n'y a qu'une seule box Internet : déplacez celle qui est déjà posée." : "Il n'y a qu'un seul commutateur : déplacez celui qui est déjà posé." };
     if (type === "repeteur" && memes.length >= scenario.repeteurMax)
-      return { ok: false, raison: "Trois répéteurs au plus : déplacez-en un plutôt que d'en ajouter." };
+      return { ok: false, raison: "Pas plus de " + scenario.repeteurMax + " répéteurs : déplacez-en un plutôt que d'en ajouter." };
     if (type === "prise" && !L.contreUnMur(plan, niveau, x, y))
       return { ok: false, raison: "Une prise murale RJ45 se pose contre un mur." };
     return { ok: true, raison: "" };
@@ -140,6 +140,13 @@
     }
     return premier;
   };
+  /* Bornes posées qui n'émettent rien (répéteur non câblé, ou box / chaîne en panne) — et celles qui émettent. */
+  L.bornesNonReliees = function (plan, etat, scenario) {
+    return etat.materiel.filter(function (m) { return (m.type === "box" || m.type === "repeteur") && !cheminBorne(plan, etat, scenario, m).ok; });
+  };
+  L.bornesActives = function (plan, etat, scenario) {
+    return etat.materiel.filter(function (m) { return (m.type === "box" || m.type === "repeteur") && cheminBorne(plan, etat, scenario, m).ok; });
+  };
   L.positionAppareil = function (plan, scenario, id) {
     if (id === "tablette") { var t = scenario.trajet[0]; return { niveau: t.niveau, x: t.x, y: t.y, piece: t.piece }; }
     var a = plan.appareils.filter(function (q) { return q.id === id; })[0];
@@ -168,19 +175,22 @@
     var utiles = {};
     Object.keys(etat.liaisons).forEach(function (k) { if (etat.liaisons[k] && etat.liaisons[k].vers) utiles[etat.liaisons[k].vers] = 1; });
     etat.cables.forEach(function (c) { utiles[c.de] = utiles[c.vers] = 1; });
-    var vues = {};
-    return etat.materiel.filter(function (m) {
-      if (m.type !== "prise") return false;
-      var piece = L.pieceA(plan, m.niveau, m.x, m.y);
-      if (scenario.prisesObligatoires.indexOf(piece) >= 0 && !vues[piece]) { vues[piece] = 1; return false; }
-      return !utiles[m.id];
+    // une pièce obligatoire garde une prise « utile » même vide, mais seulement si aucune de ses prises ne sert
+    var prises = etat.materiel.filter(function (m) { return m.type === "prise"; });
+    var pieceDe = {}, servie = {}, gardee = {};
+    prises.forEach(function (m) { pieceDe[m.id] = L.pieceA(plan, m.niveau, m.x, m.y); if (utiles[m.id]) servie[pieceDe[m.id]] = 1; });
+    return prises.filter(function (m) {
+      if (utiles[m.id]) return false;
+      var piece = pieceDe[m.id];
+      if (scenario.prisesObligatoires.indexOf(piece) >= 0 && !servie[piece] && !gardee[piece]) { gardee[piece] = 1; return false; }
+      return true;
     }).map(function (m) { return m.id; });
   };
 
   /* ── Sécurité (§7 mission 3) ───────────────────────────────────────────── */
   L.REGLE_MDP = "Au moins 12 caractères, avec au moins une lettre, un chiffre et un caractère spécial (! ? # @ espace…).";
   L.robustesse = function (mdp) {
-    var c = Array.from(mdp || ""), manque = [];
+    var c = Array.from(String(mdp || "").normalize("NFC")), manque = [];   // « é » décomposé = 1 caractère
     if (c.length < 12) manque.push("longueur");
     if (!c.some(function (x) { return /\p{L}/u.test(x); })) manque.push("lettre");
     if (!c.some(function (x) { return /\p{Nd}/u.test(x); })) manque.push("chiffre");
@@ -217,10 +227,17 @@
       var lien = etat.liaisons[p.id]; if (!lien || lien.type !== "wifi") return false;
       var c = L.cheminWifi(plan, etat, scenario, p);
       return !c.ok || L.niveauSignal(c.signal) !== "bon";
+    }).map(function (p) {
+      // un répéteur posé mais non relié donnerait-il un bon signal ? C'est alors la vraie cause.
+      var r = L.bornesNonReliees(plan, etat, scenario).filter(function (b) { return L.niveauSignal(L.signal(plan, b, p)) === "bon"; })[0];
+      return { id: p.id, piece: p.piece, ou: { niveau: p.niveau, x: p.x, y: p.y }, code: r ? "repeteur-non-relie" : "wifi-faible", repeteur: r ? r.id : null };
     });
+    var nonRelies = faibles.filter(function (d) { return d.code === "repeteur-non-relie"; });
     points.push({ id: "wifi", titre: "Le Wi-Fi est bon partout où il le faut", etat: faibles.length ? "a-revoir" : "valide",
-      explication: faibles.length ? "Signal trop faible : " + faibles.map(function (p) { return nomAppareil(plan, p.id) + " (" + p.piece + ")"; }).join(", ") + ". Rapprochez une borne ou ajoutez un répéteur." : "Chaque appareil sans fil capte bien, y compris tout au long du trajet de l'enfant.",
-      details: faibles.map(function (p) { return { id: p.id, piece: p.piece, ou: { niveau: p.niveau, x: p.x, y: p.y } }; }) });
+      explication: faibles.length ? "Signal trop faible : " + faibles.map(function (p) { return nomAppareil(plan, p.id) + " (" + p.piece + ")"; }).join(", ") + ". "
+        + (nonRelies.length ? "Un répéteur est posé tout près, mais il n'est pas relié par câble à une prise : il n'émet donc rien." : "Rapprochez une borne ou ajoutez un répéteur.")
+        : "Chaque appareil sans fil capte bien, y compris tout au long du trajet de l'enfant.",
+      details: nonRelies.concat(faibles.filter(function (d) { return d.code !== "repeteur-non-relie"; })) });
     // 3. type de liaison et justification
     var mal = [];
     scenario.appareils.forEach(function (a) {
@@ -238,7 +255,11 @@
     // 4. sécurité
     var s = etat.securite || {}, manques = [];
     if (!s.wifiProtege) manques.push("le Wi-Fi n'est pas protégé");
-    else if (!L.robustesse(s.mdp).ok) manques.push("le mot de passe Wi-Fi n'est pas robuste : " + L.robustesse(s.mdp).manque.map(function (m) { return L.TEXTES_MDP[m]; }).join(", "));
+    else {
+      // l'interface ne garde pas le mot de passe (poste partagé) : seulement son résultat
+      var rob = s.mdp != null ? L.robustesse(s.mdp) : { ok: !!s.mdpRobuste, manque: s.mdpManque || ["longueur"] };
+      if (!rob.ok) manques.push("le mot de passe Wi-Fi n'est pas robuste : " + rob.manque.map(function (m) { return L.TEXTES_MDP[m]; }).join(", "));
+    }
     ["camera", "box_domotique"].forEach(function (id) {
       var x = s[id] || {};
       if (!x.identifiants) manques.push(nomAppareil(plan, id) + " garde ses identifiants d'usine (admin / 1234)");

@@ -82,7 +82,8 @@ async function initialiser() {
   if (charge) return charge;
   charge = new Promise((ok, ko) => {
     const vue = $("visite-vue"); vue.textContent = "";
-    renderer = new THREE.WebGLRenderer({ antialias: true });
+    try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+    catch (e) { vue.innerHTML = "<p class='sans3d'>La visite 3D ne peut pas s'afficher sur ce poste ; le reste du simulateur fonctionne. Le scénario se lit étape par étape ci-contre.</p>"; charge = null; ko(e); return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     vue.appendChild(renderer.domElement); renderer.domElement.tabIndex = 0;
@@ -233,8 +234,27 @@ async function jouer(v) {
 }
 
 /* ── Boucle ─────────────────────────────────────────────────────────────── */
-function boucle() {
-  if (!actif) return;
+/* Fluidité surveillée : sous 20 images/s on allège (ombres coupées, moins de pixels) ; sous 12 encore,
+   on propose les points de vue et le scénario en étapes (cahier des charges §6 : « 3D trop lente »). */
+const fluidite = { n: 0, t0: 0, palier: 0 };
+function surveiller(t) {
+  if (!fluidite.t0) { fluidite.t0 = t; fluidite.n = 0; return; }
+  fluidite.n++;
+  if (t - fluidite.t0 < 2000) return;
+  const ips = fluidite.n * 1000 / (t - fluidite.t0); fluidite.t0 = t; fluidite.n = 0;
+  if (ips < 20 && fluidite.palier === 0) {
+    fluidite.palier = 1; renderer.shadowMap.enabled = false; renderer.setPixelRatio(1); taille();
+    scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
+  } else if (ips < 12 && fluidite.palier === 1) {
+    fluidite.palier = 2;
+    $("visite-aide").textContent = "La 3D est lente sur ce poste : utilisez les boutons « Aller à », ou fermez la visite. Le scénario se lit aussi étape par étape.";
+  }
+}
+let boucleEnCours = false;
+function lancerBoucle() { if (boucleEnCours) return; boucleEnCours = true; window.LAMY3D.boucles = 1; horloge.getDelta(); fluidite.t0 = 0; requestAnimationFrame(boucle); }
+function boucle(t) {
+  if (!actif) { boucleEnCours = false; window.LAMY3D.boucles = 0; return; }
+  surveiller(t);
   const dt = Math.min(0.05, horloge.getDelta());
   if (mode === "fauteuil") {
     if (touches.arrowup || touches.z) avancer(VITESSE * dt);
@@ -260,7 +280,9 @@ if (webglDispo()) {
   window.LAMY3D = { version: 1 };
   addEventListener("lamy:visite", async (ev) => {
     try { await initialiser(); } catch (e) { return; }
-    actif = true; taille(); majMateriel(ev.detail); if (mode === "ensemble") modeEnsemble(); else visibilite(); horloge.getDelta(); boucle();
+    majMateriel(ev.detail);
+    if (actif) return;                       // déjà ouverte : pas de seconde boucle de rendu
+    actif = true; taille(); if (mode === "ensemble") modeEnsemble(); else visibilite(); lancerBoucle();
   });
   addEventListener("lamy:visite-fermee", () => { actif = false; touches = {}; });
   addEventListener("lamy:etat", (ev) => majMateriel(ev.detail));
