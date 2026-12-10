@@ -67,12 +67,12 @@
   var NOMS = { box: "box Internet", "switch": "commutateur", prise: "prise murale RJ45", repeteur: "répéteur Wi-Fi" };
   L.NOMS_MATERIEL = NOMS;
   L.poserPossible = function (plan, etat, scenario, type, niveau, x, y) {
-    if (!L.pieceA(plan, niveau, x, y)) return { ok: false, raison: "Pose-le à l'intérieur de la maison, dans une pièce." };
+    if (!L.pieceA(plan, niveau, x, y)) return { ok: false, raison: "Posez-le à l'intérieur de la maison, dans une pièce." };
     var memes = etat.materiel.filter(function (m) { return m.type === type; });
     if ((type === "box" || type === "switch") && memes.length)
-      return { ok: false, raison: "Il n'y a qu'un seul " + (type === "box" ? "box Internet" : "commutateur") + " : déplace celui qui est déjà posé." };
+      return { ok: false, raison: "Il n'y a qu'un seul " + (type === "box" ? "box Internet" : "commutateur") + " : déplacez celui qui est déjà posé." };
     if (type === "repeteur" && memes.length >= scenario.repeteurMax)
-      return { ok: false, raison: "Trois répéteurs au plus : déplace-en un plutôt que d'en ajouter." };
+      return { ok: false, raison: "Trois répéteurs au plus : déplacez-en un plutôt que d'en ajouter." };
     if (type === "prise" && !L.contreUnMur(plan, niveau, x, y))
       return { ok: false, raison: "Une prise murale RJ45 se pose contre un mur." };
     return { ok: true, raison: "" };
@@ -219,7 +219,7 @@
       return !c.ok || L.niveauSignal(c.signal) !== "bon";
     });
     points.push({ id: "wifi", titre: "Le Wi-Fi est bon partout où il le faut", etat: faibles.length ? "a-revoir" : "valide",
-      explication: faibles.length ? "Signal trop faible : " + faibles.map(function (p) { return nomAppareil(plan, p.id) + " (" + p.piece + ")"; }).join(", ") + ". Rapproche une borne ou ajoute un répéteur." : "Chaque appareil sans fil capte bien, y compris tout au long du trajet de l'enfant.",
+      explication: faibles.length ? "Signal trop faible : " + faibles.map(function (p) { return nomAppareil(plan, p.id) + " (" + p.piece + ")"; }).join(", ") + ". Rapprochez une borne ou ajoutez un répéteur." : "Chaque appareil sans fil capte bien, y compris tout au long du trajet de l'enfant.",
       details: faibles.map(function (p) { return { id: p.id, piece: p.piece, ou: { niveau: p.niveau, x: p.x, y: p.y } }; }) });
     // 3. type de liaison et justification
     var mal = [];
@@ -232,8 +232,8 @@
     points.push({ id: "liaisons", titre: "Chaque liaison est adaptée et justifiée", etat: mal.length ? "a-revoir" : "valide",
       explication: mal.length ? mal.map(function (m) {
         return nomAppareil(plan, m.id) + (m.code === "liaison-inadaptee"
-          ? " : cette liaison ne convient pas. Demande-toi s'il reste à sa place ou s'il se déplace."
-          : " : la raison choisie ne correspond pas à cet appareil. Relis les propositions en pensant à ce qu'il fait.");
+          ? " : cette liaison ne convient pas. Demandez-vous s'il reste à sa place ou s'il se déplace."
+          : " : la raison choisie ne correspond pas à cet appareil. Relisez les propositions en pensant à ce qu'il fait.");
       }).join(" ") : "Toutes les liaisons sont adaptées et bien justifiées.", details: mal });
     // 4. sécurité
     var s = etat.securite || {}, manques = [];
@@ -272,7 +272,7 @@
     var o;
     try { o = JSON.parse(texte); } catch (e) { return { ok: false, message: "Ce fichier n'est pas une sauvegarde du simulateur (il est illisible)." }; }
     if (!o || o.application !== "reseau-lamy" || !o.etat) return { ok: false, message: "Ce fichier n'est pas une sauvegarde du simulateur de la maison LAMY." };
-    if (o.etat.scenario !== scenario.id) return { ok: false, message: "Cette sauvegarde appartient à une autre activité (« " + o.etat.scenario + " ») : ouvre la bonne activité pour la reprendre." };
+    if (o.etat.scenario !== scenario.id) return { ok: false, message: "Cette sauvegarde appartient à une autre activité (« " + o.etat.scenario + " ») : ouvrez la bonne activité pour la reprendre." };
     return { ok: true, etat: o.etat };
   };
   L.indice = function (scenario, code, rang) {
