@@ -589,6 +589,7 @@
   function initialiserVues() { $("aide-niveau").value = etat.aide; $("binome-aff").textContent = "Projet 1 · étape 4 · " + etat.binome.noms + " (" + etat.binome.classe + ")"; construireSecurite(); ui.resultat = null; afficherResultats(); toutMettreAJour(); majRoles(false); }
   function accueil() {
     var d = $("d-accueil");
+    try { var u = window.parent !== window && window.parent.user; if (u && u.c) $("a-classe").value = u.c; } catch (e) {}   // site : classe de l'élève connecté
     try { var der = JSON.parse(localStorage.getItem("reseau-lamy:dernier") || "null"); if (der && der.cle) { var r = L.restaurer(localStorage.getItem(der.cle) || "", SC); if (r.ok) { $("a-classe").value = r.etat.binome.classe; $("a-noms").value = r.etat.binome.noms; $("a-reprise").textContent = "Une progression est enregistrée sur ce poste pour ce binôme : elle sera reprise."; } } } catch (e) {}
     $("form-accueil").addEventListener("submit", function () {
       var classe = $("a-classe").value.trim(), nomsB = $("a-noms").value.trim();
