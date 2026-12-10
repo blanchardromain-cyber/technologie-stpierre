@@ -196,6 +196,62 @@ test("pose : une seule box et un seul commutateur", () => {
   assert.strictEqual(L.poserPossible(P, e, S, "switch", "level0", 10.5, 7).ok, false);
 });
 
+/* ── Task 4 : sécurité, contrôle final, scénario de vie ─────────────────── */
+test("robustesse : règle des 12 caractères, lettre, chiffre, spécial", () => {
+  const { L } = ctx();
+  assert.deepStrictEqual(L.robustesse("lamy").manque.sort(), ["chiffre", "longueur", "special"]);
+  assert.strictEqual(L.robustesse("MaisonLamy2026!").ok, true);
+  assert.strictEqual(L.robustesse("Été2026 !lamy").ok, true);                    // Review Focus 5
+  assert.deepStrictEqual(L.robustesse("Été2026lamyab").manque, ["special"]);    // l'accent est une lettre
+  assert.deepStrictEqual(L.robustesse("123456789012!").manque, ["lettre"]);
+});
+test("controler : référence → fonctionnel, 5 points validés", () => {
+  const { P, L, S } = ctx(), r = L.controler(P, reference(), S);
+  assert.deepStrictEqual(r.points.map((p) => p.id), ["chemins", "wifi", "liaisons", "securite", "scenario"]);
+  assert.ok(r.fonctionnel, JSON.stringify(r.points.filter((p) => p.etat !== "valide")));
+});
+test("controler : identifiants par défaut de la caméra → sécurité à revoir", () => {
+  const { P, L, S } = ctx(), e = reference(); e.securite.camera.identifiants = false;
+  const r = L.controler(P, e, S);
+  assert.strictEqual(r.points.find((p) => p.id === "securite").etat, "a-revoir"); assert.strictEqual(r.fonctionnel, false);
+});
+test("controler : volet sur le réseau principal → sécurité à revoir", () => {
+  const { P, L, S } = ctx(), e = reference(); e.securite.reseaux.volet_chambre = "principal";
+  assert.strictEqual(L.controler(P, e, S).points.find((p) => p.id === "securite").etat, "a-revoir");
+});
+test("controler : justification inadaptée → liaisons à revoir, explication sans sanction", () => {
+  const { P, L, S } = ctx(), e = reference(); e.liaisons.tv.justif = 0;
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "liaisons");
+  assert.strictEqual(pt.etat, "a-revoir");
+  assert.ok(!/\bfaux\b|\bfausse\b|\berreur\b|\bnul\b/i.test(pt.explication), pt.explication);
+});
+test("controler : tablette câblée → liaison inadaptée", () => {
+  const { P, L, S } = ctx(), e = reference(); e.liaisons.tablette = { type: "filaire", vers: "pr_chambre", justif: 0 };
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "liaisons");
+  assert.strictEqual(pt.etat, "a-revoir"); assert.ok(pt.details.some((d) => d.id === "tablette" && d.code === "liaison-inadaptee"));
+});
+test("controler : signal faible sur le palier → Wi-Fi à revoir", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel = e.materiel.filter((m) => m.id !== "rep_etage"); e.cables = e.cables.filter((c) => c.de !== "rep_etage");
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "wifi");
+  assert.strictEqual(pt.etat, "a-revoir"); assert.ok(pt.details.some((d) => d.piece === "Palier"), JSON.stringify(pt.details));
+});
+test("scenarioDeVie : référence → 6 étapes réussies", () => {
+  const { P, L, S } = ctx(), r = L.scenarioDeVie(P, reference(), S);
+  assert.strictEqual(r.etapes.length, 6); assert.ok(r.etapes.every((e) => e.ok)); assert.strictEqual(r.arret, null);
+});
+test("scenarioDeVie : pas de répéteur au RDC → arrêt à l'étape 1, la tablette ne capte pas dans la chambre", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel = e.materiel.filter((m) => m.id !== "rep_rdc"); e.cables = e.cables.filter((c) => c.de !== "rep_rdc");
+  const r = L.scenarioDeVie(P, e, S);
+  assert.strictEqual(r.arret.etape, 1); assert.ok(/tablette/i.test(r.arret.explication) && /chambre/i.test(r.arret.explication), r.arret.explication);
+});
+test("scenarioDeVie : ascenseur non relié à la box domotique → arrêt à l'étape 1 sur ce maillon", () => {
+  const { P, L, S } = ctx(), e = reference(); e.liaisons.ascenseur.vers = "pr_bureau";
+  const r = L.scenarioDeVie(P, e, S);
+  assert.strictEqual(r.arret.etape, 1); assert.strictEqual(r.arret.code, "ascenseur-sans-box-domotique");
+});
+
 /* ── exécution ──────────────────────────────────────────────────────────── */
 let ok = 0, ko = 0;
 for (const [nom, f] of tests) {

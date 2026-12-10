@@ -177,5 +177,121 @@
     }).map(function (m) { return m.id; });
   };
 
+  /* ── Sécurité (§7 mission 3) ───────────────────────────────────────────── */
+  L.REGLE_MDP = "Au moins 12 caractères, avec au moins une lettre, un chiffre et un caractère spécial (! ? # @ espace…).";
+  L.robustesse = function (mdp) {
+    var c = Array.from(mdp || ""), manque = [];
+    if (c.length < 12) manque.push("longueur");
+    if (!c.some(function (x) { return /\p{L}/u.test(x); })) manque.push("lettre");
+    if (!c.some(function (x) { return /\p{Nd}/u.test(x); })) manque.push("chiffre");
+    if (!c.some(function (x) { return !/[\p{L}\p{Nd}]/u.test(x); })) manque.push("special");
+    return { ok: !manque.length, manque: manque };
+  };
+  L.TEXTES_MDP = { longueur: "il est trop court (12 caractères au moins)", lettre: "il manque une lettre",
+    chiffre: "il manque un chiffre", special: "il manque un caractère spécial (! ? # @ ou une espace…)" };
+
+  /* ── Contrôle final « fonctionnel en tout point » (§8) ─────────────────── */
+  function nomAppareil(plan, id) {
+    var a = plan.appareils.filter(function (q) { return q.id === id; })[0];
+    return a ? a.nom : id;
+  }
+  L.pointsWifi = function (plan, scenario) {   // tout ce qui doit capter : appareils sans fil + trajet de la tablette
+    var pts = [];
+    scenario.appareils.forEach(function (a) {
+      if (a.attendu !== "wifi") return;
+      if (a.id === "tablette") scenario.trajet.forEach(function (t) { pts.push({ id: "tablette", niveau: t.niveau, x: t.x, y: t.y, piece: t.piece }); });
+      else { var p = L.positionAppareil(plan, scenario, a.id); p.id = a.id; pts.push(p); }
+    });
+    return pts;
+  };
+  L.controler = function (plan, etat, scenario) {
+    var points = [];
+    // 1. chemins
+    var pannes = scenario.appareils.map(function (a) { var c = L.chemin(plan, etat, scenario, a.id); return { id: a.id, nom: nomAppareil(plan, a.id), r: c }; })
+      .filter(function (x) { return !x.r.ok; });
+    points.push({ id: "chemins", titre: "Chaque appareil atteint Internet", etat: pannes.length ? "a-revoir" : "valide",
+      explication: pannes.length ? pannes.map(function (x) { return x.nom + " : " + x.r.panne.texte; }).join(" ") : "Le chemin de chaque appareil va jusqu'à la box et à la fibre.",
+      details: pannes.map(function (x) { return { id: x.id, code: x.r.panne.code, ou: x.r.panne.ou }; }) });
+    // 2. signal Wi-Fi (seuls les appareils réglés en Wi-Fi ; « bon » exigé)
+    var faibles = L.pointsWifi(plan, scenario).filter(function (p) {
+      var lien = etat.liaisons[p.id]; if (!lien || lien.type !== "wifi") return false;
+      var c = L.cheminWifi(plan, etat, scenario, p);
+      return !c.ok || L.niveauSignal(c.signal) !== "bon";
+    });
+    points.push({ id: "wifi", titre: "Le Wi-Fi est bon partout où il le faut", etat: faibles.length ? "a-revoir" : "valide",
+      explication: faibles.length ? "Signal trop faible : " + faibles.map(function (p) { return nomAppareil(plan, p.id) + " (" + p.piece + ")"; }).join(", ") + ". Rapproche une borne ou ajoute un répéteur." : "Chaque appareil sans fil capte bien, y compris tout au long du trajet de l'enfant.",
+      details: faibles.map(function (p) { return { id: p.id, piece: p.piece, ou: { niveau: p.niveau, x: p.x, y: p.y } }; }) });
+    // 3. type de liaison et justification
+    var mal = [];
+    scenario.appareils.forEach(function (a) {
+      var lien = etat.liaisons[a.id];
+      if (!lien || !lien.type) return;                     // déjà compté dans « chemins »
+      if (lien.type !== a.attendu) mal.push({ id: a.id, code: "liaison-inadaptee" });
+      else if (lien.justif !== a.bonne) mal.push({ id: a.id, code: "justification" });
+    });
+    points.push({ id: "liaisons", titre: "Chaque liaison est adaptée et justifiée", etat: mal.length ? "a-revoir" : "valide",
+      explication: mal.length ? mal.map(function (m) {
+        return nomAppareil(plan, m.id) + (m.code === "liaison-inadaptee"
+          ? " : cette liaison ne convient pas. Demande-toi s'il reste à sa place ou s'il se déplace."
+          : " : la raison choisie ne correspond pas à cet appareil. Relis les propositions en pensant à ce qu'il fait.");
+      }).join(" ") : "Toutes les liaisons sont adaptées et bien justifiées.", details: mal });
+    // 4. sécurité
+    var s = etat.securite || {}, manques = [];
+    if (!s.wifiProtege) manques.push("le Wi-Fi n'est pas protégé");
+    else if (!L.robustesse(s.mdp).ok) manques.push("le mot de passe Wi-Fi n'est pas robuste : " + L.robustesse(s.mdp).manque.map(function (m) { return L.TEXTES_MDP[m]; }).join(", "));
+    ["camera", "box_domotique"].forEach(function (id) {
+      var x = s[id] || {};
+      if (!x.identifiants) manques.push(nomAppareil(plan, id) + " garde ses identifiants d'usine (admin / 1234)");
+      if (!x.majs) manques.push(nomAppareil(plan, id) + " : mises à jour non activées");
+    });
+    if (!s.reseauObjets) manques.push("le réseau séparé « Objets connectés » n'est pas activé");
+    else scenario.appareils.forEach(function (a) {
+      if (a.reseau && (s.reseaux || {})[a.id] !== a.reseau)
+        manques.push(nomAppareil(plan, a.id) + (a.reseau === "objets" ? " devrait être rangé avec les objets connectés" : " appartient au réseau de la famille"));
+    });
+    points.push({ id: "securite", titre: "Le réseau est sécurisé", etat: manques.length ? "a-revoir" : "valide",
+      explication: manques.length ? "À revoir : " + manques.join(" ; ") + "." : "Wi-Fi protégé, identifiants changés, mises à jour activées, objets connectés à part.", details: manques });
+    // 5. scénario de vie
+    var v = L.scenarioDeVie(plan, etat, scenario);
+    points.push({ id: "scenario", titre: "L'enfant peut prendre l'ascenseur seul", etat: v.arret ? "a-revoir" : "valide",
+      explication: v.arret ? "Le scénario s'arrête à l'étape " + v.arret.etape + " : " + v.arret.explication : "De sa chambre à l'étage, puis le soir : tout fonctionne.", details: v });
+    return { fonctionnel: points.every(function (p) { return p.etat === "valide"; }), points: points };
+  };
+
+  /* ── Scénario de vie (§8 point 5) : s'arrête là où l'information ne passe plus ── */
+  L.scenarioDeVie = function (plan, etat, scenario) {
+    function lieu(id) { return scenario.trajet.filter(function (t) { return t.id === id; })[0]; }
+    function capte(id) {
+      var t = lieu(id), lien = etat.liaisons.tablette;
+      if (!lien || lien.type !== "wifi") return { ok: false, code: "non-relie", texte: "La tablette n'est pas réglée en Wi-Fi : elle ne peut rien commander en roulant." };
+      var c = L.cheminWifi(plan, etat, scenario, t);
+      if (!c.ok) return { ok: false, code: c.panne.code, texte: c.panne.code === "hors-portee"
+        ? "la tablette ne capte pas le Wi-Fi " + (t.piece === "Chambre de l'enfant" ? "dans la chambre" : "dans la pièce « " + t.piece + " »") + "."
+        : "la tablette capte une borne qui n'est pas reliée à Internet : " + c.panne.texte };
+      return { ok: true };
+    }
+    function appareil(id) {
+      var c = L.chemin(plan, etat, scenario, id);
+      return c.ok ? { ok: true } : { ok: false, code: c.panne.code, texte: nomAppareil(plan, id) + " ne reçoit pas l'ordre : " + c.panne.texte };
+    }
+    var ETAPES = [
+      { texte: "Depuis sa chambre, l'enfant appelle l'ascenseur avec sa tablette.", tests: [function () { return capte("chambre"); }, function () { return appareil("ascenseur"); }] },
+      { texte: "Il traverse le séjour jusqu'au hall, la tablette toujours connectée.", tests: [function () { return capte("sejour"); }] },
+      { texte: "Il entre dans la cabine et choisit l'étage.", tests: [function () { return appareil("ascenseur"); }] },
+      { texte: "Il sort sur le palier de l'étage.", tests: [function () { return capte("palier"); }] },
+      { texte: "Le soir, depuis son lit, il ferme les volets de sa chambre.", tests: [function () { return capte("chambre"); }, function () { return appareil("volet_chambre"); }] },
+      { texte: "Il éteint la lumière de sa chambre.", tests: [function () { return appareil("lumiere_chambre"); }] }
+    ];
+    var etapes = [], arret = null;
+    ETAPES.forEach(function (E, i) {
+      if (arret) { etapes.push({ n: i + 1, texte: E.texte, ok: false, joue: false }); return; }
+      var echec = null;
+      for (var k = 0; k < E.tests.length && !echec; k++) { var r = E.tests[k](); if (!r.ok) echec = r; }
+      etapes.push({ n: i + 1, texte: E.texte, ok: !echec, joue: true });
+      if (echec) arret = { etape: i + 1, code: echec.code, explication: echec.texte };
+    });
+    return { etapes: etapes, arret: arret };
+  };
+
   return L;
 });
