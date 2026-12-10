@@ -110,10 +110,31 @@ async function initialiser() {
         if (o.isMesh) { o.castShadow = o.receiveShadow = true; }
         if (/^Ascenseur\|/.test(o.name)) cabine.push(o);
       });
+      appliquerLumiereCuite(maison);
       scene.add(maison); taille(); ok();
     }, undefined, (e) => { vue.innerHTML = "<p class='sans3d'>La maison 3D n'a pas pu être chargée (connexion ?). Le reste du simulateur fonctionne.</p>"; ko(e); });
   });
   return charge;
+}
+/* Lumière précalculée dans Blender (cuire_lumiere.py) : murs, sols et plafonds portent « lightmap » (fichier JPEG,
+   2e jeu d'UV). Leur éclairage vient de la carte (soleil, ciel, rebonds, ombres douces), pas des lampes temps réel :
+   matériau sans calcul de lumière, très léger pour une carte Intel. La carte stocke l'éclairement / 2. */
+const LUMIERE_CUITE = 2 * Math.PI;   // MeshBasicMaterial divise la carte par π
+function appliquerLumiereCuite(racine) {
+  const cartes = {}, chargeur = new THREE.TextureLoader();
+  racine.traverse((o) => {
+    if (!o.isMesh) return;
+    let p = o, fichier = null;
+    while (p && !fichier) { fichier = p.userData && p.userData.lightmap; p = p.parent; }
+    if (!fichier || !o.geometry.attributes.uv1) return;
+    if (!cartes[fichier]) {
+      const t = chargeur.load("3d/" + fichier); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; cartes[fichier] = t;
+    }
+    const ancien = o.material;
+    o.material = new THREE.MeshBasicMaterial({ color: ancien.color, map: ancien.map || null, lightMap: cartes[fichier], lightMapIntensity: LUMIERE_CUITE,
+      transparent: ancien.transparent, opacity: ancien.opacity, side: ancien.side });
+    o.receiveShadow = false; ancien.dispose();
+  });
 }
 function visibilite() {
   maison.traverse((o) => {
