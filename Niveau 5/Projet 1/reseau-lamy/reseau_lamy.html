@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projet 1 — Le réseau de la maison LAMY</title>
+<link rel="stylesheet" href="lamy.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="entete">
+  <div class="titre">
+    <h1>Le réseau de la maison LAMY</h1>
+    <p class="sous" id="binome-aff">Projet 1 · étape 4</p>
+  </div>
+  <div class="roles" id="roles" aria-live="polite"></div>
+  <div class="outils qui-zone">
+    <label class="aide-niv">Aide
+      <select id="aide-niveau" aria-label="Niveau d'aide">
+        <option value="autonome">Autonome</option>
+        <option value="guide">Guidé</option>
+        <option value="accompagne">Accompagné</option>
+      </select>
+    </label>
+    <button type="button" id="b-lexique">Lexique</button>
+    <button type="button" id="b-enregistrer" title="Enregistrer la progression dans un fichier">Enregistrer</button>
+    <button type="button" id="b-reprendre" title="Reprendre depuis un fichier">Reprendre</button>
+    <input type="file" id="f-reprendre" accept=".json,application/json" hidden>
+    <button type="button" id="b-bilan">Bilan</button>
+  </div>
+</header>
+
+<main>
+  <p class="situation" data-consigne>L'un des enfants de la famille LAMY se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer et de vérifier le réseau de la maison.</p>
+
+  <nav class="missions" role="tablist" aria-label="Missions">
+    <button role="tab" id="t-m1" aria-controls="m1" aria-selected="true">1. Matériel</button>
+    <button role="tab" id="t-m2" aria-controls="m2" aria-selected="false">2. Liaisons</button>
+    <button role="tab" id="t-m3" aria-controls="m3" aria-selected="false">3. Sécurité</button>
+    <button role="tab" id="t-m4" aria-controls="m4" aria-selected="false">4. Tester et visiter</button>
+  </nav>
+
+  <div class="espace">
+    <section class="plan-zone" aria-label="Plan de la maison">
+      <div class="plan-barre">
+        <div role="group" aria-label="Niveau affiché">
+          <button type="button" class="niv" data-niveau="level0" aria-pressed="true">Rez-de-chaussée</button>
+          <button type="button" class="niv" data-niveau="level1" aria-pressed="false">Étage</button>
+        </div>
+        <label class="bascule"><input type="checkbox" id="couverture"> Carte de couverture Wi-Fi</label>
+      </div>
+      <svg id="plan" role="img" aria-labelledby="plan-titre" tabindex="-1"><title id="plan-titre">Plan du niveau</title></svg>
+      <div class="legende" id="legende"></div>
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panneau">
+      <div id="m1" role="tabpanel" aria-labelledby="t-m1" class="mission">
+        <h2>Mission 1 — Poser le matériel réseau</h2>
+        <div class="consigne" data-consigne data-etapes>
+          <div class="etape"><p>Posez la box Internet là où arrive la fibre.</p></div>
+          <div class="etape"><p>Posez le commutateur (switch) qui réunira les câbles des prises murales.</p></div>
+          <div class="etape"><p>Posez une prise murale RJ45 contre un mur de chaque pièce où un appareil doit être relié par câble.</p></div>
+          <div class="etape"><p>Posez au moins un répéteur Wi-Fi par niveau (trois au plus), là où le Wi-Fi de la box n'arrive pas.</p></div>
+        </div>
+        <div class="palette" id="palette" aria-label="Matériel à poser"></div>
+        <div class="pose-clavier" id="pose-clavier"></div>
+        <h3>Matériel posé</h3>
+        <ul class="liste" id="liste-materiel"></ul>
+      </div>
+
+      <div id="m2" role="tabpanel" aria-labelledby="t-m2" class="mission" hidden>
+        <h2>Mission 2 — Relier avec la bonne liaison</h2>
+        <p class="consigne" data-consigne>Pour chaque appareil, choisissez une liaison filaire (câble RJ45 jusqu'à une prise murale) ou sans fil (Wi-Fi), puis la raison de ce choix.</p>
+        <h3>Câbles du matériel</h3>
+        <div id="cables-materiel"></div>
+        <h3>Appareils de la maison</h3>
+        <ul class="liste appareils" id="liste-appareils"></ul>
+        <div class="fiche" id="fiche-appareil" hidden></div>
+      </div>
+
+      <div id="m3" role="tabpanel" aria-labelledby="t-m3" class="mission" hidden>
+        <h2>Mission 3 — Sécuriser le réseau</h2>
+        <div id="securite"></div>
+      </div>
+
+      <div id="m4" role="tabpanel" aria-labelledby="t-m4" class="mission" hidden>
+        <h2>Mission 4 — Tester l'installation</h2>
+        <p class="consigne" data-consigne>Lancez le test autant de fois que nécessaire. Chaque point « à revoir » montre où chercher ; demandez un indice si vous êtes bloqués.</p>
+        <p><button type="button" class="primaire" id="b-tester">Tester l'installation</button> <span id="essais" class="essais"></span></p>
+        <div id="resultats" aria-live="polite"></div>
+        <h3>Visite de la maison</h3>
+        <p><button type="button" id="b-visite">Ouvrir la visite 3D</button></p>
+      </div>
+    </section>
+  </div>
+
+  <section id="visite" class="visite" hidden aria-label="Visite 3D de la maison">
+    <div class="visite-barre">
+      <strong>Visite 3D</strong>
+      <span id="visite-aide" class="petit">Flèches ou Z Q S D pour rouler, glisser pour regarder.</span>
+      <button type="button" id="b-visite-fermer">Fermer la visite</button>
+    </div>
+    <div class="visite-corps">
+      <div id="visite-vue" class="visite-vue"></div>
+      <aside class="visite-cote">
+        <div role="group" aria-label="Mode de vue">
+          <button type="button" id="v-ensemble">Vue d'ensemble</button>
+          <button type="button" id="v-fauteuil">À hauteur de fauteuil</button>
+        </div>
+        <h3>Aller à</h3>
+        <div id="v-points" class="points"></div>
+        <h3>Tablette</h3>
+        <div class="tablette" id="tablette" aria-label="Tablette du fauteuil"></div>
+        <h3>Scénario de vie</h3>
+        <p><button type="button" id="b-scenario">Jouer le scénario</button></p>
+        <ol id="scenario-etapes" class="etapes-scenario" aria-live="polite"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <section id="bilan" class="bilan" hidden></section>
+
+  <footer class="credits">
+    Maison : maison d'exemple de Sweet Home 3D, Emmanuel et Vincent Puybaret (CC BY), rénovée pour l'activité ·
+    Ascenseur : Space Mushrooms et Scopia Visual Interfaces Systems (CC BY 3.0) ·
+    Fauteuil roulant : bgamage, Blend Swap (CC BY 3.0) · 3D : three.js (MIT)
+  </footer>
+</main>
+
+<dialog id="d-accueil" aria-labelledby="d-accueil-t">
+  <form method="dialog" id="form-accueil">
+    <h2 id="d-accueil-t">Bienvenue dans la maison LAMY</h2>
+    <p data-consigne>Travaillez en binôme : le pilote manipule, le vérificateur relit et valide. Vous changerez de rôle à la mission 2.</p>
+    <label>Classe <input id="a-classe" required autocomplete="off" placeholder="5A"></label>
+    <label>Prénoms du binôme <input id="a-noms" required autocomplete="off" placeholder="Léa et Tom"></label>
+    <fieldset>
+      <legend>Niveau d'aide (vous pourrez le changer)</legend>
+      <label><input type="radio" name="a-aide" value="autonome" checked> Autonome : indices sur demande</label>
+      <label><input type="radio" name="a-aide" value="guide"> Guidé : le plan montre où poser</label>
+      <label><input type="radio" name="a-aide" value="accompagne"> Accompagné : pas à pas, un appareil à la fois</label>
+    </fieldset>
+    <p class="petit" id="a-reprise"></p>
+    <p><button class="primaire" value="ok">Commencer</button></p>
+  </form>
+</dialog>
+
+<dialog id="d-lexique" aria-labelledby="d-lexique-t">
+  <h2 id="d-lexique-t">Lexique</h2>
+  <dl class="lexique">
+    <dt>Box Internet</dt><dd>Appareil qui reçoit Internet (ici par la fibre) et le partage dans la maison, par câble et en Wi-Fi.</dd>
+    <dt>Commutateur (switch)</dt><dd>Appareil qui réunit plusieurs câbles RJ45 pour que les appareils communiquent entre eux.</dd>
+    <dt>Câble RJ45</dt><dd>Câble réseau terminé par une prise RJ45 : il transporte les informations par fil.</dd>
+    <dt>Prise murale RJ45</dt><dd>Prise réseau dans le mur ; un câble caché dans les murs la relie au commutateur.</dd>
+    <dt>Liaison filaire</dt><dd>Liaison par câble : stable et rapide, mais l'appareil ne peut pas bouger.</dd>
+    <dt>Liaison sans fil (Wi-Fi)</dt><dd>Liaison par ondes radio : l'appareil peut bouger, mais le signal faiblit avec la distance et les obstacles.</dd>
+    <dt>Borne Wi-Fi</dt><dd>Appareil qui émet le Wi-Fi.</dd>
+    <dt>Répéteur Wi-Fi</dt><dd>Une borne Wi-Fi qui prolonge le réseau de la box plus loin dans la maison.</dd>
+    <dt>Box domotique</dt><dd>Appareil qui commande les équipements de la maison (volets, lumières, ascenseur) à partir des ordres reçus.</dd>
+    <dt>Objet connecté</dt><dd>Objet du quotidien relié au réseau : caméra, volet, lumière, détecteur…</dd>
+    <dt>Réseau séparé</dt><dd>Second réseau de la box réservé aux objets connectés (ou aux invités), pour protéger les ordinateurs de la famille.</dd>
+  </dl>
+  <form method="dialog"><button>Fermer</button></form>
+</dialog>
+
+<script src="maison_plan.js"></script>
+<script src="scenario_formatif.js"></script>
+<script src="lamy_logique.js"></script>
+<script src="lamy_ui.js"></script>
+<script type="module" src="lamy_3d.js"></script>
+<script>
+window.CONFORT_LECTURE = { hote: ".qui-zone", racine: "main", fonts: "../../../pp4g/fonts/",
+  eleve: (function () { try { return (JSON.parse(localStorage.getItem("reseau-lamy:dernier") || "null") || {}).cle || ""; } catch (e) { return ""; } })() };
+window.LECTURE_IMMERSIVE = { racine: "main", hote: ".qui-zone", sectionsFermees: "", classeFermeture: "",
+  selecteurs: "h2, h3, .situation, .consigne p, .fiche p, .fiche legend, .resultat p, .etapes-scenario li, .lexique dd" };
+</script>
+<script src="../../../assets/js/confort-lecture.js" defer></script>
+<script src="../../../assets/js/lecture-immersive.js" defer></script>
+</body>
+</html>

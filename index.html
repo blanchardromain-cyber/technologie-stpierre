@@ -4490,7 +4490,7 @@ body.est-prof .prof-only{display:block}
           </button>
         </div>
         <div class="sgr" id="stats"></div>
-        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-10a</span></div>
+        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-10b</span></div>
         <div class="fbar">
           <button type="button" class="btnr" onclick="goPage('pg-eclairage5e-suivi')" title="Suivi de classe de la capsule P3 5e (éclairage)">&#x1F4CA; Suivi &eacute;clairage 5e</button>
           <select class="fsel" id="fcap" onchange="renderSubs()">
@@ -5955,6 +5955,20 @@ body.est-prof .prof-only{display:block}
         loading="lazy"></iframe>
     </div>
 
+    <!-- RÉSEAU DE LA MAISON LAMY 5e — PROJET 1 ÉTAPE 4 (simulateur, iframe : Niveau 5/Projet 1/reseau-lamy/reseau_lamy.html) -->
+    <div id="pg-reseau-lamy" class="h">
+      <div class="phdr">
+        <button class="btnbk" onclick="goPage('pg-dash')">&#x2190; Retour</button>
+        <h2 style="font-size:17px;font-weight:700">Projet 1 &mdash; Le r&eacute;seau de la maison LAMY</h2>
+      </div>
+      <p style="font-size:13px;color:var(--td);max-width:900px;margin:0 0 12px;line-height:1.6">
+        En <strong>bin&ocirc;me</strong> : posez le mat&eacute;riel r&eacute;seau, reliez chaque appareil, s&eacute;curisez le r&eacute;seau, puis testez l'installation et visitez la maison en 3D. Rien n'est envoy&eacute; : pensez &agrave; <strong>&laquo;&nbsp;Enregistrer&nbsp;&raquo;</strong> votre progression avant de partir.
+      </p>
+      <iframe id="reseau-lamy-frame" data-src="Niveau%205/Projet%201/reseau-lamy/reseau_lamy.html" title="Projet 1 — Le réseau de la maison LAMY (5e)" allow="fullscreen" allowfullscreen
+        style="width:100%;height:calc(100vh - 165px);min-height:620px;border:1px solid var(--gb);border-radius:12px;background:#f4f1ea"
+        loading="lazy"></iframe>
+    </div>
+
     <!-- REMÉDIATION HUB -->
     <div id="pg-rem" class="h">
       <div class="phdr">
@@ -6773,6 +6787,7 @@ var SEQUENCES_DEF = [
   {id:"batiment5e", cat:"act", ordre:10, niveau:"5ème", titre:"P1 — Aménagement d'un bâtiment", desc:"Objet technique, besoin, fonction d'usage, ERP/ERT/IGH, contraintes et normes, puis aménagement du logement étudiant en conteneur.", couleur:"#C55A11", code:"#FB6LvQ4C3wSnxx/k3yCzDbHb3Ye0fP6GZ60GjlrdYdI=", open:true},
   {id:"batiment5e-cor", cat:"act", ordre:11, niveau:"5ème", titre:"P1 — Corrigé Aménagement d'un bâtiment", desc:"Corrigé détaillé et notes d'organisation. Code d'accès professeur.", couleur:"var(--vt)", code:"#PRrF7SDJ9ujLmawJ7DOTwMPMkTpOiVqBEuPCmlAd3CM=", open:true},
   {id:"batiment5e-syn", cat:"syn", horsBilan:true, ordre:12, niveau:"5ème", titre:"P1 — Synthèse Aménager un bâtiment", desc:"La synthèse à conquérir : un défi par notion, la définition se dévoile ensuite. Fiche imprimable complète.", couleur:"#2E75B6", code:"#Wcp/Fvv71SvTB2b2azwI0HhyeFJZTbg1zszrvVdpKS0=", open:true},
+  {id:"reseau-lamy", cat:"act", horsBilan:true, ordre:13.5, niveau:"5ème", titre:"Projet 1 — Le réseau de la maison LAMY", desc:"Étape 4 du projet : implanter le réseau de la maison rénovée (box, commutateur, prises RJ45, répéteurs Wi-Fi), choisir et justifier chaque liaison, sécuriser, puis tester jusqu'au scénario de l'ascenseur appelé depuis la tablette. En binôme, sans note. Visite 3D et aides dys intégrées.", couleur:"#2B5797", open:true},
   {id:"eval1-5e", cat:"eval", ordre:13, niveau:"5ème", titre:"P1 — Évaluation n°1", desc:"Objet naturel / technique, besoin, fonction d'usage et fonction d'estime. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#F1jAGsBWqbASzl7K9/GPlpa2zX6iZ0RO6IZDsFnJNrs=", open:true},
   {id:"eval2-5e", cat:"eval", ordre:14, niveau:"5ème", titre:"P1 — Évaluation n°2", desc:"Contraintes d'un cahier des charges, choix d'un mobilier, choix d'un isolant. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#7J65MSvOExtNQbRExycz6fED/aVTRMsKA6F/NlHAfK4=", open:true},
   {id:"eval3-5e", cat:"eval", ordre:15, niveau:"5ème", titre:"P1 — Évaluation n°3", desc:"Normes et contraintes, croquis et modélisation. Notée sur 10, corrigée automatiquement côté professeur.", couleur:"#5B34C7", code:"#a8VNMQB8YxBO35wzc3V81qSD062QdAhO3I5OwnbRvjs=", open:true},
@@ -7510,6 +7525,10 @@ function goPage(pid) {
     var mIfr = document.getElementById("maison5e-frame");
     if (mIfr) mIfr.src = mIfr.getAttribute("data-src");
   }
+  if (pid === "pg-reseau-lamy") {
+    var rlIfr = document.getElementById("reseau-lamy-frame");
+    if (rlIfr && !rlIfr.getAttribute("src")) rlIfr.src = rlIfr.getAttribute("data-src");
+  }
   if (pid === "pg-mila5e") {
     var miIfr = document.getElementById("mila5e-frame");
     if (miIfr && !miIfr.getAttribute("src")) miIfr.src = miIfr.getAttribute("data-src");
@@ -7989,6 +8008,7 @@ function renderDash() {
       else if (s.id === "filius5e-cor") clickAction = "onclick=\"goPage('pg-filius5e-cor')\"";
       else if (s.id === "maison5e") clickAction = "onclick=\"goPage('pg-maison5e')\"";
       else if (s.id === "mila5e") clickAction = "onclick=\"goPage('pg-mila5e')\"";
+      else if (s.id === "reseau-lamy") clickAction = "onclick=\"goPage('pg-reseau-lamy')\"";
       /* Une tuile cliquable s'ouvre aussi au clavier : Tab pour l'atteindre, Entrée ou Espace (tuileAuClavier). */
       carte += '<div class="scard' + (!isOpen ? ' locked" style="cursor:default' : '') + '" ' + clickAction + (clickAction ? ' tabindex="0" role="button"' : '') + '>';
       carte += '<div class="schdr" style="background:' + s.couleur + '"></div>';
@@ -8088,6 +8108,7 @@ function tryUnlock() {
     else if (pendingSeq === "filius5e-cor") goPage("pg-filius5e-cor");
     else if (pendingSeq === "maison5e") goPage("pg-maison5e");
     else if (pendingSeq === "mila5e") goPage("pg-mila5e");
+    else if (pendingSeq === "reseau-lamy") goPage("pg-reseau-lamy");
     else goPage("pg-dash");
     renderDash();
   } else {

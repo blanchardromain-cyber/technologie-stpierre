@@ -1,0 +1,337 @@
+/* Tests du simulateur « Réseau de la maison LAMY » (reseau-lamy, 5e Projet 1).
+   Lancer : node outils/test_reseau_lamy.js   (aucune dépendance) */
+"use strict";
+const assert = require("assert");
+const path = require("path");
+const DOSSIER = path.join(__dirname, "..", "Niveau 5", "Projet 1", "reseau-lamy");
+const charger = (f) => require(path.join(DOSSIER, f));
+
+const tests = [];
+function test(nom, f) { tests.push([nom, f]); }
+
+function aire(poly) {
+  let s = 0;
+  for (let i = 0; i < poly.length; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % poly.length]; s += x1 * y2 - x2 * y1; }
+  return Math.abs(s) / 2;
+}
+function dans(pt, poly) {
+  let c = false; const [x, y] = pt;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+
+/* ── Task 1 : plan extrait du .sh3d ─────────────────────────────────────── */
+test("plan : 2 niveaux, pièces nommées en français", () => {
+  const P = charger("maison_plan.js");
+  assert.deepStrictEqual(P.niveaux.map((n) => n.nom), ["Rez-de-chaussée", "Étage"]);
+  const noms = P.pieces.map((p) => p.nom);
+  for (const n of ["Bureau", "Séjour", "Chambre de l'enfant", "Salle d'eau PMR", "Hall d'entrée", "Palier"]) assert.ok(noms.includes(n), n);
+  const ch = P.pieces.find((p) => p.nom === "Chambre de l'enfant");
+  assert.ok(Math.abs(aire(ch.poly) - 12.18) < 0.05, "aire " + aire(ch.poly));
+  assert.ok(!noms.some((n) => /Bedroom|Bedrom|Kitchen|Office|Living|^Hall$/.test(n)), noms.join(","));
+});
+
+test("plan : la gaine de l'ascenseur et la fibre", () => {
+  const P = charger("maison_plan.js");
+  for (const niv of ["level0", "level1"]) {
+    assert.ok(P.murs.some((m) => m.niveau === niv && Math.abs(m.a[0] - 11.77) < 0.01 && Math.abs(m.b[0] - 11.77) < 0.01), "gaine " + niv);
+  }
+  const bureau = P.pieces.find((p) => p.nom === "Bureau");
+  assert.ok(dans([P.fibre.x, P.fibre.y], bureau.poly), "fibre hors du bureau");
+});
+
+/* ── Task 2 : modèle Wi-Fi ──────────────────────────────────────────────── */
+function centre(P, nom) {
+  const p = P.pieces.find((q) => q.nom === nom);
+  const xs = p.poly.map((q) => q[0]), ys = p.poly.map((q) => q[1]);
+  // centre de la boîte englobante, ramené dans la pièce si la pièce est en L
+  let c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  if (!dans(c, p.poly)) c = [p.poly.reduce((s, q) => s + q[0], 0) / p.poly.length, p.poly.reduce((s, q) => s + q[1], 0) / p.poly.length];
+  return { niveau: p.niveau, x: c[0], y: c[1] };
+}
+const BOX = { niveau: "level0", x: 9.9, y: 5.6 };          // dans le bureau, près de la fibre
+
+test("signal : la box seule (bureau) ne couvre pas la chambre de l'enfant ni la chambre de l'étage", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  for (const nom of ["Chambre de l'enfant", "Chambre de la sœur"]) {
+    const n = L.niveauSignal(L.signal(P, BOX, centre(P, nom)));
+    assert.ok(n !== "bon", nom + " : " + n);
+  }
+});
+test("signal : un répéteur au milieu du séjour couvre la chambre de l'enfant (bon)", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  assert.strictEqual(L.niveauSignal(L.signal(P, centre(P, "Séjour"), centre(P, "Chambre de l'enfant"))), "bon");
+});
+test("signal : un répéteur sur le palier couvre la chambre de la sœur (bon)", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  assert.strictEqual(L.niveauSignal(L.signal(P, centre(P, "Palier"), centre(P, "Chambre de la sœur"))), "bon");
+});
+test("signal : 3 m sans mur = bon", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  const a = { niveau: "level0", x: 3, y: 6 }, b = { niveau: "level0", x: 6, y: 6 };
+  assert.strictEqual(L.murEntre(P, "level0", a, b), 0);
+  assert.strictEqual(L.niveauSignal(L.signal(P, a, b)), "bon");
+});
+test("signal : traverser le plancher fait chuter de 55 en plus de la distance", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  const R = L.REGLAGES_WIFI;
+  const a = { niveau: "level0", x: 9.9, y: 0.9 }, b = { niveau: "level1", x: 9.9, y: 0.9 };   // mezzanine au-dessus du porche
+  assert.ok(Math.abs(L.signal(P, a, b) - (100 - 100 * 2.62 / R.portee - R.plancher)) < 0.01);
+});
+test("signal : niveaux bon / faible / aucun aux seuils", () => {
+  const L = charger("lamy_logique.js"), R = L.REGLAGES_WIFI;
+  assert.strictEqual(L.niveauSignal(R.bon), "bon"); assert.strictEqual(L.niveauSignal(R.bon - 0.1), "faible");
+  assert.strictEqual(L.niveauSignal(R.faible), "faible"); assert.strictEqual(L.niveauSignal(R.faible - 0.1), "aucun");
+});
+test("signal : la box seule laisse la chambre de l'enfant sans Wi-Fi (« aucun »)", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  assert.strictEqual(L.niveauSignal(L.signal(P, BOX, centre(P, "Chambre de l'enfant"))), "aucun");
+});
+
+/* ── Task 3 : pose, liaisons, chemin ────────────────────────────────────── */
+/* Installation correcte de référence (sert aussi aux tâches 4 et 5). */
+function reference() {
+  const m = (id, type, niveau, x, y) => ({ id, type, niveau, x, y });
+  const L = (type, vers, justif) => ({ type, vers, justif });
+  const S = charger("scenario_formatif.js").formatif;
+  const bonne = (id) => S.appareils.find((a) => a.id === id).bonne;
+  const liaisons = {};
+  for (const [id, vers] of [["ordinateur", "pr_bureau"], ["box_domotique", "pr_bureau"], ["tv", "pr_sejour"], ["camera", "pr_porche"]]) liaisons[id] = L("filaire", vers, bonne(id));
+  liaisons.ascenseur = L("filaire", "box_domotique", bonne("ascenseur"));
+  for (const a of S.appareils) if (a.attendu === "wifi") liaisons[a.id] = L("wifi", null, a.bonne);
+  return {
+    scenario: "formatif", binome: { classe: "5A", noms: "Test" }, aide: "autonome", essais: 0,
+    materiel: [m("box", "box", "level0", 9.9, 5.6), m("switch", "switch", "level0", 10.3, 5.6),
+      m("pr_bureau", "prise", "level0", 9.2, 6.5), m("pr_sejour", "prise", "level0", 5.7, 9.55),
+      m("pr_porche", "prise", "level0", 9.3, 0.9), m("pr_chambre", "prise", "level0", -0.3, 8.0),
+      m("pr_palier", "prise", "level1", 10.45, 3.0),
+      m("rep_rdc", "repeteur", "level0", 3.0, 7.0), m("rep_etage", "repeteur", "level1", 11.0, 3.0)],
+    cables: [{ de: "switch", vers: "box" }, { de: "rep_rdc", vers: "pr_sejour" }, { de: "rep_etage", vers: "pr_palier" }],
+    liaisons,
+    securite: { wifiProtege: true, mdp: "MaisonLamy2026!", camera: { identifiants: true, majs: true },
+      box_domotique: { identifiants: true, majs: true }, reseauObjets: true,
+      reseaux: Object.fromEntries(S.appareils.filter((a) => a.reseau).map((a) => [a.id, a.reseau])) }
+  };
+}
+const ctx = () => ({ P: charger("maison_plan.js"), L: charger("lamy_logique.js"), S: charger("scenario_formatif.js").formatif });
+function panneDe(etat, id) { const { P, L, S } = ctx(); return L.chemin(P, etat, S, id).panne; }
+
+test("chemin : installation de référence → les 13 appareils atteignent Internet", () => {
+  const { P, L, S } = ctx(), e = reference();
+  for (const a of S.appareils) { const r = L.chemin(P, e, S, a.id); assert.ok(r.ok, a.id + " : " + JSON.stringify(r.panne)); }
+  assert.deepStrictEqual(L.chemin(P, e, S, "ordinateur").maillons, ["ordinateur", "pr_bureau", "switch", "box", "fibre"]);
+});
+test("chemin : box hors du bureau → box-loin-fibre, montrée à la box", () => {
+  const e = reference(); Object.assign(e.materiel[0], { x: 4.5, y: 6.9 });
+  const p = panneDe(e, "ordinateur"); assert.strictEqual(p.code, "box-loin-fibre"); assert.deepStrictEqual([p.ou.x, p.ou.y], [4.5, 6.9]);
+});
+test("chemin : pas de box → pas-de-box", () => {
+  const e = reference(); e.materiel = e.materiel.filter((m) => m.type !== "box");
+  assert.strictEqual(panneDe(e, "ordinateur").code, "pas-de-box");
+});
+test("chemin : pas de commutateur → pas-de-switch, montrée à la prise", () => {
+  const e = reference(); e.materiel = e.materiel.filter((m) => m.type !== "switch");
+  const p = panneDe(e, "tv"); assert.strictEqual(p.code, "pas-de-switch"); assert.strictEqual(p.ou.x, 5.7);
+});
+test("chemin : commutateur non relié à la box → switch-non-relie", () => {
+  const e = reference(); e.cables = e.cables.filter((c) => c.de !== "switch");
+  assert.strictEqual(panneDe(e, "ordinateur").code, "switch-non-relie");
+});
+test("chemin : appareil filaire sans prise → pas-de-prise", () => {
+  const e = reference(); e.liaisons.tv.vers = null;
+  assert.strictEqual(panneDe(e, "tv").code, "pas-de-prise");
+});
+test("chemin : câble vers la prise d'une autre pièce → prise-autre-piece", () => {
+  const e = reference(); e.liaisons.ordinateur.vers = "pr_sejour";
+  assert.strictEqual(panneDe(e, "ordinateur").code, "prise-autre-piece");
+});
+test("chemin : appareil sans liaison → non-relie, montrée à l'appareil", () => {
+  const e = reference(); delete e.liaisons.camera;
+  const p = panneDe(e, "camera"); assert.strictEqual(p.code, "non-relie"); assert.ok(Math.abs(p.ou.x - 9.25) < 0.01);
+});
+test("chemin : répéteur posé non câblé → repeteur-non-relie (Review Focus 3)", () => {
+  const e = reference(); e.cables = e.cables.filter((c) => c.de !== "rep_rdc");
+  const p = panneDe(e, "tablette"); assert.strictEqual(p.code, "repeteur-non-relie");
+});
+test("chemin : sans répéteur au RDC → hors-portee dans la chambre de l'enfant", () => {
+  const e = reference(); e.materiel = e.materiel.filter((m) => m.id !== "rep_rdc"); e.cables = e.cables.filter((c) => c.de !== "rep_rdc");
+  const p = panneDe(e, "tablette"); assert.strictEqual(p.code, "hors-portee"); assert.strictEqual(p.ou.piece, "Chambre de l'enfant");
+});
+test("chemin : ascenseur relié ailleurs qu'à la box domotique → ascenseur-sans-box-domotique", () => {
+  const e = reference(); e.liaisons.ascenseur.vers = "pr_bureau";
+  assert.strictEqual(panneDe(e, "ascenseur").code, "ascenseur-sans-box-domotique");
+});
+test("chemin : la panne de la box domotique bloque l'ascenseur", () => {
+  const e = reference(); delete e.liaisons.box_domotique;
+  assert.strictEqual(panneDe(e, "ascenseur").code, "non-relie");
+});
+test("bilan : prise sans appareil signalée inutile, deux appareils sur une prise acceptés (Review Focus 2)", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel.push({ id: "pr_cuisine", type: "prise", niveau: "level0", x: 0.3, y: 2.0 });
+  assert.deepStrictEqual(L.prisesInutiles(P, e, S), ["pr_cuisine"]);
+  assert.ok(L.chemin(P, e, S, "box_domotique").ok && L.chemin(P, e, S, "ordinateur").ok);
+});
+test("pose : 4e répéteur refusé (« trois au plus »)", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel.push({ id: "r3", type: "repeteur", niveau: "level0", x: 7, y: 2.5 });
+  const r = L.poserPossible(P, e, S, "repeteur", "level0", 1.0, 2.0);
+  assert.strictEqual(r.ok, false); assert.ok(/pas plus de 3 répéteurs/i.test(r.raison), r.raison);
+});
+test("pose : prise RJ45 seulement contre un mur", () => {
+  const { P, L, S } = ctx(), e = reference();
+  assert.strictEqual(L.poserPossible(P, e, S, "prise", "level0", 4.5, 6.9).ok, false);
+  assert.strictEqual(L.poserPossible(P, e, S, "prise", "level0", 5.0, 9.55).ok, true);
+});
+test("pose : hors de la maison refusé ; box hors du bureau acceptée (panne au test)", () => {
+  const { P, L, S } = ctx(), e = reference(); e.materiel = e.materiel.filter((m) => m.type !== "box");
+  assert.strictEqual(L.poserPossible(P, e, S, "repeteur", "level0", -8, 20).ok, false);
+  assert.strictEqual(L.poserPossible(P, e, S, "box", "level0", 4.5, 6.9).ok, true);
+  assert.strictEqual(L.pieceA(P, "level0", 4.5, 6.9), "Séjour");
+});
+test("pose : une seule box et un seul commutateur", () => {
+  const { P, L, S } = ctx(), e = reference();
+  assert.strictEqual(L.poserPossible(P, e, S, "switch", "level0", 10.5, 7).ok, false);
+});
+
+/* ── Task 4 : sécurité, contrôle final, scénario de vie ─────────────────── */
+test("robustesse : règle des 12 caractères, lettre, chiffre, spécial", () => {
+  const { L } = ctx();
+  assert.deepStrictEqual(L.robustesse("lamy").manque.sort(), ["chiffre", "longueur", "special"]);
+  assert.strictEqual(L.robustesse("MaisonLamy2026!").ok, true);
+  assert.strictEqual(L.robustesse("Été2026 !lamy").ok, true);                    // Review Focus 5
+  assert.deepStrictEqual(L.robustesse("Été2026lamyab").manque, ["special"]);    // l'accent est une lettre
+  assert.deepStrictEqual(L.robustesse("123456789012!").manque, ["lettre"]);
+});
+test("controler : référence → fonctionnel, 5 points validés", () => {
+  const { P, L, S } = ctx(), r = L.controler(P, reference(), S);
+  assert.deepStrictEqual(r.points.map((p) => p.id), ["chemins", "wifi", "liaisons", "securite", "scenario"]);
+  assert.ok(r.fonctionnel, JSON.stringify(r.points.filter((p) => p.etat !== "valide")));
+});
+test("controler : identifiants par défaut de la caméra → sécurité à revoir", () => {
+  const { P, L, S } = ctx(), e = reference(); e.securite.camera.identifiants = false;
+  const r = L.controler(P, e, S);
+  assert.strictEqual(r.points.find((p) => p.id === "securite").etat, "a-revoir"); assert.strictEqual(r.fonctionnel, false);
+});
+test("controler : volet sur le réseau principal → sécurité à revoir", () => {
+  const { P, L, S } = ctx(), e = reference(); e.securite.reseaux.volet_chambre = "principal";
+  assert.strictEqual(L.controler(P, e, S).points.find((p) => p.id === "securite").etat, "a-revoir");
+});
+test("controler : justification inadaptée → liaisons à revoir, explication sans sanction", () => {
+  const { P, L, S } = ctx(), e = reference(); e.liaisons.tv.justif = 0;
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "liaisons");
+  assert.strictEqual(pt.etat, "a-revoir");
+  assert.ok(!/\bfaux\b|\bfausse\b|\berreur\b|\bnul\b/i.test(pt.explication), pt.explication);
+});
+test("controler : tablette câblée → liaison inadaptée", () => {
+  const { P, L, S } = ctx(), e = reference(); e.liaisons.tablette = { type: "filaire", vers: "pr_chambre", justif: 0 };
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "liaisons");
+  assert.strictEqual(pt.etat, "a-revoir"); assert.ok(pt.details.some((d) => d.id === "tablette" && d.code === "liaison-inadaptee"));
+});
+test("controler : signal faible sur le palier → Wi-Fi à revoir", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel = e.materiel.filter((m) => m.id !== "rep_etage"); e.cables = e.cables.filter((c) => c.de !== "rep_etage");
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "wifi");
+  assert.strictEqual(pt.etat, "a-revoir"); assert.ok(pt.details.some((d) => d.piece === "Palier"), JSON.stringify(pt.details));
+});
+test("scenarioDeVie : référence → 6 étapes réussies", () => {
+  const { P, L, S } = ctx(), r = L.scenarioDeVie(P, reference(), S);
+  assert.strictEqual(r.etapes.length, 6); assert.ok(r.etapes.every((e) => e.ok)); assert.strictEqual(r.arret, null);
+});
+test("scenarioDeVie : pas de répéteur au RDC → arrêt à l'étape 1, la tablette ne capte pas dans la chambre", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel = e.materiel.filter((m) => m.id !== "rep_rdc"); e.cables = e.cables.filter((c) => c.de !== "rep_rdc");
+  const r = L.scenarioDeVie(P, e, S);
+  assert.strictEqual(r.arret.etape, 1); assert.ok(/tablette/i.test(r.arret.explication) && /chambre/i.test(r.arret.explication), r.arret.explication);
+});
+test("scenarioDeVie : ascenseur non relié à la box domotique → arrêt à l'étape 1 sur ce maillon", () => {
+  const { P, L, S } = ctx(), e = reference(); e.liaisons.ascenseur.vers = "pr_bureau";
+  const r = L.scenarioDeVie(P, e, S);
+  assert.strictEqual(r.arret.etape, 1); assert.strictEqual(r.arret.code, "ascenseur-sans-box-domotique");
+});
+
+/* ── Task 5 : scénario en données, sauvegarde, aides ────────────────────── */
+test("nouvelEtat : scénario formatif → installation vide", () => {
+  const { L, S } = ctx(), e = L.nouvelEtat(S);
+  assert.strictEqual(e.scenario, "formatif"); assert.deepStrictEqual(e.materiel, []); assert.deepStrictEqual(e.liaisons, {});
+  assert.strictEqual(e.essais, 0);
+});
+test("nouvelEtat : un état de départ non vide est chargé tel quel, sans partager l'objet du scénario", () => {
+  const { L, S } = ctx(), r = reference();
+  const eval1 = Object.assign({}, S, { id: "eval1", etatDepart: { materiel: r.materiel, cables: r.cables, liaisons: r.liaisons, securite: r.securite } });
+  const e = L.nouvelEtat(eval1);
+  assert.deepStrictEqual(e.materiel, r.materiel); assert.strictEqual(e.scenario, "eval1");
+  e.materiel.pop(); assert.strictEqual(eval1.etatDepart.materiel.length, r.materiel.length);
+});
+test("serialiser / restaurer : aller-retour champ à champ (Review Focus 1)", () => {
+  const { L, S } = ctx(), e = reference(); e.essais = 3; e.aide = "guide";
+  const r = L.restaurer(L.serialiser(e), S);
+  assert.ok(r.ok, r.message); assert.deepStrictEqual(r.etat, e);
+});
+test("restaurer : fichier d'un autre scénario ou illisible refusé avec un message", () => {
+  const { L, S } = ctx(), e = reference(); e.scenario = "eval1";
+  const r = L.restaurer(L.serialiser(e), S); assert.strictEqual(r.ok, false); assert.ok(r.message.length > 10);
+  assert.strictEqual(L.restaurer("pas du JSON", S).ok, false);
+});
+test("indice : les deux premiers indices ne donnent pas la réponse, le troisième oui", () => {
+  const { L, S } = ctx();
+  for (const code of Object.keys(S.indices)) {
+    assert.strictEqual(S.indices[code].length, 3, code);
+    for (const a of S.appareils) for (const rang of [0, 1]) assert.ok(!L.indice(S, code, rang).includes(a.justifs[a.bonne]), code);
+  }
+  assert.ok(L.indice(S, "hors-portee", 2).length > 0);
+  for (const code of Object.keys(charger("lamy_logique.js").TEXTES_PANNES)) assert.ok(S.indices[code], "indices manquants : " + code);
+});
+test("référence : chaque objet respecte les règles de pose (une installation correcte existe)", () => {
+  const { P, L, S } = ctx(), ref = reference(), e = L.nouvelEtat(S);
+  for (const m of ref.materiel) {
+    const r = L.poserPossible(P, e, S, m.type, m.niveau, m.x, m.y); assert.ok(r.ok, m.id + " : " + r.raison); e.materiel.push(m);
+  }
+  for (const piece of S.prisesObligatoires) assert.ok(ref.materiel.some((m) => m.type === "prise" && L.pieceA(P, m.niveau, m.x, m.y) === piece), piece);
+});
+
+/* ── Relecture finale : corrections ─────────────────────────────────────── */
+test("relecture 3 : signal faible alors qu'un répéteur non câblé serait bon → cause nommée (repeteur-non-relie)", () => {
+  const { P, L, S } = ctx(), e = reference();
+  Object.assign(e.materiel.find((m) => m.id === "box"), { x: 13.3, y: 10.5 });
+  e.materiel = e.materiel.filter((m) => m.id !== "rep_rdc"); e.cables = e.cables.filter((c) => c.de !== "rep_rdc");
+  e.materiel.push({ id: "rep_hall", type: "repeteur", niveau: "level0", x: 7.0, y: 2.5 });
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "wifi");
+  const d = pt.details.find((x) => x.id === "volet_sejour");
+  assert.ok(d && d.code === "repeteur-non-relie", JSON.stringify(pt.details));
+  assert.ok(/pas relié par câble/i.test(pt.explication), pt.explication);
+});
+test("relecture 4 : « prises inutiles » ne dépend pas de l'ordre de pose", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel.unshift({ id: "pr_sejour_vide", type: "prise", niveau: "level0", x: 1.0, y: 9.55 });
+  assert.deepStrictEqual(L.prisesInutiles(P, e, S), ["pr_sejour_vide"]);
+});
+test("relecture : mot de passe en forme décomposée compté en caractères visibles", () => {
+  const { L } = ctx();
+  assert.ok(L.robustesse("été a mer2!").manque.includes("longueur"));
+});
+test("relecture : messages de pose accordés et limite lue dans le scénario", () => {
+  const { P, L, S } = ctx(), e = reference();
+  assert.ok(/qu'une seule box Internet/.test(L.poserPossible(P, e, S, "box", "level0", 10.5, 7).raison));
+  const S2 = Object.assign({}, S, { repeteurMax: 2 });
+  assert.ok(/pas plus de 2 répéteurs/i.test(L.poserPossible(P, e, S2, "repeteur", "level0", 1.0, 2.0).raison));
+});
+
+test("relecture 8 : le mot de passe n'est pas gardé, seul son résultat l'est (mdpRobuste)", () => {
+  const { P, L, S } = ctx(), e = reference(); delete e.securite.mdp; e.securite.mdpRobuste = true;
+  assert.strictEqual(L.controler(P, e, S).points.find((p) => p.id === "securite").etat, "valide");
+  e.securite.mdpRobuste = false; e.securite.mdpManque = ["chiffre"];
+  const pt = L.controler(P, e, S).points.find((p) => p.id === "securite");
+  assert.strictEqual(pt.etat, "a-revoir"); assert.ok(/chiffre/.test(pt.explication), pt.explication);
+});
+
+/* ── exécution ──────────────────────────────────────────────────────────── */
+let ok = 0, ko = 0;
+for (const [nom, f] of tests) {
+  try { f(); ok++; console.log("  ok   " + nom); }
+  catch (e) { ko++; console.log("  ÉCHEC " + nom + "\n         " + (e.message || e).toString().split("\n")[0]); }
+}
+console.log(`\n${ok}/${ok + ko} tests réussis`);
+process.exit(ko ? 1 : 0);

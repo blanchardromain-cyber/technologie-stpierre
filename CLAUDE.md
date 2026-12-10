@@ -254,6 +254,16 @@ envoyer, vider le stockage local, relire depuis le classeur, afficher.
   « pas », « parler » de « parce que » : des réponses hors sujet gagnaient des points. `RE3` ne garde le
   demi-point que pour une clé dont le code phonétique compte au moins 8 lettres ; toute clé nouvelle se teste
   avec des réponses hors sujet.
+- **Projet 1 5e « Le réseau de la maison LAMY » (`reseau-lamy`)** : `Niveau 5/Projet 1/reseau-lamy/` — simulateur
+  formatif **sans aucun envoi** (sauvegarde dans le navigateur, clé classe + prénoms triés, et par fichier JSON ;
+  le mot de passe Wi-Fi saisi n'est jamais enregistré). `lamy_logique.js` (modèle Wi-Fi, chemins, contrôle en 5 points,
+  scénario de vie ; testé par `node outils/test_reseau_lamy.js`), `scenario_formatif.js` (données : appareils,
+  justifications, indices, état de départ — une évaluation sera un autre scénario), `lamy_ui.js` (plans SVG, missions),
+  `lamy_3d.js` (visite three.js facultative), `maison_plan.js` **généré** par `outils/lamy_extraire_plan.py` depuis
+  `source/Maison_Lamy_renovee.sh3d` (ne pas l'éditer). Glb : `3d/maison_lamy.glb` et cartes d'éclairage
+  `3d/lm_*.jpg` (lumière de jour précalculée par `cuire_lumiere.py` puis `exporter_web.py`, hors dépôt :
+  `livrables/reseau-lamy/outils/` ; la carte stocke l'éclairement / 2, la page la multiplie par 2π en MeshBasicMaterial). `lamy_perf.html` : test de fluidité à ouvrir sur un poste de la salle. Câblage :
+  `outils/cabler_reseau_lamy.py`. Banc Playwright hors dépôt (`livrables/reseau-lamy/recette/`).
 - **Une capsule qui réunit plusieurs pages** (P11 exercices 1 et 2 partagent une même
   config dys) : `hote` et `racine` peuvent lister plusieurs sélecteurs, et les deux modules
   ne retiennent que l'élément **affiché**. Le bouton suit la page grâce à `placer()`, appelé

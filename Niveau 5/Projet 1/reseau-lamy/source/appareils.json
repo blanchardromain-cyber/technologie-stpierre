@@ -1,0 +1,20 @@
+{
+  "_note": "Appareils pré-placés validés le 2026-12-10 (cahier des charges §7 et §15). Coordonnées en cm, repère Sweet Home 3D (y vers le bas), z = hauteur au-dessus du sol du niveau. Source commune du convertisseur Blender et, plus tard, du fichier de scénario du simulateur.",
+  "fibre": {"nom": "Arrivée de la fibre", "niveau": "level0", "x": 935, "y": 500, "z": 30},
+  "appareils": [
+    {"id": "ordinateur", "nom": "Ordinateur fixe", "niveau": "level0", "piece": "Bureau", "forme": "ecran", "x": 1231, "y": 660, "z": 75, "angle": 0, "liaison": "filaire"},
+    {"id": "tv", "nom": "TV connectée", "niveau": "level0", "piece": "Séjour", "forme": "existant", "ref": "Ecran plat", "x": 573, "y": 960, "liaison": "filaire"},
+    {"id": "camera", "nom": "Caméra d'entrée", "niveau": "level0", "piece": "Porche", "forme": "camera", "x": 925, "y": 60, "z": 220, "angle": 90, "liaison": "filaire"},
+    {"id": "box_domotique", "nom": "Box domotique", "niveau": "level0", "piece": "Bureau", "forme": "boitier", "x": 990, "y": 505, "z": 120, "angle": 180, "liaison": "filaire"},
+    {"id": "ascenseur", "nom": "Ascenseur (boîtier de commande)", "niveau": "level0", "piece": "Hall d'entrée", "forme": "boitier_mural", "x": 1171, "y": 390, "z": 100, "angle": 90, "liaison": "filaire"},
+    {"id": "tablette", "nom": "Tablette du fauteuil", "niveau": "level0", "piece": "Chambre de l'enfant", "forme": "tablette", "suit": "fauteuil", "liaison": "wifi"},
+    {"id": "volet_chambre", "nom": "Volet roulant (chambre de l'enfant)", "niveau": "level0", "piece": "Chambre de l'enfant", "forme": "volet", "fenetre": [-433, 780], "liaison": "wifi"},
+    {"id": "volet_sejour", "nom": "Volet roulant (séjour)", "niveau": "level0", "piece": "Séjour", "forme": "volet", "fenetre": [226, 979], "liaison": "wifi"},
+    {"id": "lumiere_chambre", "nom": "Éclairage (chambre de l'enfant)", "niveau": "level0", "piece": "Chambre de l'enfant", "forme": "plafonnier", "x": -217, "y": 771, "liaison": "wifi"},
+    {"id": "lumiere_sde", "nom": "Éclairage (salle d'eau)", "niveau": "level0", "piece": "Salle d'eau PMR", "forme": "plafonnier", "x": -217, "y": 511, "liaison": "wifi"},
+    {"id": "lumiere_hall", "nom": "Éclairage (hall)", "niveau": "level0", "piece": "Hall d'entrée", "forme": "plafonnier", "x": 760, "y": 250, "liaison": "wifi"},
+    {"id": "detecteur_porte", "nom": "Détecteur d'ouverture (porte d'entrée)", "niveau": "level0", "piece": "Hall d'entrée", "forme": "detecteur", "x": 895, "y": 52, "z": 212, "angle": 270, "liaison": "wifi"},
+    {"id": "detecteur_hall", "nom": "Détecteur de mouvement (hall)", "niveau": "level0", "piece": "Hall d'entrée", "forme": "detecteur", "x": 620, "y": 420, "z": 230, "angle": 45, "liaison": "wifi"}
+  ],
+  "fauteuil": {"nom": "Fauteuil roulant", "niveau": "level0", "x": -150, "y": 720, "angle": 90}
+}

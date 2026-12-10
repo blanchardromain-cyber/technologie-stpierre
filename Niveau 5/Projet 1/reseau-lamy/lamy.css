@@ -1,0 +1,90 @@
+/* Simulateur « Réseau de la maison LAMY » — mise en page. Rien ne repose sur la couleur seule :
+   chaque état a un symbole et un mot, chaque liaison un style de trait (plein = câble, pointillés = Wi-Fi). */
+:root { --fond: #f4f1ea; --carte: #fff; --texte: #1d232b; --doux: #5a6470; --accent: #2b5797; --ok: #1d7a46; --revoir: #a4461a; --focus: #f0a500; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.5 "Segoe UI", system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+button, select, input { font: inherit; }
+button { padding: 6px 12px; border-radius: 8px; border: 2px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+button.primaire { background: var(--accent); color: #fff; }
+button[aria-pressed="true"], button[aria-selected="true"] { background: var(--accent); color: #fff; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.petit { font-size: .9em; color: var(--doux); }
+.entete { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 10px 18px; background: var(--carte); border-bottom: 1px solid #ddd; }
+.entete h1 { font-size: 1.3rem; margin: 0; }
+.entete .sous { margin: 0; color: var(--doux); }
+.roles { flex: 1; min-width: 220px; }
+.roles .bandeau { background: #fff5d6; border: 2px solid var(--focus); border-radius: 8px; padding: 4px 10px; }
+.outils { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+main { padding: 12px 18px 30px; }
+.situation { background: #eef3fb; border-left: 5px solid var(--accent); padding: 8px 14px; margin: 0 0 10px; border-radius: 6px; }
+.missions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.espace { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 14px; align-items: start; }
+.plan-zone, .panneau { background: var(--carte); border-radius: 10px; padding: 10px 14px; }
+.plan-barre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#plan { width: 100%; height: auto; display: block; background: #fbfaf7; border: 1px solid #ddd; border-radius: 8px; touch-action: none; }
+.message { min-height: 1.6em; margin: 6px 0 0; font-weight: 600; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .9em; color: var(--doux); margin-top: 6px; }
+.legende svg { vertical-align: middle; }
+.mission h2 { font-size: 1.15rem; margin: 4px 0 8px; }
+.mission h3 { font-size: 1rem; margin: 14px 0 6px; }
+.consigne { margin: 0 0 10px; }
+.consigne .etape p { margin: 2px 0; }
+.palette { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.palette button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px; }
+.palette button[aria-pressed="true"] svg * { stroke: #fff; }
+.pose-clavier { margin: 10px 0; padding: 8px 10px; background: #f6f6f6; border-radius: 8px; display: grid; gap: 6px; }
+.pose-clavier label { display: grid; gap: 2px; }
+.liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.liste li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; border: 1px solid #e3e3e3; border-radius: 8px; }
+.liste li.actif { border: 2px solid var(--accent); }
+.appareils li button.ouvrir { border: none; background: none; color: var(--texte); text-align: left; padding: 2px; flex: 1; }
+.etat-lien { font-size: .9em; white-space: nowrap; }
+.fiche { margin-top: 10px; padding: 10px 12px; border: 2px solid var(--accent); border-radius: 10px; }
+.fiche fieldset { border: 1px solid #ddd; border-radius: 8px; margin: 8px 0; }
+.fiche label { display: block; padding: 3px 0; }
+.mdp { display: grid; gap: 4px; }
+.jauge { height: 10px; background: #e6e6e6; border-radius: 5px; overflow: hidden; }
+.jauge span { display: block; height: 100%; background: repeating-linear-gradient(45deg, var(--accent) 0 6px, #6f8fc4 6px 12px); }
+.essais { color: var(--doux); }
+.resultat { border: 1px solid #ddd; border-radius: 8px; margin: 6px 0; padding: 6px 10px; }
+.resultat .tete { display: flex; gap: 8px; align-items: baseline; font-weight: 600; }
+.resultat.valide .symbole { color: var(--ok); } .resultat.a-revoir .symbole { color: var(--revoir); }
+.resultat p { margin: 4px 0; }
+.verdict { font-size: 1.1rem; font-weight: 700; padding: 8px 12px; border-radius: 8px; border: 2px solid; }
+.verdict.ok { border-color: var(--ok); } .verdict.ko { border-color: var(--revoir); }
+.indice { background: #fff9e6; border-left: 4px solid var(--focus); padding: 4px 8px; margin: 4px 0; }
+.visite { background: var(--carte); border-radius: 10px; padding: 10px 14px; margin-top: 14px; }
+.visite-barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.visite-corps { display: grid; grid-template-columns: 1fr 300px; gap: 12px; margin-top: 8px; }
+.visite-vue { aspect-ratio: 16/9; background: #cfd8e3; border-radius: 8px; position: relative; overflow: hidden; }
+.visite-vue canvas { width: 100%; height: 100%; display: block; }
+.visite-vue .sans3d { padding: 20px; }
+.points { display: flex; flex-wrap: wrap; gap: 6px; }
+.tablette { background: #1f2630; color: #fff; border-radius: 14px; padding: 10px; display: grid; gap: 6px; }
+.tablette button { background: #2e3a48; color: #fff; border-color: #6e86a6; }
+.tablette .ecran { font-size: .95em; min-height: 2.6em; }
+.etapes-scenario li { margin: 3px 0; }
+.etapes-scenario li.ok::marker { content: "✔ "; } .etapes-scenario li.ko::marker { content: "✖ "; }
+.bilan { background: #fff; padding: 16px; margin-top: 14px; }
+.credits { margin-top: 20px; font-size: .85em; color: var(--doux); }
+dialog { max-width: 620px; border: none; border-radius: 12px; padding: 18px 22px; }
+dialog::backdrop { background: rgba(20, 30, 40, .45); }
+dialog label { display: block; margin: 6px 0; }
+dialog fieldset { border: 1px solid #ddd; border-radius: 8px; }
+.lexique dt { font-weight: 700; margin-top: 6px; }
+.lexique dd { margin: 0 0 4px; }
+@media (max-width: 1000px) { .espace, .visite-corps { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .entete, .missions, .espace, .visite, .situation, .credits, dialog { display: none !important; }
+  main { padding: 0; }
+  .bilan { display: block !important; margin: 0; padding: 0; }
+  .bilan svg { max-height: 8.5cm; width: 100%; }
+  .bilan table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+  .bilan td, .bilan th { border: 1px solid #999; padding: 2px 4px; }
+  .bilan .page { break-inside: avoid; }
+}
+.bilan table { border-collapse: collapse; width: 100%; }
+.bilan td, .bilan th { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; }
+.bilan .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

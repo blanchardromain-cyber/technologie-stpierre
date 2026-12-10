@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test de la 3D — maison LAMY</title>
+<style>
+  body { margin: 0; font: 17px/1.5 "Segoe UI", system-ui, sans-serif; background: #f4f1ea; color: #1d232b; }
+  header { padding: 14px 20px; background: #fff; border-bottom: 1px solid #ddd; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  main { display: grid; grid-template-columns: 1fr 360px; gap: 16px; padding: 16px; }
+  #vue { width: 100%; aspect-ratio: 16/9; background: #cfd8e3; border-radius: 10px; display: block; }
+  aside { background: #fff; border-radius: 10px; padding: 14px 16px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 2px solid #2b5797; background: #2b5797; color: #fff; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+  button[disabled] { opacity: .5; cursor: default; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-variant-numeric: tabular-nums; }
+  dt { font-weight: 600; } dd { margin: 0; }
+  #etat { min-height: 3em; }
+  textarea { width: 100%; height: 130px; font: 14px/1.4 "Segoe UI", sans-serif; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>Test de la 3D de la maison LAMY sur ce poste</h1>
+  <p>À ouvrir une fois sur un poste de la salle : la page charge la maison, puis mesure la fluidité pendant 40 secondes (20 s en vue d'ensemble, 20 s à hauteur de fauteuil). Ne touchez à rien pendant la mesure, puis copiez le résultat.</p>
+</header>
+<main>
+  <canvas id="vue" aria-label="Vue 3D de la maison LAMY pendant la mesure"></canvas>
+  <aside>
+    <p id="etat" role="status" aria-live="polite">Chargement de la maison…</p>
+    <dl>
+      <dt>Chargement</dt><dd id="r-charge">—</dd>
+      <dt>Carte graphique</dt><dd id="r-gpu">—</dd>
+      <dt>Vue d'ensemble</dt><dd id="r-orbite">—</dd>
+      <dt>À hauteur de fauteuil</dt><dd id="r-visite">—</dd>
+      <dt>Verdict</dt><dd id="r-verdict">—</dd>
+    </dl>
+    <p><button id="relancer" disabled>Relancer la mesure</button></p>
+    <label for="resultat">Résultat à copier et à envoyer :</label>
+    <textarea id="resultat" readonly></textarea>
+    <p><button id="copier" disabled>Copier le résultat</button></p>
+  </aside>
+</main>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("vue");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+catch (e) { $("etat").textContent = "Ce poste n'affiche pas la 3D (WebGL indisponible). Le simulateur restera utilisable, sans la visite."; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
+$("r-gpu").textContent = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "inconnue";
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfd8e3);
+const cam = new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 200);
+scene.add(new THREE.HemisphereLight(0xeef4ff, 0x8a7a66, 1.2));
+const soleil = new THREE.DirectionalLight(0xfff1dd, 2.4); soleil.position.set(-12, 18, 10); soleil.castShadow = true;
+soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.03; Object.assign(soleil.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 });
+scene.add(soleil);
+
+function taille() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener("resize", taille); taille();
+
+const t0 = performance.now();
+const draco = new DRACOLoader().setDecoderPath("https://unpkg.com/three@0.170.0/examples/jsm/libs/draco/gltf/");
+new GLTFLoader().setDRACOLoader(draco).load("3d/maison_lamy.glb", (g) => {
+  const tc = (performance.now() - t0) / 1000;
+  $("r-charge").textContent = tc.toFixed(1).replace(".", ",") + " s";
+  g.scene.traverse((o) => {
+    if (/^(Toit|Plafonds)/.test(o.name)) o.visible = false;
+    if (o.isMesh) { o.castShadow = o.receiveShadow = true; }
+  });
+  scene.add(g.scene);
+  mesurer(tc);
+}, undefined, () => { $("etat").textContent = "La maison n'a pas pu être chargée (connexion ?)."; });
+
+function mesure(duree, pose) {
+  return new Promise((fin) => {
+    let n = 0; const debut = performance.now();
+    function image(t) {
+      const s = (t - debut) / 1000; pose(s); renderer.render(scene, cam); n++;
+      if (s < duree) requestAnimationFrame(image); else fin(n / s);
+    }
+    requestAnimationFrame(image);
+  });
+}
+async function mesurer(tc) {
+  $("relancer").disabled = $("copier").disabled = true;
+  $("etat").textContent = "Mesure en vue d'ensemble (20 s)…";
+  const orbite = await mesure(20, (s) => { const a = s * 0.3; cam.position.set(5 + 17 * Math.cos(a), 13, 6.5 + 17 * Math.sin(a)); cam.lookAt(5, 0, 6.5); });   // glTF : z = y du plan
+  $("r-orbite").textContent = orbite.toFixed(0) + " images/s";
+  $("etat").textContent = "Mesure à hauteur de fauteuil (20 s)…";
+  const visite = await mesure(20, (s) => { const u = (s % 20) / 20; cam.position.set(8 - 7 * u, 1.1, 7 + 1.5 * Math.sin(u * 6)); cam.lookAt(cam.position.x - 3, 1.0, 7.5); });
+  $("r-visite").textContent = visite.toFixed(0) + " images/s";
+  const pire = Math.min(orbite, visite);
+  const verdict = pire >= 30 && tc < 10 ? "fluide : la visite 3D est confortable" : pire >= 18 ? "utilisable : la 3D sera allégée (ombres simplifiées)" : "trop lent : la visite passera en points de vue fixes";
+  $("r-verdict").textContent = verdict;
+  $("etat").textContent = "Mesure terminée.";
+  $("resultat").value = ["Test 3D maison LAMY — " + new Date().toLocaleString("fr-FR"), "Carte graphique : " + $("r-gpu").textContent,
+    "Chargement : " + $("r-charge").textContent, "Vue d'ensemble : " + $("r-orbite").textContent, "Fauteuil : " + $("r-visite").textContent,
+    "Écran : " + innerWidth + " × " + innerHeight + " (zoom " + devicePixelRatio + ")", "Verdict : " + verdict].join("\n");
+  $("relancer").disabled = $("copier").disabled = false;
+}
+$("relancer").onclick = () => mesurer(parseFloat($("r-charge").textContent.replace(",", ".")) || 0);
+$("copier").onclick = async () => { try { await navigator.clipboard.writeText($("resultat").value); $("etat").textContent = "Résultat copié."; } catch (e) { $("resultat").select(); $("etat").textContent = "Sélectionnez le texte et copiez-le (Ctrl+C)."; } };
+</script>
+</body>
+</html>
