@@ -3,7 +3,7 @@
 Capsule formative SANS envoi (aucune copie, aucun avancement : sauvegarde dans le navigateur et par
 fichier) : modèle mila5e (ancres extraites par grep, règle 6), réduites au nécessaire :
   1. page pg-reseau-lamy + iframe ............ avant « <!-- REMÉDIATION HUB --> »
-  2. SEQUENCES_DEF (cat act, ordre 13.5, horsBilan, sans code) après batiment5e-syn
+  2. SEQUENCES_DEF (cat act, ordre 23 = séquence P2, horsBilan, sans code) après batiment5e-syn
   3. goPage : chargement de l'iframe .......... avant pg-mila5e
   4. clickAction ............................. après mila5e
   5. pendingSeq .............................. après mila5e
@@ -53,7 +53,7 @@ PAGE = """    <!-- RÉSEAU DE LA MAISON LAMY 5e — PROJET 1 ÉTAPE 4 (simulateu
     </div>
 
 """
-SEQ = """  {id:"reseau-lamy", cat:"act", horsBilan:true, ordre:13.5, niveau:"5ème", titre:"Projet 1 — Le réseau de la maison LAMY", desc:"Étape 4 du projet : implanter le réseau de la maison rénovée (box, commutateur, prises RJ45, répéteurs Wi-Fi), choisir et justifier chaque liaison, sécuriser, puis tester jusqu'au scénario de l'ascenseur appelé depuis la tablette. En binôme, sans note. Visite 3D et aides dys intégrées.", couleur:"#2B5797", open:true},
+SEQ = """  {id:"reseau-lamy", cat:"act", horsBilan:true, ordre:23, niveau:"5ème", titre:"Projet 1 — Le réseau de la maison LAMY", desc:"Étape 4 du projet : implanter le réseau de la maison rénovée (box, commutateur, prises RJ45, répéteurs Wi-Fi), choisir et justifier chaque liaison, sécuriser, puis tester jusqu'au scénario de l'ascenseur appelé depuis la tablette. En binôme, sans note. Visite 3D et aides dys intégrées.", couleur:"#2B5797", open:true},
 """
 GOPAGE = """  if (pid === "pg-reseau-lamy") {
     var rlIfr = document.getElementById("reseau-lamy-frame");
