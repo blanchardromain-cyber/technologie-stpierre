@@ -66,6 +66,10 @@ function etiquette(texte) {
 }
 function majMateriel(etat) {
   if (!materielGroupe) return;
+  materielGroupe.traverse((o) => {   // libère la mémoire graphique de l'ancien matériel
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+  });
   materielGroupe.clear();
   const COUL = { box: 0xffd35a, switch: 0x8fb8ff, prise: 0xffffff, repeteur: 0x7fd39a };
   const NOM = { box: "Box Internet", switch: "Commutateur", prise: "Prise RJ45", repeteur: "Répéteur Wi-Fi" };
@@ -277,7 +281,7 @@ function boucle(t) {
 
 /* ── Branchement à l'interface 2D ──────────────────────────────────────── */
 if (webglDispo()) {
-  window.LAMY3D = { version: 1 };
+  window.LAMY3D = { version: 1, memoire: () => renderer ? renderer.info.memory.geometries + renderer.info.memory.textures : null };
   addEventListener("lamy:visite", async (ev) => {
     try { await initialiser(); } catch (e) { return; }
     majMateriel(ev.detail);

@@ -91,7 +91,7 @@
     motifs(svg);
     var gP = sv("g"), gC = sv("g"), gM = sv("g"), gL = sv("g"), gA = sv("g"), gT = sv("g");
     P.pieces.filter(function (p) { return p.niveau === niveau; }).forEach(function (p) {
-      var zone = ui.zones && ui.zones.indexOf(p.nom) >= 0;
+      var zone = !options.bilan && ui.zones && ui.zones.indexOf(p.nom) >= 0;   // le bilan imprimé ne garde pas l'aide
       gP.appendChild(sv("polygon", { points: p.poly.map(function (q) { return q.join(","); }).join(" "), fill: zone ? "#fff1c2" : "#f3efe6", stroke: zone ? "#f0a500" : "#ccc", "stroke-width": zone ? 0.08 : 0.02 }));
       var xs = p.poly.map(function (q) { return q[0]; }), ys = p.poly.map(function (q) { return q[1]; });
       gT.appendChild(sv("text", { x: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, y: Math.min.apply(null, ys) + 0.45, "font-size": 0.34, "text-anchor": "middle", fill: "#55606c", "font-family": "Segoe UI, sans-serif" }, p.nom));
@@ -116,7 +116,7 @@
       var d = wifi ? "M" + a.x + "," + a.y + " L" + b.x + "," + b.y : "M" + a.x + "," + a.y + " L" + b.x + "," + a.y + " L" + b.x + "," + b.y;
       gL.appendChild(sv("path", { d: d, fill: "none", stroke: fort ? "#f0a500" : (wifi ? "#2b5797" : "#2d3238"), "stroke-width": fort ? 0.12 : 0.06, "stroke-dasharray": wifi ? "0.12 0.12" : "" }));
     }
-    var chemin = ui.chemin ? ui.chemin.maillons : [];
+    var chemin = ui.chemin && !options.bilan ? ui.chemin.maillons : [];
     etat.cables.forEach(function (c) {
       var a = objet(c.de), b = objet(c.vers);
       if (a && b && a.niveau === niveau && b.niveau === niveau) trait(a, b, false, chemin.indexOf(a.id) >= 0 && chemin.indexOf(b.id) >= 0);
@@ -139,7 +139,7 @@
       var pos = a.id === "tablette" ? L.positionAppareil(P, SC, "tablette") : a;
       if (pos.niveau !== niveau) return;
       var g = sv("g", { "class": "appareil", "data-id": a.id, cursor: "pointer" });
-      var sel = ui.appareil === a.id;
+      var sel = !options.bilan && ui.appareil === a.id;
       g.appendChild(sv("circle", { cx: pos.x, cy: pos.y, r: 0.3, fill: "#fff", stroke: sel ? "#f0a500" : "#5a6470", "stroke-width": sel ? 0.1 : 0.04 }));
       g.appendChild(sv("text", { x: pos.x, y: pos.y + 0.12, "font-size": 0.34, "text-anchor": "middle" }, ICONES[a.id]));
       g.appendChild(sv("title", {}, a.nom));
@@ -292,6 +292,7 @@
         etat.cables = etat.cables.filter(function (c) { return c.de !== m.id && c.vers !== m.id; });
         Object.keys(etat.liaisons).forEach(function (k) { if (etat.liaisons[k] && etat.liaisons[k].vers === m.id) etat.liaisons[k].vers = null; });
         message("Retrait : " + nomType(m.type) + " — " + piece(m) + "."); sauver(); toutMettreAJour();
+        if (ui.appareil && !$("fiche-appareil").hidden) choisirAppareil(ui.appareil);   // la fiche ouverte ne garde pas une prise disparue
         var suiv = $("liste-materiel").querySelector("button") || $("palette").querySelector("button"); if (suiv) suiv.focus();   // focus gardé pour le clavier
       });
       li.appendChild(s); li.appendChild(b); ul.appendChild(li);
@@ -588,7 +589,9 @@
       f.text().then(function (t) {
         var r = L.restaurer(t, SC);
         if (!r.ok) { message(r.message, true); return; }
-        etat = r.etat; etat.pilote = (etat.pilote || 0) + 1; sauver(); initialiserVues(); majRoles(true); message("Progression reprise depuis le fichier. Nouvelle séance : changez de rôle.");
+        etat = r.etat; etat.pilote = (etat.pilote || 0) + 1;
+        ui.appareil = ui.chemin = ui.marque = null; ui.indices = {}; $("fiche-appareil").hidden = true;   // rien de l'ancien état
+        sauver(); initialiserVues(); majRoles(true); message("Progression reprise depuis le fichier. Nouvelle séance : changez de rôle.");
       });
       this.value = "";
     });
