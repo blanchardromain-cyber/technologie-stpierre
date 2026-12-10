@@ -258,6 +258,28 @@
     return { fonctionnel: points.every(function (p) { return p.etat === "valide"; }), points: points };
   };
 
+  /* ── État, sauvegarde, aides (§12, §13, §16.8-10) ───────────────────────── */
+  L.VERSION_ETAT = 1;
+  L.nouvelEtat = function (scenario) {
+    var d = JSON.parse(JSON.stringify(scenario.etatDepart || {}));
+    return { scenario: scenario.id, binome: { classe: "", noms: "" }, aide: "autonome", essais: 0,
+      materiel: d.materiel || [], cables: d.cables || [], liaisons: d.liaisons || {}, securite: d.securite || {} };
+  };
+  L.serialiser = function (etat) {
+    return JSON.stringify({ application: "reseau-lamy", version: L.VERSION_ETAT, enregistre: new Date().toISOString(), etat: etat });
+  };
+  L.restaurer = function (texte, scenario) {
+    var o;
+    try { o = JSON.parse(texte); } catch (e) { return { ok: false, message: "Ce fichier n'est pas une sauvegarde du simulateur (il est illisible)." }; }
+    if (!o || o.application !== "reseau-lamy" || !o.etat) return { ok: false, message: "Ce fichier n'est pas une sauvegarde du simulateur de la maison LAMY." };
+    if (o.etat.scenario !== scenario.id) return { ok: false, message: "Cette sauvegarde appartient à une autre activité (« " + o.etat.scenario + " ») : ouvre la bonne activité pour la reprendre." };
+    return { ok: true, etat: o.etat };
+  };
+  L.indice = function (scenario, code, rang) {
+    var l = (scenario.indices || {})[code] || [];
+    return l[Math.max(0, Math.min(rang, l.length - 1))] || "";
+  };
+
   /* ── Scénario de vie (§8 point 5) : s'arrête là où l'information ne passe plus ── */
   L.scenarioDeVie = function (plan, etat, scenario) {
     function lieu(id) { return scenario.trajet.filter(function (t) { return t.id === id; })[0]; }

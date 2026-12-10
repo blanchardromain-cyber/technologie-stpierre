@@ -252,6 +252,46 @@ test("scenarioDeVie : ascenseur non relié à la box domotique → arrêt à l'�
   assert.strictEqual(r.arret.etape, 1); assert.strictEqual(r.arret.code, "ascenseur-sans-box-domotique");
 });
 
+/* ── Task 5 : scénario en données, sauvegarde, aides ────────────────────── */
+test("nouvelEtat : scénario formatif → installation vide", () => {
+  const { L, S } = ctx(), e = L.nouvelEtat(S);
+  assert.strictEqual(e.scenario, "formatif"); assert.deepStrictEqual(e.materiel, []); assert.deepStrictEqual(e.liaisons, {});
+  assert.strictEqual(e.essais, 0);
+});
+test("nouvelEtat : un état de départ non vide est chargé tel quel, sans partager l'objet du scénario", () => {
+  const { L, S } = ctx(), r = reference();
+  const eval1 = Object.assign({}, S, { id: "eval1", etatDepart: { materiel: r.materiel, cables: r.cables, liaisons: r.liaisons, securite: r.securite } });
+  const e = L.nouvelEtat(eval1);
+  assert.deepStrictEqual(e.materiel, r.materiel); assert.strictEqual(e.scenario, "eval1");
+  e.materiel.pop(); assert.strictEqual(eval1.etatDepart.materiel.length, r.materiel.length);
+});
+test("serialiser / restaurer : aller-retour champ à champ (Review Focus 1)", () => {
+  const { L, S } = ctx(), e = reference(); e.essais = 3; e.aide = "guide";
+  const r = L.restaurer(L.serialiser(e), S);
+  assert.ok(r.ok, r.message); assert.deepStrictEqual(r.etat, e);
+});
+test("restaurer : fichier d'un autre scénario ou illisible refusé avec un message", () => {
+  const { L, S } = ctx(), e = reference(); e.scenario = "eval1";
+  const r = L.restaurer(L.serialiser(e), S); assert.strictEqual(r.ok, false); assert.ok(r.message.length > 10);
+  assert.strictEqual(L.restaurer("pas du JSON", S).ok, false);
+});
+test("indice : les deux premiers indices ne donnent pas la réponse, le troisième oui", () => {
+  const { L, S } = ctx();
+  for (const code of Object.keys(S.indices)) {
+    assert.strictEqual(S.indices[code].length, 3, code);
+    for (const a of S.appareils) for (const rang of [0, 1]) assert.ok(!L.indice(S, code, rang).includes(a.justifs[a.bonne]), code);
+  }
+  assert.ok(L.indice(S, "hors-portee", 2).length > 0);
+  for (const code of Object.keys(charger("lamy_logique.js").TEXTES_PANNES)) assert.ok(S.indices[code], "indices manquants : " + code);
+});
+test("référence : chaque objet respecte les règles de pose (une installation correcte existe)", () => {
+  const { P, L, S } = ctx(), ref = reference(), e = L.nouvelEtat(S);
+  for (const m of ref.materiel) {
+    const r = L.poserPossible(P, e, S, m.type, m.niveau, m.x, m.y); assert.ok(r.ok, m.id + " : " + r.raison); e.materiel.push(m);
+  }
+  for (const piece of S.prisesObligatoires) assert.ok(ref.materiel.some((m) => m.type === "prise" && L.pieceA(P, m.niveau, m.x, m.y) === piece), piece);
+});
+
 /* ── exécution ──────────────────────────────────────────────────────────── */
 let ok = 0, ko = 0;
 for (const [nom, f] of tests) {

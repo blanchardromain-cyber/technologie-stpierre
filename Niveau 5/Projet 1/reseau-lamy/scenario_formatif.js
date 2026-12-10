@@ -44,6 +44,23 @@ LAMY_SCENARIOS.formatif = {
     { id: "detecteur_hall", attendu: "wifi", reseau: "objets", bonne: 0,
       justifs: ["Il fonctionne sur piles, collé là où il n'y a pas de prise.", "Il filme en continu.", "Il commande l'ascenseur."] }
   ],
+  /* Indices progressifs (§8) : deux indices qui font réfléchir, puis la solution. À relire par le professeur. */
+  indices: {
+    "pas-de-box": ["Par où Internet entre-t-il dans la maison ?", "Il faut un appareil qui reçoit la fibre et partage Internet.", "Pose la box Internet dans le bureau, là où arrive la fibre."],
+    "box-loin-fibre": ["Regarde où arrive la fibre sur le plan.", "La box doit être branchée sur l'arrivée de la fibre.", "Déplace la box Internet dans le bureau."],
+    "pas-de-switch": ["Les prises murales sont reliées par des câbles cachés dans les murs. Où arrivent ces câbles ?", "Il faut un appareil qui réunit tous les câbles des prises.", "Pose le commutateur (switch) dans le bureau, près de la box."],
+    "switch-non-relie": ["Le commutateur réunit les prises. Mais est-il lui-même relié à Internet ?", "Il manque un câble entre deux appareils du bureau.", "Relie le commutateur à la box Internet par un câble RJ45."],
+    "pas-de-prise": ["Un appareil relié par câble a besoin d'une prise dans le mur de sa pièce.", "Y a-t-il une prise murale RJ45 dans cette pièce, et le câble y arrive-t-il ?", "Pose une prise murale RJ45 dans la pièce de l'appareil et relie l'appareil à cette prise."],
+    "prise-autre-piece": ["Un câble ne traverse pas les murs d'une pièce à l'autre.", "Cherche la prise la plus proche, dans la même pièce que l'appareil.", "Relie l'appareil à une prise murale RJ45 de sa propre pièce (pose-en une s'il n'y en a pas)."],
+    "non-relie": ["Cet appareil est-il relié au réseau ?", "Choisis comment il se connecte : par câble ou sans fil.", "Ouvre cet appareil et choisis sa liaison (filaire ou Wi-Fi), puis la raison."],
+    "repeteur-non-relie": ["Un répéteur prolonge le réseau. Mais d'où reçoit-il Internet ?", "Dans cette maison, les répéteurs sont reliés par câble.", "Relie le répéteur à une prise murale RJ45 de sa pièce."],
+    "hors-portee": ["Le signal baisse avec la distance, et chaque mur ou plancher l'affaiblit.", "Affiche la carte de couverture : où le signal manque-t-il ?", "Pose un répéteur Wi-Fi près de la zone sans signal (dans le séjour côté chambre, ou sur le palier à l'étage) et relie-le à une prise."],
+    "ascenseur-sans-box-domotique": ["Qui envoie les ordres à l'ascenseur quand l'enfant appuie sur la tablette ?", "Un appareil de la maison commande l'ascenseur, les volets et les lumières.", "Relie l'ascenseur par câble à la box domotique."],
+    "liaison-inadaptee": ["Cet appareil reste-t-il toujours au même endroit, ou se déplace-t-il ?", "Un appareil fixe qui a besoin d'une liaison stable se relie plutôt par câble ; un appareil mobile ou loin des prises, en Wi-Fi.", "Change la liaison de cet appareil (fixe : filaire ; mobile ou au plafond : Wi-Fi)."],
+    "justification": ["Relis les raisons proposées en pensant à ce que fait l'appareil.", "Une seule raison décrit vraiment cet appareil : où est-il, que transmet-il ?", "Choisis la raison qui parle de l'endroit où il se trouve ou de ce qu'il transmet."],
+    "wifi-faible": ["Le signal est « faible » : l'appareil marche mal.", "Rapproche une borne : la box ou un répéteur.", "Déplace un répéteur pour qu'il soit à moins de quelques mètres, avec peu de murs entre lui et l'appareil."],
+    "securite": ["Un voleur pourrait-il entrer dans ton réseau ?", "Regarde le mot de passe, les identifiants d'usine et les mises à jour.", "Protège le Wi-Fi par un mot de passe robuste, change admin / 1234, active les mises à jour et range les objets connectés à part."]
+  },
   /* État de départ : vide pour le formatif (une évaluation y met du matériel posé et des pannes). */
   etatDepart: { materiel: [], cables: [], liaisons: {}, securite: {} }
 };
