@@ -82,9 +82,13 @@ test("signal : traverser le plancher fait chuter de 55 en plus de la distance", 
   assert.ok(Math.abs(L.signal(P, a, b) - (100 - 100 * 2.62 / R.portee - R.plancher)) < 0.01);
 });
 test("signal : niveaux bon / faible / aucun aux seuils", () => {
-  const L = charger("lamy_logique.js");
-  assert.strictEqual(L.niveauSignal(45), "bon"); assert.strictEqual(L.niveauSignal(44.9), "faible");
-  assert.strictEqual(L.niveauSignal(20), "faible"); assert.strictEqual(L.niveauSignal(19.9), "aucun");
+  const L = charger("lamy_logique.js"), R = L.REGLAGES_WIFI;
+  assert.strictEqual(L.niveauSignal(R.bon), "bon"); assert.strictEqual(L.niveauSignal(R.bon - 0.1), "faible");
+  assert.strictEqual(L.niveauSignal(R.faible), "faible"); assert.strictEqual(L.niveauSignal(R.faible - 0.1), "aucun");
+});
+test("signal : la box seule laisse la chambre de l'enfant sans Wi-Fi (« aucun »)", () => {
+  const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
+  assert.strictEqual(L.niveauSignal(L.signal(P, BOX, centre(P, "Chambre de l'enfant"))), "aucun");
 });
 
 /* ── exécution ──────────────────────────────────────────────────────────── */

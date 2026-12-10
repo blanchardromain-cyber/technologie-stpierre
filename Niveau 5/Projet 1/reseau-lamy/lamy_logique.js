@@ -11,7 +11,10 @@
   /* ── Modèle Wi-Fi (cahier des charges §8) ─────────────────────────────────
      « Plus on s'éloigne de la box, plus le signal baisse ; chaque mur et surtout
      le plancher l'affaiblissent encore. » */
-  L.REGLAGES_WIFI = { portee: 20, mur: 18, plancher: 55, bon: 45, faible: 20, hauteurNiveau: 2.62 };
+  L.REGLAGES_WIFI = { portee: 20, mur: 10, plancher: 55, bon: 40, faible: 20, hauteurNiveau: 2.62 };
+  /* Réglés (outil .superpowers/…/reglages.js) pour que : la box seule ne couvre ni la chambre de
+     l'enfant (« aucun ») ni la chambre de l'étage (« faible ») ; un répéteur unique par niveau
+     suffise, posé n'importe où sur environ 50 m² au RDC (moitié ouest du séjour) et 60 m² à l'étage. */
 
   function coupe(p, q, a, b) {           // les segments pq et ab se coupent-ils (au sens strict) ?
     function o(u, v, w) { return (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]); }
