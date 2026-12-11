@@ -248,6 +248,7 @@
         prise: "<rect x='10' y='5' width='14' height='14' fill='#fff' stroke='#1d232b' stroke-width='2'/>",
         repeteur: "<polygon points='17,2 30,22 4,22' fill='#d6f0dc' stroke='#1d232b' stroke-width='2'/>" }[t.type] + "</svg>";
       b.appendChild(document.createTextNode(t.nom));
+      b.appendChild(el("span", { "class": "compte", "data-compte": t.type }));   // « 2/3 » : posés / maximum
       b.addEventListener("click", function () { choisirOutil(t.type); });
       b.addEventListener("dragstart", function (ev) { ev.dataTransfer.setData("text/plain", t.type); });
       p.appendChild(b);
@@ -285,7 +286,16 @@
     });
     [lt, lp, le, bp].forEach(function (x) { f.appendChild(x); });
   }
+  function majCompteurs() {
+    Array.prototype.forEach.call(document.querySelectorAll("#palette .compte"), function (s) {
+      var c = L.compteMateriel(etat, SC, s.dataset.compte);
+      s.textContent = c.max ? " (" + c.poses + "/" + c.max + ")" : "";
+      s.title = c.max ? c.poses + " posé" + (c.poses > 1 ? "s" : "") + " sur " + c.max + " autorisé" + (c.max > 1 ? "s" : "") : "";
+      s.closest("button").classList.toggle("plein", !!c.max && c.poses >= c.max);
+    });
+  }
   function listeMateriel() {
+    majCompteurs();
     var ul = $("liste-materiel"); ul.textContent = "";
     if (!etat.materiel.length) { ul.appendChild(el("li", {}, "Rien n'est encore posé.")); return; }
     etat.materiel.forEach(function (m) {

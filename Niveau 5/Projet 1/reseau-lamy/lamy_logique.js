@@ -94,6 +94,11 @@
   /* ── Pose du matériel (§7 mission 1, §16.3) ────────────────────────────── */
   var NOMS = { box: "box Internet", "switch": "commutateur", prise: "prise murale RJ45", repeteur: "répéteur Wi-Fi" };
   L.NOMS_MATERIEL = NOMS;
+  /* Compteur de la palette : objets posés et maximum autorisé (null = sans limite). */
+  L.compteMateriel = function (etat, scenario, type) {
+    var max = type === "repeteur" ? scenario.repeteurMax : (type === "box" || type === "switch") ? 1 : null;
+    return { poses: etat.materiel.filter(function (m) { return m.type === type; }).length, max: max };
+  };
   L.poserPossible = function (plan, etat, scenario, type, niveau, x, y) {
     if (!L.pieceA(plan, niveau, x, y)) {
       var dessous = niveau !== "level0" && L.pieceA(plan, "level0", x, y);
@@ -104,8 +109,13 @@
     var memes = etat.materiel.filter(function (m) { return m.type === type; });
     if ((type === "box" || type === "switch") && memes.length)
       return { ok: false, raison: type === "box" ? "Il n'y a qu'une seule box Internet : déplacez celle qui est déjà posée." : "Il n'y a qu'un seul commutateur : déplacez celui qui est déjà posé." };
-    if (type === "repeteur" && memes.length >= scenario.repeteurMax)
-      return { ok: false, raison: "Pas plus de " + scenario.repeteurMax + " répéteurs : déplacez-en un plutôt que d'en ajouter." };
+    if (type === "repeteur" && memes.length >= scenario.repeteurMax) {
+      var autre = memes.every(function (m) { return m.niveau !== niveau; });   // tous sur l'autre niveau ?
+      return { ok: false, raison: autre
+        ? "Les " + scenario.repeteurMax + " répéteurs autorisés sont déjà posés, tous au " + (niveau === "level1" ? "rez-de-chaussée" : "premier étage")
+          + ". Retirez-en un (liste « Matériel posé ») pour le poser ici : un seul bien placé suffit par niveau."
+        : "Pas plus de " + scenario.repeteurMax + " répéteurs : déplacez-en un plutôt que d'en ajouter." };
+    }
     if (type === "prise" && !L.contreUnMur(plan, niveau, x, y))
       return { ok: false, raison: "Une prise murale RJ45 se pose contre un mur." };
     return { ok: true, raison: "" };

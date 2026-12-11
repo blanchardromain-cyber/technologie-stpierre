@@ -32,6 +32,8 @@ main { padding: 12px 18px 30px; }
 .palette { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .palette button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px; }
 .palette button[aria-pressed="true"] svg * { stroke: #fff; }
+.palette .compte { font-variant-numeric: tabular-nums; margin-left: auto; }
+.palette button.plein { border-style: dashed; }
 .pose-clavier { margin: 10px 0; padding: 8px 10px; background: #f6f6f6; border-radius: 8px; display: grid; gap: 6px; }
 .pose-clavier label { display: grid; gap: 2px; }
 .liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
