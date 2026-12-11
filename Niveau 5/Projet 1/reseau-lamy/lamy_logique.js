@@ -63,11 +63,44 @@
     return plan.murs.some(function (m) { return m.niveau === niveau && distSegment(x, y, m.a, m.b) <= m.ep / 2 + 0.3; });
   };
 
+  /* Pose au clavier : point de la pièce le plus « en haut / en bas / à gauche / à droite » (ou le plus central).
+     Une prise prend un point réellement contre un mur ; les autres objets un point dégagé des murs (0,5 m) quand il existe.
+     Remplace le calcul sur le rectangle englobant, faux pour les pièces en L ou ouvertes (palier, chambre de l'étage). */
+  L.pointDePose = function (plan, nomPiece, niveau, type, cote) {
+    var p = plan.pieces.filter(function (q) { return q.nom === nomPiece && q.niveau === niveau; })[0];
+    if (!p) return null;
+    var xs = p.poly.map(function (q) { return q[0]; }), ys = p.poly.map(function (q) { return q[1]; });
+    var pts = [], dedans = [];
+    for (var x = Math.min.apply(null, xs) + 0.05; x < Math.max.apply(null, xs); x += 0.1)
+      for (var y = Math.min.apply(null, ys) + 0.05; y < Math.max.apply(null, ys); y += 0.1)
+        if (L.pieceA(plan, niveau, x, y) === nomPiece) dedans.push({ x: +x.toFixed(2), y: +y.toFixed(2) });
+    if (!dedans.length) return null;
+    var murs = plan.murs.filter(function (m) { return m.niveau === niveau; });
+    function dmur(q) { var d = 99; murs.forEach(function (m) { d = Math.min(d, distSegment(q.x, q.y, m.a, m.b) - m.ep / 2); }); return d; }
+    if (type === "prise") pts = dedans.filter(function (q) { return L.contreUnMur(plan, niveau, q.x, q.y); });
+    else { pts = dedans.filter(function (q) { return dmur(q) >= 0.5; }); if (!pts.length) pts = dedans; }
+    if (!pts.length) return null;
+    var cx = dedans.reduce(function (s, q) { return s + q.x; }, 0) / dedans.length, cy = dedans.reduce(function (s, q) { return s + q.y; }, 0) / dedans.length;
+    var cle = {
+      centre: function (q) { return Math.hypot(q.x - cx, q.y - cy); },
+      haut: function (q) { return Math.round(q.y * 10) * 1000 + Math.abs(q.x - cx); },
+      bas: function (q) { return -Math.round(q.y * 10) * 1000 + Math.abs(q.x - cx); },
+      gauche: function (q) { return Math.round(q.x * 10) * 1000 + Math.abs(q.y - cy); },
+      droite: function (q) { return -Math.round(q.x * 10) * 1000 + Math.abs(q.y - cy); }
+    }[cote] || function (q) { return Math.hypot(q.x - cx, q.y - cy); };
+    return pts.reduce(function (best, q) { return cle(q) < cle(best) ? q : best; });
+  };
+
   /* ── Pose du matériel (§7 mission 1, §16.3) ────────────────────────────── */
   var NOMS = { box: "box Internet", "switch": "commutateur", prise: "prise murale RJ45", repeteur: "répéteur Wi-Fi" };
   L.NOMS_MATERIEL = NOMS;
   L.poserPossible = function (plan, etat, scenario, type, niveau, x, y) {
-    if (!L.pieceA(plan, niveau, x, y)) return { ok: false, raison: "Posez-le à l'intérieur de la maison, dans une pièce." };
+    if (!L.pieceA(plan, niveau, x, y)) {
+      var dessous = niveau !== "level0" && L.pieceA(plan, "level0", x, y);
+      return { ok: false, raison: dessous
+        ? "Il n'y a pas de plancher ici : c'est le vide au-dessus du rez-de-chaussée (" + dessous + "). Posez-le dans une pièce de l'étage."
+        : "Posez-le à l'intérieur de la maison, dans une pièce." };
+    }
     var memes = etat.materiel.filter(function (m) { return m.type === type; });
     if ((type === "box" || type === "switch") && memes.length)
       return { ok: false, raison: type === "box" ? "Il n'y a qu'une seule box Internet : déplacez celle qui est déjà posée." : "Il n'y a qu'un seul commutateur : déplacez celui qui est déjà posé." };
@@ -141,6 +174,16 @@
     return premier;
   };
   /* Bornes posées qui n'émettent rien (répéteur non câblé, ou box / chaîne en panne) — et celles qui émettent. */
+  /* Contrôle immédiat (à la validation d'une liaison) : la raison choisie défend-elle la liaison choisie ?
+     Ne dit pas quelle liaison est juste : seulement que les deux choix du binôme se contredisent. */
+  L.coherence = function (scenario, id, type, justif) {
+    var a = scenario.appareils.filter(function (x) { return x.id === id; })[0];
+    var s = a && a.suggere ? a.suggere[justif] : null;
+    if (!s || !type || s === type) return null;
+    return type === "filaire"
+      ? "Votre raison décrit un appareil qui se relie sans fil (il bouge, ou il n'a pas de prise près de lui), mais vous avez choisi un câble. Changez la liaison ou la raison."
+      : "Votre raison décrit un appareil fixe qui a besoin d'une liaison stable, mais vous avez choisi le Wi-Fi. Changez la liaison ou la raison.";
+  };
   L.bornesNonReliees = function (plan, etat, scenario) {
     return etat.materiel.filter(function (m) { return (m.type === "box" || m.type === "repeteur") && !cheminBorne(plan, etat, scenario, m).ok; });
   };

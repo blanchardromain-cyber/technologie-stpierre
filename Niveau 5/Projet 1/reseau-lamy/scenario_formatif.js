@@ -15,33 +15,34 @@ LAMY_SCENARIOS.formatif = {
     { id: "palier", piece: "Palier", niveau: "level1", x: 11.0, y: 3.0 }
   ],
   /* attendu : liaison juste ; reseau : principal (famille) ou objets (objets connectés), null = relié à la box domotique ;
-     justifs : 3 propositions, bonne = indice de la juste (jamais affichée telle quelle avant le choix). */
+     justifs : 3 propositions, bonne = indice de la juste (jamais affichée telle quelle avant le choix) ;
+     suggere : la liaison que défend chaque raison (contrôle immédiat de cohérence ; null = neutre). */
   appareils: [
-    { id: "ordinateur", attendu: "filaire", reseau: "principal", bonne: 0,
+    { id: "ordinateur", attendu: "filaire", reseau: "principal", bonne: 0, suggere: ["filaire", "wifi", "filaire"],
       justifs: ["Il reste sur le bureau et a besoin d'un débit rapide et stable.", "Il se déplace dans toute la maison.", "Un câble est plus joli qu'une antenne."] },
-    { id: "tv", attendu: "filaire", reseau: "principal", bonne: 1,
+    { id: "tv", attendu: "filaire", reseau: "principal", bonne: 1, suggere: ["wifi", "filaire", "filaire"],
       justifs: ["Elle doit pouvoir changer de pièce chaque soir.", "Elle reste à sa place et la vidéo demande beaucoup de débit.", "Le Wi-Fi ne passe jamais dans un séjour."] },
-    { id: "camera", attendu: "filaire", reseau: "objets", bonne: 2,
+    { id: "camera", attendu: "filaire", reseau: "objets", bonne: 2, suggere: ["wifi", "wifi", "filaire"],
       justifs: ["Elle fonctionne sur piles.", "Elle bouge avec la porte d'entrée.", "Elle est fixe et envoie des images en continu : la liaison doit être stable."] },
-    { id: "box_domotique", attendu: "filaire", reseau: "objets", bonne: 0,
+    { id: "box_domotique", attendu: "filaire", reseau: "objets", bonne: 0, suggere: ["filaire", "wifi", null],
       justifs: ["Elle commande toute la maison : elle doit rester reliée en permanence.", "Elle se déplace avec l'enfant.", "Elle est trop petite pour une antenne."] },
-    { id: "ascenseur", attendu: "filaire", reseau: null, bonne: 1, vers: "box_domotique",
+    { id: "ascenseur", attendu: "filaire", reseau: null, bonne: 1, suggere: ["wifi", "filaire", null], vers: "box_domotique",
       justifs: ["Il monte et descend, il est donc mobile.", "La sécurité des personnes dépend de lui : la liaison ne doit jamais couper.", "Il est trop loin de la box Internet."] },
-    { id: "tablette", attendu: "wifi", reseau: "principal", bonne: 0,
+    { id: "tablette", attendu: "wifi", reseau: "principal", bonne: 0, suggere: ["wifi", "filaire", "filaire"],
       justifs: ["L'enfant l'emporte partout avec son fauteuil.", "Elle est fixée au mur de la chambre.", "Elle a besoin d'un câble pour se recharger."] },
-    { id: "volet_chambre", attendu: "wifi", reseau: "objets", bonne: 2,
+    { id: "volet_chambre", attendu: "wifi", reseau: "objets", bonne: 2, suggere: ["wifi", "filaire", "wifi"],
       justifs: ["Il se déplace avec l'enfant.", "Il a besoin d'un très gros débit.", "Il est loin des prises, en haut d'une fenêtre."] },
-    { id: "volet_sejour", attendu: "wifi", reseau: "objets", bonne: 2,
+    { id: "volet_sejour", attendu: "wifi", reseau: "objets", bonne: 2, suggere: ["wifi", "filaire", "wifi"],
       justifs: ["Il se déplace avec l'enfant.", "Il a besoin d'un très gros débit.", "Il est loin des prises, en haut d'une fenêtre."] },
-    { id: "lumiere_chambre", attendu: "wifi", reseau: "objets", bonne: 1,
+    { id: "lumiere_chambre", attendu: "wifi", reseau: "objets", bonne: 1, suggere: ["filaire", "wifi", "wifi"],
       justifs: ["Elle demande un très gros débit.", "Elle est au plafond, là où il n'y a pas de prise réseau.", "Elle se déplace dans la maison."] },
-    { id: "lumiere_sde", attendu: "wifi", reseau: "objets", bonne: 1,
+    { id: "lumiere_sde", attendu: "wifi", reseau: "objets", bonne: 1, suggere: ["filaire", "wifi", "wifi"],
       justifs: ["Elle demande un très gros débit.", "Elle est au plafond, là où il n'y a pas de prise réseau.", "Elle se déplace dans la maison."] },
-    { id: "lumiere_hall", attendu: "wifi", reseau: "objets", bonne: 1,
+    { id: "lumiere_hall", attendu: "wifi", reseau: "objets", bonne: 1, suggere: ["filaire", "wifi", "wifi"],
       justifs: ["Elle demande un très gros débit.", "Elle est au plafond, là où il n'y a pas de prise réseau.", "Elle se déplace dans la maison."] },
-    { id: "detecteur_porte", attendu: "wifi", reseau: "objets", bonne: 0,
+    { id: "detecteur_porte", attendu: "wifi", reseau: "objets", bonne: 0, suggere: ["wifi", "filaire", null],
       justifs: ["Il fonctionne sur piles, collé là où il n'y a pas de prise.", "Il filme en continu.", "Il commande l'ascenseur."] },
-    { id: "detecteur_hall", attendu: "wifi", reseau: "objets", bonne: 0,
+    { id: "detecteur_hall", attendu: "wifi", reseau: "objets", bonne: 0, suggere: ["wifi", "filaire", null],
       justifs: ["Il fonctionne sur piles, collé là où il n'y a pas de prise.", "Il filme en continu.", "Il commande l'ascenseur."] }
   ],
   /* Indices progressifs (§8) : deux indices qui font réfléchir, puis la solution. À relire par le professeur. */

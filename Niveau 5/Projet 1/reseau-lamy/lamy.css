@@ -52,6 +52,7 @@ main { padding: 12px 18px 30px; }
 .resultat p { margin: 4px 0; }
 .verdict { font-size: 1.1rem; font-weight: 700; padding: 8px 12px; border-radius: 8px; border: 2px solid; }
 .verdict.ok { border-color: var(--ok); } .verdict.ko { border-color: var(--revoir); }
+.alerte { background: #fdf0e9; border-left: 4px solid var(--revoir); padding: 6px 10px; margin: 8px 0; font-weight: 600; }
 .indice { background: #fff9e6; border-left: 4px solid var(--focus); padding: 4px 8px; margin: 4px 0; }
 .visite { background: var(--carte); border-radius: 10px; padding: 10px 14px; margin-top: 14px; }
 .visite-barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }

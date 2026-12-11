@@ -194,7 +194,12 @@
   function poser(type, niveau, x, y, sauf) {
     var copie = { materiel: etat.materiel.filter(function (m) { return m.id !== sauf; }) };
     var r = L.poserPossible(P, copie, SC, type, niveau, x, y);
-    if (!r.ok) { message(r.raison, true); return false; }
+    if (!r.ok) {   // refus visible à l'endroit du clic, et message ramené à l'écran (souvent sous le plan, hors de vue)
+      ui.marque = { niveau: niveau, x: x, y: y, texte: "impossible ici" }; dessiner(); message(r.raison, true);
+      try { $("message").scrollIntoView({ block: "nearest" }); } catch (e) {}
+      return false;
+    }
+    ui.marque = null;
     if (sauf) { var o = objet(sauf); o.x = +x.toFixed(2); o.y = +y.toFixed(2); o.niveau = niveau; message("Déplacement : " + nomType(type) + " — " + piece(o) + "."); }
     else {
       var m = { id: nouvelId(type), type: type, niveau: niveau, x: +x.toFixed(2), y: +y.toFixed(2) };
@@ -271,13 +276,12 @@
     st.addEventListener("change", lieux); lieux();
     var bp = el("button", { type: "button", "class": "primaire" }, "Poser");
     bp.addEventListener("click", function () {
-      var p = P.pieces[+sp.value], xs = p.poly.map(function (q) { return q[0]; }), ys = p.poly.map(function (q) { return q[1]; });
-      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, i = +se.value, x = cx, y = cy;
-      if (st.value === "prise") { var e = 0.15; x = [cx, cx, x0 + e, x1 - e][i]; y = [y0 + e, y1 - e, cy, cy][i]; }
-      else { x = [cx, cx, cx, x0 + 0.6, x1 - 0.6][i]; y = [cy, y0 + 0.6, y1 - 0.6, cy, cy][i]; }
-      if (!L.pieceA(P, p.niveau, x, y)) { x = p.poly.reduce(function (s, q) { return s + q[0]; }, 0) / p.poly.length; y = p.poly.reduce(function (s, q) { return s + q[1]; }, 0) / p.poly.length; }
-      montrerNiveau(p.niveau); poser(st.value, p.niveau, x, y);
+      var p = P.pieces[+sp.value], i = +se.value;
+      var cote = st.value === "prise" ? ["haut", "bas", "gauche", "droite"][i] : ["centre", "haut", "bas", "gauche", "droite"][i];
+      var q = L.pointDePose(P, p.nom, p.niveau, st.value, cote);   // vrai point de mur (pièces en L, palier ouvert)
+      montrerNiveau(p.niveau);
+      if (!q) { message("Aucun mur où poser une prise dans cette pièce : choisissez une autre pièce.", true); return; }
+      poser(st.value, p.niveau, q.x, q.y);
     });
     [lt, lp, le, bp].forEach(function (x) { f.appendChild(x); });
   }
@@ -398,6 +402,12 @@
       v.addEventListener("click", function () {
         if (choix.justif == null) { message("Choisissez aussi la raison de votre choix.", true); return; }
         if (choix.type === "filaire" && !choix.vers) { message("Choisissez la prise où arrive le câble.", true); return; }
+        var contradiction = L.coherence(SC, id, choix.type, choix.justif);   // contrôle immédiat : liaison et raison se contredisent
+        var al = f.querySelector(".alerte"); if (al) al.remove();
+        if (contradiction) {
+          al = el("p", { "class": "alerte", role: "alert" }, "↻ " + contradiction); v.before(al);
+          message(contradiction, true); return;
+        }
         etat.liaisons[id] = { type: choix.type, vers: choix.type === "filaire" ? choix.vers : null, justif: choix.justif };
         sauver(); ui.chemin = L.chemin(P, etat, SC, id);
         message(ui.chemin.ok ? a.nom + " est relié jusqu'à Internet (chemin surligné)." : a.nom + " : " + ui.chemin.panne.texte, !ui.chemin.ok);
