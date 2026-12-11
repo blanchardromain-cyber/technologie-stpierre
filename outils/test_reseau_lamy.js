@@ -327,6 +327,56 @@ test("relecture 8 : le mot de passe n'est pas gardé, seul son résultat l'est (
   assert.strictEqual(pt.etat, "a-revoir"); assert.ok(/chiffre/.test(pt.explication), pt.explication);
 });
 
+/* ── 11/12 : pose à l'étage et contrôle immédiat liaison / raison ──────── */
+test("pose étage : clic dans le vide au-dessus du séjour → raison qui parle du vide", () => {
+  const { P, L, S } = ctx();
+  const r = L.poserPossible(P, L.nouvelEtat(S), S, "repeteur", "level1", 4.5, 6.9);
+  assert.strictEqual(r.ok, false); assert.ok(/pas de plancher/i.test(r.raison), r.raison);
+});
+test("pose étage : répéteur au palier et prise dans la chambre de la sœur acceptés", () => {
+  const { P, L, S } = ctx(), e = L.nouvelEtat(S);
+  assert.ok(L.poserPossible(P, e, S, "repeteur", "level1", 11.0, 3.0).ok);
+  assert.ok(L.poserPossible(P, e, S, "prise", "level1", 10.3, 6.86).ok);
+});
+test("cohérence : détecteur en filaire avec la raison « pas de prise » → contrôle immédiat", () => {
+  const { L, S } = ctx();
+  const t = L.coherence(S, "detecteur_porte", "filaire", 0);
+  assert.ok(t && /câble/.test(t), t);
+  assert.strictEqual(L.coherence(S, "detecteur_porte", "wifi", 0), null);
+});
+test("cohérence : ordinateur en Wi-Fi avec la raison « reste sur le bureau, débit stable » → contrôle immédiat", () => {
+  const { L, S } = ctx();
+  assert.ok(/Wi-Fi/.test(L.coherence(S, "ordinateur", "wifi", 0)));
+  assert.strictEqual(L.coherence(S, "ordinateur", "filaire", 0), null);
+});
+test("cohérence : chaque raison du scénario porte la liaison qu'elle défend, la bonne raison défend la liaison attendue", () => {
+  const { S } = ctx();
+  for (const a of S.appareils) {
+    assert.strictEqual(a.suggere.length, a.justifs.length, a.id);
+    assert.strictEqual(a.suggere[a.bonne], a.attendu, a.id);
+  }
+});
+
+test("pose au clavier : chaque côté de chaque pièce intérieure donne une prise posable (Palier, Chambre de la sœur compris)", () => {
+  const { P, L, S } = ctx(), e = L.nouvelEtat(S), ko = [];
+  for (const p of P.pieces) {
+    if (/Terrasse|Balcon|Porche/.test(p.nom)) continue;
+    for (const cote of ["haut", "bas", "gauche", "droite"]) {
+      const q = L.pointDePose(P, p.nom, p.niveau, "prise", cote);
+      if (!q || !L.poserPossible(P, e, S, "prise", p.niveau, q.x, q.y).ok || L.pieceA(P, p.niveau, q.x, q.y) !== p.nom) ko.push(p.nom + " " + cote);
+    }
+    for (const cote of ["centre", "haut", "bas", "gauche", "droite"]) {
+      const q = L.pointDePose(P, p.nom, p.niveau, "repeteur", cote);
+      if (!q || L.pieceA(P, p.niveau, q.x, q.y) !== p.nom) ko.push(p.nom + " répéteur " + cote);
+    }
+  }
+  assert.deepStrictEqual(ko, []);
+});
+test("pose au clavier : « mur du haut » du palier = un vrai mur, du côté haut de la pièce", () => {
+  const { P, L } = ctx(), q = L.pointDePose(P, "Palier", "level1", "prise", "haut");
+  assert.ok(q && L.contreUnMur(P, "level1", q.x, q.y), JSON.stringify(q));
+});
+
 /* ── exécution ──────────────────────────────────────────────────────────── */
 let ok = 0, ko = 0;
 for (const [nom, f] of tests) {
