@@ -377,6 +377,27 @@ test("pose au clavier : « mur du haut » du palier = un vrai mur, du côté hau
   assert.ok(q && L.contreUnMur(P, "level1", q.x, q.y), JSON.stringify(q));
 });
 
+test("limite de répéteurs : tous au RDC, pose à l'étage → message qui dit où ils sont et quoi faire", () => {
+  const { P, L, S } = ctx(), e = L.nouvelEtat(S);
+  for (const [x, y] of [[3, 7], [6, 6], [7, 2.5]]) e.materiel.push({ id: "r" + x, type: "repeteur", niveau: "level0", x, y });
+  const r = L.poserPossible(P, e, S, "repeteur", "level1", 11.0, 3.0);
+  assert.strictEqual(r.ok, false);
+  assert.ok(/3 répéteurs/.test(r.raison) && /tous au rez-de-chaussée/.test(r.raison) && /Retirez-en un/.test(r.raison), r.raison);
+});
+test("limite de répéteurs : répartis sur les deux niveaux → message général", () => {
+  const { P, L, S } = ctx(), e = L.nouvelEtat(S);
+  e.materiel.push({ id: "a", type: "repeteur", niveau: "level0", x: 3, y: 7 }, { id: "b", type: "repeteur", niveau: "level0", x: 6, y: 6 }, { id: "c", type: "repeteur", niveau: "level1", x: 11, y: 3 });
+  const r = L.poserPossible(P, e, S, "repeteur", "level1", 10.3, 5.6);
+  assert.ok(/3 répéteurs/.test(r.raison) && !/tous au/.test(r.raison), r.raison);
+});
+test("compteur de la palette : L.compteMateriel donne posés / maximum pour les répéteurs", () => {
+  const { L, S } = ctx(), e = L.nouvelEtat(S);
+  e.materiel.push({ id: "a", type: "repeteur", niveau: "level0", x: 3, y: 7 });
+  assert.deepStrictEqual(L.compteMateriel(e, S, "repeteur"), { poses: 1, max: 3 });
+  assert.deepStrictEqual(L.compteMateriel(e, S, "box"), { poses: 0, max: 1 });
+  assert.deepStrictEqual(L.compteMateriel(e, S, "prise"), { poses: 0, max: null });
+});
+
 /* ── exécution ──────────────────────────────────────────────────────────── */
 let ok = 0, ko = 0;
 for (const [nom, f] of tests) {
