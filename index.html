@@ -8022,6 +8022,12 @@ function renderDash() {
     }
     html += '</div>';
   }
+  /* Professeur : accès direct aux corrigés P11 (exercices 4 et 5), sans ouvrir les dossiers. */
+  if (isProf || isCollegue) {
+    html = '<div class="niveau-section"><div class="niveau-label">Corrigés P11 (professeur)</div>' +
+      '<div class="sgrid"><button type="button" onclick="goPage(\'pg-p11-ex4-cor\')" style="padding:10px 16px;background:var(--vt);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;margin-right:8px">Corrigé exercice n°4</button> ' +
+      '<button type="button" onclick="goPage(\'pg-p11-ex5-cor\')" style="padding:10px 16px;background:var(--vt);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700">Corrigé exercice n°5</button></div></div>' + html;
+  }
   document.getElementById("sequences-par-niveau").innerHTML = html;
 }
 
