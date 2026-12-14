@@ -7329,6 +7329,8 @@ function goPage(pid) {
   var divs = document.querySelectorAll(".main > div");
   for (var i = 0; i < divs.length; i++) divs[i].classList.add("h");
   document.getElementById(pid).classList.remove("h");
+  /* Retour au tableau de bord : la liste des séquences est reconstruite à chaque retour. */
+  if (pid === "pg-dash") renderDash();
   /* Modules dys partagés par plusieurs pages (P11 exercices 1 et 2) : leurs boutons
      suivent la page affichée. Sans effet pour les autres pages. */
   try {
