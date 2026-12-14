@@ -142,7 +142,7 @@
 
   <div id="parcours" class="cache"></div>
 
-  <div class="footer">Collège Saint-Pierre – Les Essarts · P11 · Romain Blanchard, professeur de Technologie · <span id="build">build 2026-11-28c</span></div>
+  <div class="footer">Collège Saint-Pierre – Les Essarts · P11 · Romain Blanchard, professeur de Technologie · <span id="build">build 2026-12-14a</span></div>
 </main>
 
 <div class="calculette cache" id="calculette" role="dialog" aria-label="Calculatrice">
@@ -185,6 +185,9 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ retu
 function fr(x,dec){ if(x==null||isNaN(x)) return "?"; return Number(x).toLocaleString("fr-FR",{maximumFractionDigits:dec==null?2:dec}); }
 function flash(id,html,type){ var b=$(id); if(!b) return; b.className="msg "+(type||"info"); b.innerHTML=html; }
 function val(id){ var e=$(id); return e?String(e.value||"").trim():""; }
+/* Nom de l'élève : les champs du formulaire, sinon le compte connecté (deux copies sont arrivées
+   sous « Élève » le 13 et le 14/12/2026 alors que l'identifiant du compte était bon). */
+function nomEleve(){ return (val("prenom")+" "+val("nom")).trim() || ((USER.p||"")+" "+String(USER.n||"").toUpperCase()).trim(); }
 function slug(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
 function maj(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
 function nombre(x){ var t=String(x==null?"":x).replace(/[\s  ]/g,"").replace(",","."); return /^[-+]?\d*\.?\d+$/.test(t)?parseFloat(t):NaN; }
@@ -470,7 +473,7 @@ function trouverSujet(fini){
   }).catch(secours);
 }
 function afficherQui(){
-  var c=USER.c||val("classe"), nom=(val("prenom")+" "+val("nom")).trim();
+  var c=USER.c||val("classe"), nom=nomEleve();
   $("qui").textContent="👤 "+nom+(c?" · "+c:""); $("qui").classList.remove("cache");
 }
 function apresIdentite(){
@@ -490,7 +493,7 @@ function apresIdentite(){
   });
 }
 function intro(){
-  var s=SUJET, nom=(val("prenom")+" "+val("nom")).trim(), c=USER.c||val("classe");
+  var s=SUJET, nom=nomEleve(), c=USER.c||val("classe");
   $("quiDepart").innerHTML="Copie de <b>"+esc(nom)+"</b>"+(c?", classe <b>"+esc(c)+"</b>":"")+". Ta pièce : <b>"+esc(s.le)+"</b> — "+esc(s.systeme)+".";
   $("introDepart").innerHTML = EXERCICE===4
     ? '<p class="consigne" data-consigne>Tu vas refaire, seul·e, la démarche de la Matériauthèque (activité 8) sur <b>ta pièce</b> : observer, définir les critères, relever les propriétés, choisir et justifier. <b>5 étapes</b>, environ 15 à 20 minutes. Le temps est affiché à titre indicatif : il n\'arrête rien.</p>'
@@ -577,7 +580,7 @@ function fabriquerEnvoi(){
     fields._candidats=candidatsVus().map(function(c){ return c.id; }).join("|"); }
   fields._sujet=ATT.s; fields._v=String(ATT.v); fields._q=String(ATT.q);
   fields._duree=String(Math.round(ETAT.actif)); fields._adaptations=texteAdaptations();
-  var ename=(val("prenom")+" "+val("nom")).trim(), classe=USER.c||val("classe");
+  var ename=nomEleve(), classe=USER.c||val("classe");
   var rep=Object.keys(R).filter(function(k){ return String(R[k]).trim(); }).length;
   return { id:Date.now(), eid:USER.id||(CAP_ID+"."+(slug(classe)||"4x")+"."+(slug(ename)||"eleve")), ename:ename||"Élève", ecls:classe,
     cap:CAP_ID, caplbl:CAP_LABEL, score:rep, qcmTot:rep, open:"Sujet : "+SUJET.systeme+" — "+SUJET.piece+" · aides : "+texteAdaptations(), fields:fields,
