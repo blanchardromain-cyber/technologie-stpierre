@@ -33,6 +33,13 @@
   #ecranConnexion input { text-align: center; font-size: 1.2rem; letter-spacing: 2px; text-transform: uppercase; }
   .erreur { color: #c0392b; font-size: .78rem; margin-top: 8px; min-height: 1em; }
   .note { font-size: .74rem; color: #7b8794; margin-top: 6px; }
+  button:disabled { opacity: .6; cursor: progress; }
+  .message { border-radius: 8px; padding: 10px; margin-top: 10px; font-weight: 600; border: 2px solid; }
+  .message.attente { background: #fff7e6; border-color: #b7791f; color: #6b4a00; }
+  .message.succes { background: #e0f2e9; border-color: #1f7a4d; color: #14532d; }
+  .message.echec { background: #fdecec; border-color: #c0392b; color: #8e2a20; }
+  #etatSync { font-size: .76rem; color: #52606d; text-align: center; padding: 8px 12px 0; }
+  #etatSync:empty { display: none; }
   #btnDeco { background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; border-radius: 5px; font-size: .68rem; padding: 2px 8px; cursor: pointer; }
   .barreHaut { display: flex; justify-content: space-between; margin-bottom: 8px; }
   .lienAccueil { display: inline-block; text-decoration: none; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.5); color: #fff; border-radius: 5px; font-size: .68rem; padding: 2px 8px; }
@@ -59,7 +66,7 @@
   </div>
 </div>
 
-<div id="appli" style="display:none"><main id="contenu"></main></div>
+<div id="appli" style="display:none"><div id="etatSync" role="status"></div><main id="contenu"></main></div>
 
 <script>
 // ============ CONFIGURATION ============
@@ -75,6 +82,9 @@ let donnees = { remarques: [], rdvs: [], config: { finT1: "2026-11-20", finT2: "
 let trimestreActif = null; // onglet T1/T2/T3 sélectionné
 let filtreJournal = { eleve: "", matiere: "", categorie: "", texte: "" };
 let triJournal = { col: "date", sens: -1 }; // -1 = décroissant, 1 = croissant
+let envoiEnCours = false;
+let message = null; // { type: "attente" | "succes" | "echec", texte } sous le bouton « Reporter »
+let demandeListe = 0; // numéro de la dernière demande : une réponse plus ancienne est ignorée
 
 function trimestreDe(dateIso) {
   const d = isoDe(dateIso); // robuste : ISO, "AAAA-MM-JJ" ou texte anglais
@@ -147,21 +157,31 @@ function apiDemo(action, d) {
 async function connecter() {
   const code = document.getElementById("champCode").value.trim().toUpperCase();
   if (!code) return;
+  const bouton = document.getElementById("btnConnexion"), erreur = document.getElementById("erreurConnexion");
+  if (bouton.disabled) return;
+  bouton.disabled = true; bouton.textContent = "⏳ Connexion…"; erreur.textContent = "";
   try {
     const rep = await api("login", { code });
-    if (!rep.ok) { document.getElementById("erreurConnexion").textContent = rep.erreur; return; }
+    if (!rep.ok) { erreur.textContent = rep.erreur; return; }
     session = { code, pseudo: rep.pseudo, role: rep.role };
     localStorage.setItem("carnet_session", JSON.stringify(session));
     document.getElementById("ecranConnexion").style.display = "none";
     document.getElementById("appli").style.display = "block";
     document.getElementById("btnDeco").style.display = "inline";
-    await rafraichir();
-  } catch (e) { document.getElementById("erreurConnexion").textContent = "Connexion impossible."; }
+    if (rep.donnees) afficher(rep.donnees); else await rafraichir();
+  } catch (e) { erreur.textContent = "Connexion impossible."; }
+  finally { bouton.disabled = false; bouton.textContent = "Entrer"; }
 }
 
 function deconnecter() {
   localStorage.removeItem("carnet_session");
+  localStorage.removeItem("carnet_cache"); // aucune remarque ne reste sur un poste partagé
   session = null;
+  message = null;
+  demandeListe++; // une réponse encore en route ne doit plus rien afficher
+  donnees.remarques = []; donnees.rdvs = [];
+  document.getElementById("contenu").innerHTML = "";
+  document.getElementById("etatSync").textContent = "";
   document.getElementById("appli").style.display = "none";
   document.getElementById("btnDeco").style.display = "none";
   document.getElementById("ecranConnexion").style.display = "block";
@@ -187,19 +207,46 @@ function dateCourte(iso) {
   return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso);
 }
 
-async function rafraichir() {
-  const rep = await api("liste");
-  if (rep.ok) {
-    // Sheets peut stocker finT1/finT2 en date : le backend renvoie alors « Fri Nov 20 2026… »,
-    // et « 2026-… » <= « Fri… » classait tout en T1. Config d'abord : isoDe() en tire l'année scolaire.
-    if (rep.config) donnees.config = { finT1: isoDe(rep.config.finT1), finT2: isoDe(rep.config.finT2) };
-    // normalise la date (Sheets peut la renvoyer en objet Date -> texte anglais) et recalcule
-    // le trimestre côté page à partir de cette date normalisée (on ne dépend pas du backend).
-    donnees.remarques = (rep.remarques || []).map(r => { const date = isoDe(r.date); return { ...r, date, trimestre: trimestreDe(date) }; });
-    donnees.rdvs = rep.rdvs || [];
-  }
+function appliquer(rep) {
+  // Sheets peut stocker finT1/finT2 en date : le backend renvoie alors « Fri Nov 20 2026… »,
+  // et « 2026-… » <= « Fri… » classait tout en T1. Config d'abord : isoDe() en tire l'année scolaire.
+  if (rep.config) donnees.config = { finT1: isoDe(rep.config.finT1), finT2: isoDe(rep.config.finT2) };
+  // normalise la date (Sheets peut la renvoyer en objet Date -> texte anglais) et recalcule
+  // le trimestre côté page à partir de cette date normalisée (on ne dépend pas du backend).
+  donnees.remarques = (rep.remarques || []).map(r => { const date = isoDe(r.date); return { ...r, date, trimestre: trimestreDe(date) }; });
+  donnees.rdvs = rep.rdvs || [];
   if (!trimestreActif) trimestreActif = trimestreCourant();
+}
+
+// Affiche une réponse du serveur et la garde pour la prochaine ouverture.
+function afficher(rep) {
+  appliquer(rep);
+  if (!MODE_DEMO) try { localStorage.setItem("carnet_cache", JSON.stringify({ code: session.code, rep })); } catch (e) {}
+  document.getElementById("etatSync").textContent = "";
   dessiner();
+}
+
+// Le dernier affichage connu apparaît tout de suite, pendant que le serveur répond.
+function afficherCache() {
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem("carnet_cache")); } catch (e) {}
+  if (MODE_DEMO || !c || c.code !== session.code) return false;
+  appliquer(c.rep);
+  dessiner();
+  return true;
+}
+
+async function rafraichir() {
+  const numero = ++demandeListe;
+  const etat = document.getElementById("etatSync");
+  const dejaAffiche = document.getElementById("contenu").innerHTML !== "";
+  etat.textContent = dejaAffiche ? "⏳ Mise à jour en cours…" : "⏳ Chargement des remarques…";
+  let rep = null;
+  try { rep = await api("liste"); } catch (e) {}
+  if (numero !== demandeListe) return;
+  if (rep && rep.ok) { afficher(rep); return; }
+  etat.textContent = "⚠️ Mise à jour impossible" + (rep && rep.erreur ? " : " + rep.erreur : " (réseau).") +
+    (dejaAffiche ? " Les remarques affichées datent du dernier chargement." : " Recharge la page.");
 }
 
 // ---------- rendu ----------
@@ -258,6 +305,8 @@ function blocRdvEleve(n) {
 }
 
 function dessiner() {
+  // Une mise à jour peut arriver pendant que l'élève remplit le formulaire : on garde sa saisie.
+  const saisie = [...document.querySelectorAll("#contenu input[id], #contenu select[id]")].map(e => [e.id, e.value]);
   let h = barreTrimestres();
   if (session.role === "eleve") {
     const miennes = donnees.remarques.filter(r => trimDe(r) === trimestreActif).sort((a, b) => b.ts - a.ts);
@@ -269,7 +318,8 @@ function dessiner() {
       '<label>Catégorie <select id="fCategorie"><option>Travail personnel</option><option>Attitude au collège</option></select></label>' +
       '<label>Précision (recopie le motif du carnet) <input type="text" id="fPrecision" maxlength="140" placeholder="ex : travail non fait, oubli de matériel…"></label>' +
       '<label>Signée par tes parents ? <select id="fParents"><option>Oui</option><option>Pas encore</option></select></label>' +
-      '<button class="principal" onclick="ajouter()">Reporter</button>' +
+      '<button class="principal" id="btnReporter" onclick="ajouter()"' + (envoiEnCours ? " disabled>⏳ Enregistrement…" : ">Reporter") + '</button>' +
+      '<div role="status">' + (message ? '<div class="message ' + message.type + '">' + echap(message.texte) + "</div>" : "") + "</div>" +
       '<p class="note">Chaque report est transmis à M. Blanchard. Un oubli de report découvert au visa du carnet, c\'est moins bien qu\'un report honnête.</p></div>';
     h += '<div class="carte"><b>Où j\'en suis (' + trimestreActif + ') : ' + n + " remarque" + (n > 1 ? "s" : "") + " / " + SEUIL + "</b>" +
       '<div class="jauge' + (n >= SEUIL ? " critique" : "") + '"><div style="width:' + Math.min(100, n / SEUIL * 100) + '%"></div></div>' +
@@ -332,20 +382,44 @@ function dessiner() {
       '<p class="note">' + rows.length + " ligne(s) affichée(s)" + (filtreActif() ? " sur " + remsTrim.length + " (filtré)" : "") + ". Clique un en-tête de colonne pour trier.</p></div>";
   }
   document.getElementById("contenu").innerHTML = h;
+  saisie.forEach(([id, v]) => { const e = document.getElementById(id); if (e) e.value = v; });
 }
 
 // ---------- actions ----------
 async function ajouter() {
-  const precision = document.getElementById("fPrecision").value.trim();
-  const rep = await api("ajouter", {
+  if (envoiEnCours) return; // un 2e clic pendant l'envoi ne compte pas
+  const remarque = {
     date: document.getElementById("fDate").value,
     matiere: document.getElementById("fMatiere").value,
     categorie: document.getElementById("fCategorie").value,
-    precision, parents: document.getElementById("fParents").value
-  });
-  if (!rep.ok) { alert(rep.erreur); return; }
-  alert("Remarque reportée. Merci pour ton honnêteté. " + (rep.info || ""));
-  rafraichir();
+    precision: document.getElementById("fPrecision").value.trim(),
+    parents: document.getElementById("fParents").value
+  };
+  const code = session.code;
+  envoiEnCours = true;
+  message = { type: "attente", texte: "⏳ Enregistrement en cours… Ne ferme pas la page." };
+  dessiner();
+  let rep = null;
+  try { rep = await api("ajouter", remarque); } catch (e) {}
+  envoiEnCours = false;
+  if (!session || session.code !== code) return; // déconnexion pendant l'envoi
+  if (!rep) message = { type: "echec", texte: "⚠️ Pas de réponse du serveur. Appuie de nouveau sur « Reporter » : une remarque déjà enregistrée n'est pas ajoutée deux fois." };
+  else if (!rep.ok) message = { type: "echec", texte: "⚠️ Non enregistrée : " + rep.erreur };
+  else {
+    const libelle = dateCourte(remarque.date) + ", " + remarque.matiere;
+    if (rep.doublon) message = { type: "succes", texte: "ℹ️ Cette remarque (" + libelle + ") était déjà enregistrée : rien à refaire." };
+    else {
+      message = { type: "succes", texte: "✅ Remarque enregistrée (" + libelle + "). Merci pour ton honnêteté. " + (rep.info || "") };
+      // visible tout de suite dans le tableau, avant la relecture du classeur
+      donnees.remarques.push({ ...remarque, pseudo: session.pseudo, ts: Date.now(), trimestre: trimestreDe(remarque.date) });
+    }
+    trimestreActif = trimestreDe(remarque.date);
+    const champ = document.getElementById("fPrecision"); if (champ) champ.value = "";
+    dessiner();
+    rafraichir();
+    return;
+  }
+  dessiner();
 }
 
 async function alerter(pseudo) {
@@ -380,6 +454,7 @@ if (s) {
   document.getElementById("ecranConnexion").style.display = "none";
   document.getElementById("appli").style.display = "block";
   document.getElementById("btnDeco").style.display = "inline";
+  afficherCache();
   rafraichir();
 }
 </script>
