@@ -43,9 +43,12 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     var u = trouverUtilisateur(d.code);
     if (d.action === "login") {
-      reponse = u ? { ok: true, pseudo: u.pseudo, role: u.role } : { ok: false, erreur: "Code inconnu. Vérifie ta carte." };
+      // Les données partent avec la réponse : un aller-retour de moins à la connexion.
+      reponse = u ? { ok: true, pseudo: u.pseudo, role: u.role, donnees: lister(u) } : { ok: false, erreur: "Code inconnu. Vérifie ta carte." };
     } else if (!u) {
       reponse = { ok: false, erreur: "Code invalide." };
+    } else if (d.action === "liste") {
+      reponse = lister(u); // lecture seule : pas de verrou, les élèves ne s'attendent plus les uns les autres
     } else {
       var verrou = LockService.getScriptLock();
       verrou.waitLock(10000);
@@ -76,15 +79,22 @@ function trouverUtilisateur(code) {
   return null;
 }
 
+// L'onglet Config n'est lu qu'UNE fois par requête : trimestreDe() l'appelle pour chaque remarque,
+// et chaque lecture du classeur coûte du temps (c'était la cause de la lenteur d'affichage).
+var configLue_ = null;
+
 function config(cle) {
-  var f = feuille(F_CONFIG);
-  if (!f) return "";
-  var lignes = f.getDataRange().getValues();
-  // jour() : une date saisie dans Config devient un objet Date, String() donnerait « Fri Nov 20 2026… »
-  // et toutes les comparaisons de trimestre basculeraient en T1.
-  for (var i = 1; i < lignes.length; i++)
-    if (lignes[i][0] === cle) return estDate(lignes[i][1]) ? jour(lignes[i][1]) : String(lignes[i][1]);
-  return "";
+  if (!configLue_) {
+    var f = feuille(F_CONFIG);
+    if (!f) return "";
+    configLue_ = {};
+    // jour() : une date saisie dans Config devient un objet Date, String() donnerait « Fri Nov 20 2026… »
+    // et toutes les comparaisons de trimestre basculeraient en T1.
+    f.getDataRange().getValues().slice(1).forEach(function (l) {
+      configLue_[l[0]] = estDate(l[1]) ? jour(l[1]) : String(l[1]);
+    });
+  }
+  return configLue_[cle] || "";
 }
 
 function trimestreDe(dateIso) {
@@ -127,9 +137,20 @@ function lister(u) {
     config: { finT1: config("finT1"), finT2: config("finT2") } };
 }
 
+// Comparaison des motifs sans tenir compte des majuscules, des espaces ni de la ponctuation finale.
+function motif(v) { return String(v || "").toLowerCase().replace(/\s+/g, " ").replace(/[ .!?…]+$/, "").trim(); }
+
+function dejaReportee(pseudo, d, precision) {
+  return feuille(F_REMARQUES).getDataRange().getValues().slice(1).some(function (l) {
+    return l[2] === pseudo && jour(l[3]) === String(d.date || "") && l[4] === d.matiere &&
+      l[5] === d.categorie && motif(l[6]) === motif(precision);
+  });
+}
+
 function ajouter(d, u) {
   if (u.role !== "eleve") return { ok: false, erreur: "Report réservé aux élèves." };
   var precision = String(d.precision || "").slice(0, 140);
+  if (dejaReportee(u.pseudo, d, precision)) return { ok: true, doublon: true };
   feuille(F_REMARQUES).appendRow([
     Utilities.getUuid().slice(0, 8), Date.now(), u.pseudo,
     String(d.date || ""), String(d.matiere || ""), String(d.categorie || ""), precision, String(d.parents || "")
