@@ -34,6 +34,7 @@ html,body{height:100%;font-family:"DM Sans",sans-serif;background:var(--gr);colo
 .fg label{display:block;font-size:13px;font-weight:600;color:var(--td);margin-bottom:6px}
 .fg input{width:100%;padding:12px 16px;border:2px solid var(--gb);border-radius:10px;font-size:15px;font-family:"DM Sans",sans-serif;outline:none;transition:border-color .2s;background:var(--gr)}
 .fg input:focus{border-color:var(--bc);background:#fff}
+.pwrap{position:relative}.pwrap input{padding-right:104px}.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#2E75B6;font:600 13px 'DM Sans',sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:36px}.pw-eye:hover{background:rgba(0,198,255,.12)}.pw-eye:focus-visible{outline:3px solid #00C6FF;outline-offset:1px}
 .btnp{width:100%;padding:14px;border:none;border-radius:10px;background:var(--bl);color:#fff;font-family:"DM Sans",sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:8px}
 .btnp:hover{background:var(--bc);transform:translateY(-1px)}
 .err{background:#FADBD8;border:1px solid #E74C3C;border-radius:8px;padding:10px 14px;font-size:13px;color:var(--rg);margin-top:12px;display:none}
@@ -643,8 +644,8 @@ body.est-prof .prof-only{display:block}
         <input type="text" id="lid" placeholder="ex : emma.dupont" autocomplete="off"
                onkeydown="if(event.key==='Enter')doLogin()"></div>
       <div class="fg"><label>Mot de passe</label>
-        <input type="password" id="lpwd" placeholder="Mot de passe personnel"
-               onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="pwrap"><input type="password" id="lpwd" placeholder="Mot de passe personnel"
+               onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="pw-eye" aria-controls="lpwd" aria-pressed="false" aria-label="Afficher le mot de passe" onclick="togglePwd('lpwd',this)">&#x1F441; Afficher</button></div></div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <input type="checkbox" id="rememberme" style="width:16px;height:16px;cursor:pointer;accent-color:var(--bl)">
         <label for="rememberme" style="font-size:12px;color:var(--td);cursor:pointer;user-select:none">Se souvenir de moi sur cet appareil</label>
@@ -656,8 +657,8 @@ body.est-prof .prof-only{display:block}
         <input type="text" id="pid" autocomplete="off"
                onkeydown="if(event.key==='Enter')doProfLogin()"></div>
       <div class="fg"><label>Mot de passe</label>
-        <input type="password" id="ppwd"
-               onkeydown="if(event.key==='Enter')doProfLogin()"></div>
+        <div class="pwrap"><input type="password" id="ppwd"
+               onkeydown="if(event.key==='Enter')doProfLogin()"><button type="button" class="pw-eye" aria-controls="ppwd" aria-pressed="false" aria-label="Afficher le mot de passe" onclick="togglePwd('ppwd',this)">&#x1F441; Afficher</button></div></div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <input type="checkbox" id="rememberme-prof" style="width:16px;height:16px;cursor:pointer;accent-color:var(--bl)">
         <label for="rememberme-prof" style="font-size:12px;color:var(--td);cursor:pointer;user-select:none">Se souvenir de moi sur cet appareil</label>
@@ -4491,7 +4492,7 @@ body.est-prof .prof-only{display:block}
           </button>
         </div>
         <div class="sgr" id="stats"></div>
-        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-11b</span></div>
+        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-17a</span></div>
         <div class="fbar">
           <button type="button" class="btnr" onclick="goPage('pg-eclairage5e-suivi')" title="Suivi de classe de la capsule P3 5e (éclairage)">&#x1F4CA; Suivi &eacute;clairage 5e</button>
           <select class="fsel" id="fcap" onchange="renderSubs()">
@@ -7294,6 +7295,7 @@ function checkStudentStatusChanges() {
     notifs.forEach(function(m){ toastQ(m, 4000); });
   });
 }
+function togglePwd(id,b){var i=document.getElementById(id),v=i.type==='password';i.type=v?'text':'password';b.innerHTML=v?'&#x1F441; Masquer':'&#x1F441; Afficher';b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'Masquer le mot de passe':'Afficher le mot de passe');i.focus()}
 function doLogout() {
   user = null; isProf = false; isCollegue = false; ans = {}; curQ = 0; stopProfAutoRefresh(); COFFRE = null; ecl5AppelsReinit();
   /* Une demande de clé refusée (Annuler) par le compte précédent ne doit pas
