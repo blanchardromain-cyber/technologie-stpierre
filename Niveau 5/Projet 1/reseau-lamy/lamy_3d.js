@@ -328,7 +328,8 @@ function ordre(id, libelle, faire) {   // vrai si l'ordre est arrivé (et l'effe
   const r = L.ordreTablette(P, window.LAMY_UI.etat(), SC, posTablette(), id);
   if (!r.ok) {
     dire(libelle + " : l'ordre ne passe pas. " + r.texte.charAt(0).toUpperCase() + r.texte.slice(1)
-      + (r.ou === "tablette" ? " Rapprochez le fauteuil d'une borne, ou revoyez la mission 1." : " Revoyez sa liaison (mission 2)."), false);
+      + (r.ou === "tablette" ? (r.code === "non-relie" ? " Réglez la liaison de la tablette (mission 2)." : " Rapprochez le fauteuil d'une borne, ou revoyez la mission 1.")
+        : " Revoyez sa liaison (mission 2)."), false);
     return false;
   }
   testes.add(id); faire(); majTablette(); return true;
