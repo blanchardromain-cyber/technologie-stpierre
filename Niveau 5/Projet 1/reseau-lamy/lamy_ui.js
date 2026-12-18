@@ -554,22 +554,22 @@
       fig.appendChild(s); fig.appendChild(el("figcaption", {}, n === "level0" ? "Rez-de-chaussée" : "Étage")); plans.appendChild(fig);
     });
     z.appendChild(plans);
-    var t = el("table", { "class": "page" }), th = el("tr");
-    ["Appareil", "Pièce", "Liaison", "Raison choisie"].forEach(function (h) { th.appendChild(el("th", {}, h)); }); t.appendChild(th);
+    var t = el("table"), th = el("tr"), tete = el("thead");   // sécable : 13 lignes, en-tête répété sur la page suivante
+    ["Appareil", "Pièce", "Liaison", "Raison choisie"].forEach(function (h) { th.appendChild(el("th", {}, h)); }); tete.appendChild(th); t.appendChild(tete);
     SC.appareils.forEach(function (a) {
       var tr = el("tr"), l = etat.liaisons[a.id];
       [app(a.id).nom, a.id === "tablette" ? "suit l'enfant" : app(a.id).piece, etatLien(a.id), l && l.justif != null ? a.justifs[l.justif] : "—"].forEach(function (c) { tr.appendChild(el("td", {}, c)); });
       t.appendChild(tr);
     });
     z.appendChild(el("h3", {}, "Liaisons et justifications")); z.appendChild(t);
-    var t2 = el("table", { "class": "page" }); var th2 = el("tr"); ["Point vérifié", "État", "Explication"].forEach(function (h) { th2.appendChild(el("th", {}, h)); }); t2.appendChild(th2);
+    var t2 = el("table", { "class": "page" }); var th2 = el("tr"); ["Point vérifié", "État", "Explication"].forEach(function (h) { th2.appendChild(el("th", {}, h)); }); var tete2 = el("thead"); tete2.appendChild(th2); t2.appendChild(tete2);
     r.points.forEach(function (p) { var tr = el("tr"); [p.titre, p.etat === "valide" ? "✔ validé" : "↻ à revoir", p.explication].forEach(function (c) { tr.appendChild(el("td", {}, c)); }); t2.appendChild(tr); });
     z.appendChild(el("h3", {}, "Contrôle de l'installation")); z.appendChild(t2);
     var inutiles = L.prisesInutiles(P, etat, SC);
     if (inutiles.length) z.appendChild(el("p", {}, "Prises murales qui ne servent à rien : " + inutiles.map(function (id) { return piece(objet(id)); }).join(", ") + "."));
     var bi = el("button", { type: "button", "class": "primaire" }, "Imprimer le bilan"); bi.addEventListener("click", function () { window.print(); });
     var bf = el("button", { type: "button" }, "Fermer le bilan"); bf.addEventListener("click", function () { z.hidden = true; });
-    var pz = el("p"); pz.appendChild(bi); pz.appendChild(document.createTextNode(" ")); pz.appendChild(bf); z.insertBefore(pz, z.children[1]);
+    var pz = el("p", { "class": "bilan-actions" }); pz.appendChild(bi); pz.appendChild(document.createTextNode(" ")); pz.appendChild(bf); z.insertBefore(pz, z.children[1]);
     z.scrollIntoView({ block: "start" });
   }
 
