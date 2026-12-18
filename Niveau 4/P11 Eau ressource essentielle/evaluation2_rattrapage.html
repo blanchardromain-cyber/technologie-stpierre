@@ -38,8 +38,6 @@
   h3 .num{color:var(--blue);margin-right:6px}
   h3 .pts{color:var(--grey);font-size:13px;font-weight:600;margin-left:6px}
   .consigne{margin:0 0 10px}
-  ol.consigne{padding-left:24px}
-  ol.consigne li{margin:2px 0}
   label.lbl{display:block;font-weight:600;color:var(--navy);font-size:15px;margin:12px 0 4px}
   input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:16px 'Inter',Arial,sans-serif;background:#fff;color:#1f2430;line-height:1.5}
   textarea{min-height:70px;resize:vertical}
@@ -280,16 +278,12 @@
           </div>
           <div class="etape">
             <h3><span class="num">d.</span>Le procédé<span class="pts">(1 pt)</span></h3>
-            <p class="consigne" data-consigne>Robot Scan fabrique <b>300 coques</b>. Chaque coque est formée à partir d'une <b>feuille de plastique</b>.
-              Lis la fiche des procédés, puis choisis le procédé qui convient.</p>
-            <p class="consigne" data-consigne><b>Rappel :</b> petite série = moins de <b>5 000</b> pièces ; grande série = 5 000 pièces et plus.</p>
-            <ol class="consigne" data-consigne>
-              <li>300 coques : est-ce une petite ou une grande série ?</li>
-              <li>Dans la fiche, écarte les procédés qui ne permettent pas cette quantité.</li>
-              <li>Parmi ceux qui restent, lequel part d'une feuille de plastique ?</li>
-            </ol>
-            <div class="tscroll"><table class="t" id="tI1d"><caption class="legende">Fiche des procédés (Matériauthèque)</caption>
-              <thead><tr><th>Procédé</th><th>Comment il fabrique la pièce</th><th>Quantité possible</th></tr></thead><tbody></tbody></table></div>
+            <p class="consigne" data-consigne>Voici la carte d'identité de la coque. Cherche dans le tableau des procédés la ligne qui correspond
+              à la coque <b>dans les trois colonnes</b> : c'est le procédé à choisir.</p>
+            <div class="tscroll"><table class="t" id="tI1dCoque"><caption class="legende">La coque du robot RS-1</caption>
+              <thead><tr><th>Matière de départ</th><th>Forme obtenue</th><th>Nombre de pièces</th></tr></thead><tbody></tbody></table></div>
+            <div class="tscroll"><table class="t" id="tI1d"><caption class="legende">Tableau des procédés (Matériauthèque)</caption>
+              <thead><tr><th>Procédé</th><th>Matière de départ</th><th>Forme obtenue</th><th>Nombre de pièces</th></tr></thead><tbody></tbody></table></div>
             <select id="i1d" aria-label="procédé"></select>
           </div>
           <div class="etape">
@@ -368,7 +362,7 @@
     </div>
   </div>
 
-  <div class="footer">Collège Saint-Pierre – Les Essarts · P11 · Évaluation n°2 (rattrapage) · <span id="build">build 2026-12-18a</span></div>
+  <div class="footer">Collège Saint-Pierre – Les Essarts · P11 · Évaluation n°2 (rattrapage) · <span id="build">build 2026-12-18b</span></div>
 </main>
 
 <!-- Aménagements dys et confort de lecture : modules partagés du site, réglages rangés par compte sur ce poste. -->
@@ -519,7 +513,7 @@ var P11E2 = (function () {
        avec une part pour le procédé vu en cours mais réservé à la grande série (clé i1d_partiel). */
     var proc = f.i1d || "", partP = (K.i1d_partiel || {})[proc] || 0;
     ligne("I1d", "Procédé pour la série", proc, K.i1d, proc === K.i1d ? 1 : partP, 1,
-          partP ? "La forme convient, mais 300 coques, c’est une petite série : ce procédé n’est rentable qu’en grande série." : "");
+          partP ? "La forme convient, mais ni la matière de départ (une feuille) ni le nombre de pièces (300, trop peu pour un moule d’injection)." : "");
     var nArg = (K.i1e || []).filter(function (mots) { return cite(f.i1e, mots); }).length;
     ligne("I1e", "Justification du choix", f.i1e || "", K.i1e_attendu || "", nArg >= 2 ? 1 : nArg === 1 ? 0.5 : 0, 1,
           f.i1e ? "Proposition par mots-clés (" + nArg + " argument" + (nArg > 1 ? "s" : "") + " reconnu" + (nArg > 1 ? "s" : "") + ") : à confirmer." : "");
@@ -597,7 +591,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = P11E2;
    qui la corrige avec sa clé. Le corrigé est chiffré (tuile « Corrigé »).
    ═══════════════════════════════════════════════════════════════════════════ */
 "use strict";
-var DONNEES = {"dt1": [["④", "Il doit fonctionner au moins 30 minutes sans être rechargé. Pour la sécurité, il est alimenté en très basse tension."], ["⑤", "Il doit résister à l’humidité, à de faibles écoulements d’eau et à de légers chocs."], ["⑦", "Il doit supporter des températures de −10 °C à 80 °C."], ["⑨", "Il doit être solide, fiable et démontable. Son prix ne doit pas dépasser 2 000 € TTC (sans la caméra)."]], "materiaux": [["acier", "Acier", 7.85, 300, 1, 4, 25], ["inox", "Inox", 7.9, 300, 5, 4, 60], ["alu", "Aluminium", 2.7, 200, 4, 3, 200], ["cuivre", "Cuivre", 8.96, 200, 4, 3, 60], ["laiton", "Laiton", 8.5, 200, 4, 3, 40], ["pla", "PLA", 1.24, 50, 2, 2, 50], ["abs", "ABS", 1.04, 70, 3, 4, 95], ["pehd", "PE-HD", 0.95, 90, 5, 4, 80], ["pp", "PP", 0.91, 100, 5, 3, 75], ["pmma", "PMMA", 1.19, 70, 4, 1, 100], ["pa6", "PA (nylon)", 1.13, 100, 2, 4, 120], ["pom", "POM", 1.39, 100, 4, 3, 90]], "statuts": ["indispensable", "souhaitable", "inutile"], "criteres": [["eau", "Résister à l’eau"], ["chocs", "Résister aux chocs"], ["t80", "Supporter 80 °C"], ["leger", "Être légère (2 g/cm³ au plus)"], ["cout", "Coûter peu"], ["t200", "Supporter plus de 200 °C"]], "eliminations": [["pla", "PLA"], ["alu", "Aluminium"]], "raisons": ["Il est trop lourd", "Il ne supporte pas 80 °C", "Il s’abîme dans l’eau", "Il se casse au moindre choc", "Il coûte trop cher"], "procedes": ["Moulage par injection", "Thermoformage", "Impression 3D", "Usinage", "Pliage de tôle"], "ficheProcedes": [["Moulage par injection", "Du plastique fondu est poussé dans un moule fermé. Le moule coûte très cher.", "Grande série seulement"], ["Thermoformage", "Une feuille de plastique chauffée est aspirée sur un moule : elle en prend la forme (coque fine).", "Petite ou grande série"], ["Impression 3D", "Une buse dépose du plastique fondu, couche après couche (environ 1 h par pièce).", "Un seul exemplaire"], ["Usinage", "Un outil qui tourne enlève des copeaux dans un bloc de matière.", "Un exemplaire ou petite série"], ["Pliage de tôle", "Une plieuse plie une tôle de métal le long d’une ligne.", "Un exemplaire ou petite série"]], "definitions": ["L’énergie que la coque consomme quand le robot roule", "Toute l’énergie nécessaire pour extraire la matière, fabriquer la pièce, la transporter et la traiter en fin de vie", "L’énergie électrique stockée dans la batterie du robot"], "etapes": [["extraction", "Extraire la matière première"], ["fabrication", "Fabriquer la pièce"], ["transport", "Transporter la pièce"], ["utilisation", "Utiliser le robot"], ["fin", "Traiter la pièce en fin de vie"]], "vf": "Un matériau recyclable fait toujours économiser de l’énergie."};
+var DONNEES = {"dt1": [["④", "Il doit fonctionner au moins 30 minutes sans être rechargé. Pour la sécurité, il est alimenté en très basse tension."], ["⑤", "Il doit résister à l’humidité, à de faibles écoulements d’eau et à de légers chocs."], ["⑦", "Il doit supporter des températures de −10 °C à 80 °C."], ["⑨", "Il doit être solide, fiable et démontable. Son prix ne doit pas dépasser 2 000 € TTC (sans la caméra)."]], "materiaux": [["acier", "Acier", 7.85, 300, 1, 4, 25], ["inox", "Inox", 7.9, 300, 5, 4, 60], ["alu", "Aluminium", 2.7, 200, 4, 3, 200], ["cuivre", "Cuivre", 8.96, 200, 4, 3, 60], ["laiton", "Laiton", 8.5, 200, 4, 3, 40], ["pla", "PLA", 1.24, 50, 2, 2, 50], ["abs", "ABS", 1.04, 70, 3, 4, 95], ["pehd", "PE-HD", 0.95, 90, 5, 4, 80], ["pp", "PP", 0.91, 100, 5, 3, 75], ["pmma", "PMMA", 1.19, 70, 4, 1, 100], ["pa6", "PA (nylon)", 1.13, 100, 2, 4, 120], ["pom", "POM", 1.39, 100, 4, 3, 90]], "statuts": ["indispensable", "souhaitable", "inutile"], "criteres": [["eau", "Résister à l’eau"], ["chocs", "Résister aux chocs"], ["t80", "Supporter 80 °C"], ["leger", "Être légère (2 g/cm³ au plus)"], ["cout", "Coûter peu"], ["t200", "Supporter plus de 200 °C"]], "eliminations": [["pla", "PLA"], ["alu", "Aluminium"]], "raisons": ["Il est trop lourd", "Il ne supporte pas 80 °C", "Il s’abîme dans l’eau", "Il se casse au moindre choc", "Il coûte trop cher"], "procedes": ["Moulage par injection", "Thermoformage", "Impression 3D", "Usinage", "Pliage de tôle"], "coque": ["Feuille de plastique (PE-HD)", "Coque creuse et fine", "300 pièces"], "ficheProcedes": [["Moulage par injection", "Plastique fondu (granulés)", "Pièce pleine ou creuse, même compliquée", "5 000 pièces et plus (le moule coûte très cher)"], ["Thermoformage", "Feuille de plastique", "Coque creuse et fine", "De 100 à plus de 5 000 pièces"], ["Impression 3D", "Fil de plastique", "Pièce de forme compliquée", "1 à 10 pièces (environ 1 h par pièce)"], ["Usinage", "Bloc de métal ou de plastique", "Pièce pleine de forme simple", "1 à 1 000 pièces"], ["Pliage de tôle", "Tôle de métal", "Pièce pliée", "1 à 1 000 pièces"]], "definitions": ["L’énergie que la coque consomme quand le robot roule", "Toute l’énergie nécessaire pour extraire la matière, fabriquer la pièce, la transporter et la traiter en fin de vie", "L’énergie électrique stockée dans la batterie du robot"], "etapes": [["extraction", "Extraire la matière première"], ["fabrication", "Fabriquer la pièce"], ["transport", "Transporter la pièce"], ["utilisation", "Utiliser le robot"], ["fin", "Traiter la pièce en fin de vie"]], "vf": "Un matériau recyclable fait toujours économiser de l’énergie."};
 var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvUMmHHkm6Ia0tKIos-yt7NABmGeudS6CgYItDdtQNy5lmjSHX9MhZZLvI8_9xMu3-/exec";
 var SYNC_SECRET = "TECHNO-RB-2026-12MAI";
 var REPORT_URL = "https://script.google.com/macros/s/AKfycbxndRw9ncrM6Cv8QpD7MdHNoMMJo5pU7NK9tDinaTFovxct0c0KGdG8pXrUNzzj_YzU/exec";      /* script du classeur « P11 — Évaluation n°2 — Notes » */
@@ -627,8 +621,11 @@ function construire(){
   $("i1b").innerHTML = options(DONNEES.materiaux.map(function(m){ return [m[0], m[1]]; }), "Choisir un matériau…");
   $("zI1c").innerHTML = DONNEES.eliminations.map(function(e){
     return '<label class="lbl" for="i1c_'+e[0]+'">Le '+esc(e[1])+' est éliminé parce que…</label><select id="i1c_'+e[0]+'">'+options(DONNEES.raisons.map(function(r){ return [r, r]; }))+"</select>"; }).join("");
+  $("tI1dCoque").querySelector("tbody").innerHTML = "<tr>" + DONNEES.coque.map(function(c){
+    return "<td class=\"c\"><b>"+c+"</b></td>";
+  }).join("") + "</tr>";
   $("tI1d").querySelector("tbody").innerHTML = DONNEES.ficheProcedes.map(function(p){
-    return "<tr><td><b>"+p[0]+"</b></td><td>"+p[1]+"</td><td class=\"c\">"+p[2]+"</td></tr>";
+    return "<tr><td><b>"+p[0]+"</b></td><td>"+p[1]+"</td><td>"+p[2]+"</td><td class=\"c\">"+p[3]+"</td></tr>";
   }).join("");
   $("i1d").innerHTML = options(DONNEES.procedes.map(function(p){ return [p, p]; }), "Choisir un procédé…");
   $("zI3a").innerHTML = DONNEES.definitions.map(function(d,i){ return '<label><input type="radio" name="i3a" value="'+i+'"> <span>'+esc(d)+"</span></label>"; }).join("");
