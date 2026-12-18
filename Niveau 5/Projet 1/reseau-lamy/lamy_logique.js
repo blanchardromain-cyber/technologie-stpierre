@@ -354,6 +354,19 @@
     return l[Math.max(0, Math.min(rang, l.length - 1))] || "";
   };
 
+  /* ── Commandes de la tablette (visite 3D) : un ordre ou une alerte passe si la tablette capte le Wi-Fi
+     là où se trouve l'enfant ET si l'appareil visé atteint Internet. Sinon, on dit lequel des deux bloque. */
+  L.ordreTablette = function (plan, etat, scenario, pos, id) {
+    var lien = etat.liaisons.tablette, piece = L.pieceA(plan, pos.niveau, pos.x, pos.y) || "cet endroit";
+    if (!lien || lien.type !== "wifi") return { ok: false, ou: "tablette", code: "non-relie", texte: "la tablette n'est pas réglée en Wi-Fi." };
+    var w = L.cheminWifi(plan, etat, scenario, pos);
+    if (!w.ok) return { ok: false, ou: "tablette", code: w.panne.code, texte: w.panne.code === "hors-portee"
+      ? "la tablette ne capte pas le Wi-Fi ici (" + piece + ")." : "la tablette capte une borne qui n'est pas reliée à Internet : " + w.panne.texte };
+    var c = L.chemin(plan, etat, scenario, id);
+    if (!c.ok) return { ok: false, ou: "appareil", code: c.panne.code, texte: nomAppareil(plan, id) + " : " + c.panne.texte };
+    return { ok: true };
+  };
+
   /* ── Scénario de vie (§8 point 5) : s'arrête là où l'information ne passe plus ── */
   L.scenarioDeVie = function (plan, etat, scenario) {
     function lieu(id) { return scenario.trajet.filter(function (t) { return t.id === id; })[0]; }

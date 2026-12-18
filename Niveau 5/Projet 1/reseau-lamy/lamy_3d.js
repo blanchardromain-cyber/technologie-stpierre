@@ -14,10 +14,17 @@ const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function webglDispo() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
 
-let renderer, scene, cam, orbit, maison, cabine = [], lumiereChambre, voletChambre, materielGroupe, horloge = new THREE.Clock();
-let mode = "ensemble", actif = false, charge = null;
+let renderer, scene, cam, orbit, maison, cabine = [], materielGroupe, horloge = new THREE.Clock();
+let mode = "ensemble", actif = false, charge = null;   // mode : ensemble, fauteuil ou effet (vue posée sur l'appareil commandé)
 const fauteuil = { niveau: "level0", x: -1.0, y: 6.9, cap: Math.PI };   // cap : direction du regard dans le plan
-let cabineNiveau = "level0", cabineAnim = null, touches = {}, glisse = null, scenarioEnCours = false;
+let cabineNiveau = "level1", cabineAnim = null, touches = {}, glisse = null, scenarioEnCours = false;   // la cabine attend à l'étage
+
+/* Meubles de la maison d'origine qui, depuis la rénovation, traversent la gaine de l'ascenseur ou flottent entre
+   deux niveaux (relevé du 18/12/2026 : boîtes englobantes contre les murs du plan). Masqués à l'affichage.
+   Noms sans espace, point ni « _ » : GLTFLoader remplace les espaces par « _ » et retire les points. */
+const INTRUS = ["MeublesRez-de-chaussée|Suspension003", "MeublesRez-de-chaussée|Appliquemurale002",
+  "MeublesÉtage|Tablecarrée005", "MeublesÉtage|Lampedebureau003"];
+const nomCourt = (n) => n.replace(/[ _.]/g, "");
 
 /* ── Collisions : murs du niveau, ouverts aux portes d'au moins 0,80 m ─── */
 const MURS = { level0: [], level1: [] };
@@ -98,8 +105,6 @@ async function initialiser() {
     const soleil = new THREE.DirectionalLight(0xfff1dd, 2.2); soleil.position.set(-12, 18, 10); soleil.castShadow = true;
     soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.03;
     Object.assign(soleil.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); soleil.target.position.set(5, 0, 6.5); scene.add(soleil, soleil.target);
-    lumiereChambre = new THREE.PointLight(0xffe2b8, 0, 6); lumiereChambre.position.set(-2.17, 2.3, 7.71); scene.add(lumiereChambre);
-    voletChambre = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.01, 1.4), new THREE.MeshStandardMaterial({ color: 0xd8d4cc })); voletChambre.position.set(-4.33, 2.3, 7.8); scene.add(voletChambre);
     materielGroupe = new THREE.Group(); scene.add(materielGroupe);
     orbit = new OrbitControls(cam, renderer.domElement); orbit.target.set(5, 0, 6.5); orbit.enableDamping = !reduit;
     preparerMurs(); brancherCommandes();
@@ -109,9 +114,11 @@ async function initialiser() {
       maison.traverse((o) => {
         if (o.isMesh) { o.castShadow = o.receiveShadow = true; }
         if (/^Ascenseur\|/.test(o.name)) cabine.push(o);
+        if (INTRUS.includes(nomCourt(o.name))) o.userData.intrus = true;
+        const app = /^Appareils\|APP_(.+)$/.exec(o.name); if (app) APP[app[1]] = o;
       });
       appliquerLumiereCuite(maison);
-      scene.add(maison); taille(); ok();
+      scene.add(maison); preparerObjets(); placerCabine(cabineNiveau); taille(); ok();
     }, undefined, (e) => { vue.innerHTML = "<p class='sans3d'>La maison 3D n'a pas pu être chargée (connexion ?). Le reste du simulateur fonctionne.</p>"; ko(e); });
   });
   return charge;
@@ -139,8 +146,8 @@ function appliquerLumiereCuite(racine) {
 function visibilite() {
   maison.traverse((o) => {
     if (!o.name) return;
-    if (/^Toit\|/.test(o.name)) o.visible = false;
-    else if (/^Plafonds[ _]/.test(o.name)) o.visible = mode === "fauteuil";   // GLTFLoader remplace les espaces par « _ »
+    if (o.userData.intrus || /^Toit\|/.test(o.name)) o.visible = false;
+    else if (/^Plafonds[ _]/.test(o.name)) o.visible = mode !== "ensemble";   // GLTFLoader remplace les espaces par « _ »
     else if (/Étage\|/.test(o.name) && mode === "ensemble") o.visible = !$("v-sans-etage")?.checked;
   });
 }
@@ -177,10 +184,10 @@ function allerA(niveau, x, y, cap) {
 }
 function brancherCommandes() {
   const c = renderer.domElement;
-  c.addEventListener("keydown", (e) => { const k = e.key.toLowerCase(); if (["arrowup", "arrowdown", "arrowleft", "arrowright", "z", "s", "q", "d"].includes(k)) { touches[k] = true; e.preventDefault(); } });
+  c.addEventListener("keydown", (e) => { const k = e.key.toLowerCase(); if (["arrowup", "arrowdown", "arrowleft", "arrowright", "z", "s", "q", "d"].includes(k)) { if (mode === "effet") modeFauteuil(); touches[k] = true; e.preventDefault(); } });
   c.addEventListener("keyup", (e) => { touches[e.key.toLowerCase()] = false; });
   c.addEventListener("blur", () => { touches = {}; });
-  c.addEventListener("pointerdown", (e) => { if (mode === "fauteuil") { glisse = e.clientX; c.setPointerCapture(e.pointerId); } });
+  c.addEventListener("pointerdown", (e) => { if (mode === "effet") modeFauteuil(); if (mode === "fauteuil") { glisse = e.clientX; c.setPointerCapture(e.pointerId); } });
   c.addEventListener("pointermove", (e) => { if (glisse != null) { fauteuil.cap += (e.clientX - glisse) * 0.005; glisse = e.clientX; } });
   c.addEventListener("pointerup", () => { glisse = null; });
   addEventListener("resize", () => actif && taille());
@@ -197,35 +204,244 @@ function brancherCommandes() {
   construireTablette();
 }
 
-/* ── Ascenseur et tablette ─────────────────────────────────────────────── */
-function ordrePasse() {     // la tablette doit capter le Wi-Fi là où se trouve l'enfant, et l'ascenseur être relié
-  const etat = window.LAMY_UI.etat(), pos = { niveau: fauteuil.niveau, x: fauteuil.x, y: fauteuil.y };
-  if (!etat.liaisons.tablette || etat.liaisons.tablette.type !== "wifi") return "La tablette n'est pas réglée en Wi-Fi.";
-  const w = L.cheminWifi(P, etat, SC, pos); if (!w.ok) return w.panne.texte;
-  const a = L.chemin(P, etat, SC, "ascenseur"); if (!a.ok) return a.panne.texte;
-  return null;
+/* ── Ascenseur ─────────────────────────────────────────────────────────── */
+function placerCabine(niveau) {
+  cabine.forEach((o) => { if (o.userData.y0 === undefined) o.userData.y0 = o.position.y; o.position.y = o.userData.y0 + H[niveau]; });
+  cabineNiveau = niveau; cabineAnim = null;
 }
 function appelerCabine(niveau, instant) {
   if (niveau === cabineNiveau && !cabineAnim) return;
   const depart = H[cabineNiveau], arrivee = H[niveau], avecEnfant = dansCabine(fauteuil.x, fauteuil.y) && fauteuil.niveau === cabineNiveau;
   cabineAnim = { t: 0, d: instant || reduit ? 0.0001 : 4, depart, arrivee, niveau, avecEnfant };
 }
-function construireTablette() {
-  const t = $("tablette"); t.textContent = "";
-  const ecran = document.createElement("p"); ecran.className = "ecran"; ecran.setAttribute("aria-live", "polite"); ecran.textContent = "Ascenseur au rez-de-chaussée.";
-  t.appendChild(ecran);
-  [["Appeler l'ascenseur", () => fauteuil.niveau], ["Aller au rez-de-chaussée", () => "level0"], ["Aller à l'étage", () => "level1"]].forEach(([txt, cible]) => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = txt;
-    b.onclick = () => {
-      const refus = ordrePasse();
-      if (refus) { ecran.textContent = "L'ordre ne passe pas : " + refus; return; }
-      const n = cible();
-      if (txt !== "Appeler l'ascenseur" && !dansCabine(fauteuil.x, fauteuil.y)) { ecran.textContent = "Entrez d'abord dans la cabine (bouton « Ascenseur »)."; return; }
-      ecran.textContent = n === cabineNiveau ? "L'ascenseur est déjà là." : "L'ascenseur se déplace…"; appelerCabine(n);
-    };
-    t.appendChild(b);
-  });
-  t._ecran = ecran;
+const NOM_NIVEAU = { level0: "au rez-de-chaussée", level1: "à l'étage" };
+
+/* ── Objets connectés : leur effet dans la maison ──────────────────────────
+   Chaque appareil 3D « Appareils|APP_<id> » (placé par le convertisseur Blender) reçoit un effet visible :
+   tablier de volet qui descend, plafonnier qui s'allume (lampe, lumière et pièce teintée), écran de la TV et
+   de l'ordinateur, voyant de la caméra et des détecteurs, image de la caméra sur la tablette. */
+const APP = {}, FX = {};
+const objets = { volet_chambre: 0, volet_sejour: 0, lumiere_chambre: false, lumiere_sde: false, lumiere_hall: false,
+  tv: false, ordinateur: false, camera: false };   // volets : 0 = ouvert, 1 = fermé
+const animVolets = {};
+function polyPiece(nom, niveau) { const p = P.pieces.filter((q) => q.nom === nom && q.niveau === niveau)[0]; return p ? p.poly : null; }
+function lueur(nomPiece) {   // volume teinté de la pièce : la lumière allumée se voit, sans déborder sur les pièces voisines
+  const poly = polyPiece(nomPiece, "level0"), forme = new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(x, y)));
+  const g = new THREE.ExtrudeGeometry(forme, { depth: 2.44, bevelEnabled: false }); g.rotateX(Math.PI / 2);   // (x, y) → (x, ·, z = y), extrudé vers le bas
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.16, side: THREE.BackSide,
+    blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));   // collé aux murs sans scintiller
+  m.position.y = 2.46; m.visible = false; m.renderOrder = 2; scene.add(m); return m;
+}
+function texture(l, h, dessin) { const c = document.createElement("canvas"); c.width = l; c.height = h; dessin(c.getContext("2d"), l, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function lames(g, l, h) { g.fillStyle = "#d9d4c8"; g.fillRect(0, 0, l, h); g.strokeStyle = "#a49d8e"; g.lineWidth = 3; for (let y = 6; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(l, y); g.stroke(); } }
+function tablier(x, z, largeur, axeX, haut, bas) {   // axeX : la fenêtre est dans un mur parallèle à x
+  const t = texture(64, 256, lames); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(largeur, 1), new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }));
+  if (!axeX) m.rotation.y = Math.PI / 2;
+  m.position.set(x, haut, z); m.userData = { haut, bas, tex: t }; scene.add(m); return m;
+}
+function poserVolet(id, r) {   // r : 0 ouvert (tablier enroulé) … 1 fermé
+  const m = FX[id]; if (!m) return;
+  const h = Math.max(0.03, r * (m.userData.haut - m.userData.bas));
+  m.scale.y = h; m.position.y = m.userData.haut - h / 2; m.userData.tex.repeat.set(1, h / 0.5);
+}
+function voyant(x, y, z, couleur) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 8), new THREE.MeshBasicMaterial({ color: couleur, toneMapped: false }));
+  m.position.set(x, y, z); m.visible = false; scene.add(m); return m;
+}
+function ecran(largeur, hauteur, x, y, z, rotY, dessin) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(largeur, hauteur), new THREE.MeshBasicMaterial({ map: texture(512, Math.round(512 * hauteur / largeur), dessin), toneMapped: false }));
+  m.position.set(x, y, z); m.rotation.y = rotY; m.visible = false; scene.add(m); return m;
+}
+function dessinTV(g, l, h) {
+  const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, "#3b7dd8"); d.addColorStop(1, "#9fd3ff"); g.fillStyle = d; g.fillRect(0, 0, l, h);
+  g.fillStyle = "#2f8f4e"; g.beginPath(); g.ellipse(l * 0.3, h, l * 0.45, h * 0.35, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#ffd35a"; g.beginPath(); g.arc(l * 0.78, h * 0.28, h * 0.12, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, h * 0.78, l, h * 0.22);
+  g.fillStyle = "#fff"; g.font = "700 30px Segoe UI, sans-serif"; g.fillText("Documentaire : la vie des abeilles", 16, h * 0.9);
+}
+function dessinPC(g, l, h) {
+  g.fillStyle = "#1e5aa8"; g.fillRect(0, 0, l, h);
+  g.fillStyle = "#fff"; g.fillRect(l * 0.1, h * 0.14, l * 0.8, h * 0.62); g.fillStyle = "#dfe7f3"; g.fillRect(l * 0.1, h * 0.14, l * 0.8, h * 0.12);
+  g.fillStyle = "#1d232b"; g.font = "700 28px Segoe UI, sans-serif"; g.fillText("Navigateur", l * 0.13, h * 0.23);
+  g.fillStyle = "#1d7a46"; g.font = "700 30px Segoe UI, sans-serif"; g.fillText("✔ Connecté à Internet", l * 0.14, h * 0.5);
+  g.fillStyle = "#5a6470"; g.font = "24px Segoe UI, sans-serif"; g.fillText("par câble RJ45 (bureau)", l * 0.14, h * 0.64);
+  g.fillStyle = "#0e3a73"; g.fillRect(0, h * 0.88, l, h * 0.12);
+}
+let camCamera = null, porte = null, porteAnim = null;
+function preparerObjets() {
+  FX.lumiere_chambre = { lueur: lueur("Chambre de l'enfant") }; FX.lumiere_sde = { lueur: lueur("Salle d'eau PMR") }; FX.lumiere_hall = { lueur: lueur("Hall d'entrée") };
+  for (const id of ["lumiere_chambre", "lumiere_sde", "lumiere_hall"]) {
+    const a = APP[id]; if (!a) continue;
+    const p = new THREE.Vector3(); a.getWorldPosition(p);
+    const lum = new THREE.PointLight(0xffd9a0, 0, 3.6, 2); lum.position.set(p.x, p.y - 0.3, p.z); scene.add(lum); FX[id].lum = lum;
+    a.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0xfff0c8); o.material.emissiveIntensity = 0; FX[id].mat = o.material; } });
+  }
+  // fenêtres mesurées dans la maison 3D : chambre (mur x = -4,33, de z 7,10 à 8,50), baie du séjour (z = 9,79, de x 0,39 à 4,13)
+  FX.volet_chambre = tablier(-4.17, 7.80, 1.40, false, 2.30, 0.10);
+  FX.volet_sejour = tablier(2.26, 9.60, 3.74, true, 2.30, 0.10);
+  poserVolet("volet_chambre", objets.volet_chambre); poserVolet("volet_sejour", objets.volet_sejour);
+  FX.tv = ecran(1.36, 0.78, 5.73, 1.57, 9.40, Math.PI, dessinTV);
+  FX.ordinateur = ecran(0.52, 0.31, 12.315, 1.0, 6.62, 0, dessinPC);
+  FX.cam_voyant = voyant(9.25, 2.27, 0.60, 0xff2a2a);
+  FX.det_porte = voyant(8.95, 2.04, 0.52, 0xff2a2a); FX.det_hall = voyant(6.20, 2.22, 4.20, 0xff2a2a);
+  camCamera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 40); camCamera.position.set(9.32, 2.15, 0.62); camCamera.lookAt(13.0, 0.9, 0.5);
+  maison.traverse((o) => { if (!porte && /\|Porte_d'entrée$/.test(o.name)) porte = o; });
+  if (porte) {   // pivot sur le gond (côté nord de la porte), pour l'ouvrir pendant le test du détecteur
+    const pivot = new THREE.Group(); pivot.position.set(9.03, 0, 0.47); scene.add(pivot); pivot.attach(porte); porte = pivot;
+  }
+}
+function appliquer(id) {   // met l'effet 3D en accord avec l'état de l'objet
+  if (!FX.tv) return;
+  if (/^lumiere_/.test(id)) {
+    const on = objets[id], f = FX[id]; f.lueur.visible = on; if (f.lum) f.lum.intensity = on ? 3 : 0; if (f.mat) f.mat.emissiveIntensity = on ? 2 : 0;
+  } else if (/^volet_/.test(id)) {
+    const de = animVolets[id] ? animVolets[id].r : FX[id].scale.y / (FX[id].userData.haut - FX[id].userData.bas);
+    animVolets[id] = { r: reduit ? objets[id] : de, vers: objets[id] };
+  } else if (id === "tv" || id === "ordinateur") FX[id].visible = objets[id];
+  else if (id === "camera") FX.cam_voyant.visible = objets.camera;
+}
+
+/* ── Tablette de l'enfant : chaque ordre passe par le réseau installé ─────── */
+const POSE = (x, y, z, cx, cy, cz) => ({ pos: [x, y, z], cible: [cx, cy, cz] });
+const VUES = {   // où regarder l'effet de chaque commande (repère three : x, hauteur, z = y du plan)
+  lumiere_chambre: POSE(-0.7, 1.45, 8.95, -2.9, 1.5, 6.6), lumiere_sde: POSE(-0.45, 1.5, 5.85, -3.2, 1.3, 4.5),
+  lumiere_hall: POSE(8.6, 1.5, 4.45, 6.8, 1.6, 1.0), volet_chambre: POSE(-0.6, 1.3, 7.8, -4.3, 1.3, 7.8),
+  volet_sejour: POSE(2.3, 1.4, 5.2, 2.3, 1.2, 9.8), tv: POSE(5.7, 1.3, 5.9, 5.7, 1.45, 9.6),
+  ordinateur: POSE(12.3, 1.3, 8.0, 12.3, 1.0, 6.6), detecteur_porte: POSE(6.9, 1.5, 2.9, 9.0, 1.5, 0.7),
+  detecteur_hall: POSE(8.6, 1.5, 1.4, 6.2, 2.0, 4.2),
+  ascenseur_level0: POSE(9.3, 1.4, 3.16, 13.0, 1.2, 3.16), ascenseur_level1: POSE(10.5, 2.62 + 1.4, 3.16, 13.0, 2.62 + 1.2, 3.16)
+};
+function montrer(cle) {
+  const v = VUES[cle]; if (!v || !$("tab-suivre").checked || scenarioEnCours) return;
+  mode = "effet"; orbit.enabled = false; visibilite();
+  cam.position.set(...v.pos); cam.lookAt(...v.cible);
+  $("visite-aide").textContent = "Vue posée sur l'appareil commandé. « À hauteur de fauteuil » ou une flèche du clavier pour reprendre le fauteuil.";
+}
+const posTablette = () => ({ niveau: fauteuil.niveau, x: fauteuil.x, y: fauteuil.y });
+const testes = new Set(), A_TESTER = ["ascenseur", "volet_chambre", "volet_sejour", "lumiere_chambre", "lumiere_sde", "lumiere_hall", "tv", "ordinateur", "camera", "detecteur_porte", "detecteur_hall"];
+function dire(texte, ok) {
+  const e = $("tab-ecran"); e.textContent = (ok === true ? "✔ " : ok === false ? "✖ " : "") + texte;
+  e.className = "tab-ecran" + (ok === false ? " ko" : ok === true ? " ok" : "");
+}
+function ordre(id, libelle, faire) {   // vrai si l'ordre est arrivé (et l'effet lancé)
+  const r = L.ordreTablette(P, window.LAMY_UI.etat(), SC, posTablette(), id);
+  if (!r.ok) {
+    dire(libelle + " : l'ordre ne passe pas. " + r.texte.charAt(0).toUpperCase() + r.texte.slice(1)
+      + (r.ou === "tablette" ? " Rapprochez le fauteuil d'une borne, ou revoyez la mission 1." : " Revoyez sa liaison (mission 2)."), false);
+    return false;
+  }
+  testes.add(id); faire(); majTablette(); return true;
+}
+function tuile(titre, pictogramme) {
+  const t = document.createElement("div"); t.className = "tuile"; t.setAttribute("role", "group"); t.setAttribute("aria-label", titre);
+  t.innerHTML = "<p class='tuile-t'><span class='picto' aria-hidden='true' data-nolecture>" + pictogramme + "</span> " + titre + "</p><p class='tuile-etat'></p><div class='tuile-b'></div>";
+  $("tab-tuiles").appendChild(t); return t;
+}
+function bouton(t, texte, f) { const b = document.createElement("button"); b.type = "button"; b.textContent = texte; b.onclick = f; t.querySelector(".tuile-b").appendChild(b); return b; }
+const T = {};
+function construireTablette() {   // la tablette n'apparaît qu'avec la 3D, où ses effets se voient
+  $("tablette").hidden = false; $("tab-tuiles").textContent = "";
+  T.ascenseur = tuile("Ascenseur", "⇅");
+  bouton(T.ascenseur, "Appeler l'ascenseur", () => ordre("ascenseur", "Appeler l'ascenseur", () => {
+    const n = fauteuil.niveau;
+    if (n === cabineNiveau && !cabineAnim) { dire("L'ascenseur est déjà " + NOM_NIVEAU[n] + " : la porte s'ouvre.", true); return; }
+    dire("Ordre reçu par la box domotique : l'ascenseur " + (H[n] < H[cabineNiveau] ? "descend" : "monte") + " vers vous.", true); appelerCabine(n); montrer("ascenseur_" + n);
+  }));
+  for (const [n, txt] of [["level1", "Monter à l'étage"], ["level0", "Descendre au rez-de-chaussée"]])
+    bouton(T.ascenseur, txt, () => {
+      if (!(dansCabine(fauteuil.x, fauteuil.y) && fauteuil.niveau === cabineNiveau && !cabineAnim)) { dire("Entrez d'abord dans la cabine : bouton « Ascenseur » de « Aller à », puis appelez-la si elle n'est pas là.", false); return; }
+      ordre("ascenseur", txt, () => {
+        if (n === cabineNiveau) { dire("Vous êtes déjà " + NOM_NIVEAU[n] + ".", true); return; }
+        dire("Ordre reçu : la cabine " + (n === "level1" ? "monte" : "descend") + " avec l'enfant.", true); if (mode !== "fauteuil") modeFauteuil(); appelerCabine(n);
+      });
+    });
+  T.volets = tuile("Volets roulants", "▤");
+  for (const [id, piece] of [["volet_chambre", "chambre"], ["volet_sejour", "séjour"]])
+    for (const [r, verbe] of [[0, "Ouvrir"], [1, "Fermer"]])
+      bouton(T.volets, verbe + " (" + piece + ")", () => {
+        const nom = piece === "chambre" ? "le volet de la chambre" : "le volet du séjour";
+        ordre(id, verbe + " " + nom, () => { objets[id] = r; appliquer(id); dire(nom.charAt(0).toUpperCase() + nom.slice(1) + (r ? " descend." : " remonte."), true); montrer(id); });
+      });
+  T.lumieres = tuile("Lumières", "✦");
+  for (const [id, nom, de] of [["lumiere_chambre", "Chambre", "de la chambre"], ["lumiere_sde", "Salle d'eau", "de la salle d'eau"], ["lumiere_hall", "Hall", "du hall"]]) {
+    const b = bouton(T.lumieres, nom, () => ordre(id, "Lumière " + de, () => {
+      objets[id] = !objets[id]; appliquer(id); dire("Lumière " + de + (objets[id] ? " allumée." : " éteinte."), true); montrer(id);
+    }));
+    b.dataset.objet = id;
+  }
+  T.tv = tuile("TV connectée du séjour", "▭");
+  bouton(T.tv, "Allumer / éteindre", () => ordre("tv", "TV", () => { objets.tv = !objets.tv; appliquer("tv"); dire(objets.tv ? "La TV s'allume : elle reçoit la vidéo par son câble." : "La TV s'éteint.", true); montrer("tv"); })).dataset.objet = "tv";
+  T.ordinateur = tuile("Ordinateur du bureau", "⌨");
+  bouton(T.ordinateur, "Allumer / éteindre à distance", () => ordre("ordinateur", "Ordinateur", () => {
+    objets.ordinateur = !objets.ordinateur; appliquer("ordinateur"); dire(objets.ordinateur ? "L'ordinateur démarre et se connecte à Internet." : "L'ordinateur s'éteint.", true); montrer("ordinateur");
+  })).dataset.objet = "ordinateur";
+  T.camera = tuile("Caméra d'entrée", "◉");
+  bouton(T.camera, "Activer / désactiver", () => ordre("camera", "Caméra", () => {
+    objets.camera = !objets.camera; appliquer("camera"); dire(objets.camera ? "Caméra activée : son image arrive sur la tablette." : "Caméra désactivée : plus d'image.", true);
+  })).dataset.objet = "camera";
+  const flux = document.createElement("canvas"); flux.width = 320; flux.height = 180; flux.className = "flux"; flux.id = "tab-flux";
+  flux.setAttribute("role", "img"); flux.setAttribute("aria-label", "Image de la caméra d'entrée : le porche devant la porte"); T.camera.appendChild(flux);
+  T.detecteurs = tuile("Détecteurs", "⚠");
+  bouton(T.detecteurs, "Tester : ouvrir la porte d'entrée", () => testerDetecteur("detecteur_porte", true));
+  bouton(T.detecteurs, "Tester : passer dans le hall", () => testerDetecteur("detecteur_hall", true));
+  majTablette();
+}
+let clignote = null;
+function testerDetecteur(id, manuel) {
+  const r = L.ordreTablette(P, window.LAMY_UI.etat(), SC, posTablette(), id);
+  const quoi = id === "detecteur_porte" ? "la porte d'entrée vient de s'ouvrir" : "mouvement dans le hall";
+  if (id === "detecteur_porte" && porte) porteAnim = { t: 0 };
+  if (!r.ok) { if (manuel) { dire("Aucune alerte reçue (" + quoi + ") : " + r.texte, false); montrer(id); } return; }
+  testes.add(id);
+  clignote = { voyant: id === "detecteur_porte" ? FX.det_porte : FX.det_hall, t: 0 };
+  let txt = "Alerte sur la tablette : " + quoi + ".";
+  if (id === "detecteur_porte" && objets.camera) txt += " La caméra montre l'entrée.";
+  if (id === "detecteur_porte" && !objets.camera) txt += " (Activez la caméra pour voir qui entre.)";
+  if (id === "detecteur_hall" && !objets.lumiere_hall && L.ordreTablette(P, window.LAMY_UI.etat(), SC, posTablette(), "lumiere_hall").ok) {
+    objets.lumiere_hall = true; appliquer("lumiere_hall"); txt += " La box domotique allume la lumière du hall.";
+  }
+  dire(txt, true); majTablette(); if (manuel) montrer(id);
+}
+let pieceAvant = null;
+function majTablette() {
+  if (!T.ascenseur) return;
+  const etat = window.LAMY_UI.etat(), pos = posTablette(), piece = L.pieceA(P, pos.niveau, pos.x, pos.y) || "passage";
+  let wifi = "pas de Wi-Fi";
+  if (etat.liaisons.tablette && etat.liaisons.tablette.type === "wifi") {
+    const w = L.cheminWifi(P, etat, SC, pos);
+    wifi = w.ok ? "Wi-Fi " + L.niveauSignal(w.signal) : w.panne.code === "hors-portee" ? "aucun signal Wi-Fi" : "Wi-Fi sans Internet";
+  } else wifi = "tablette non réglée en Wi-Fi";
+  $("tab-wifi").textContent = "L'enfant est ici : " + piece + (pos.niveau === "level1" ? " (étage)" : "") + " · " + wifi;
+  T.ascenseur.querySelector(".tuile-etat").textContent = cabineAnim ? (cabineAnim.arrivee > cabineAnim.depart ? "La cabine monte…" : "La cabine descend…") : "Cabine " + NOM_NIVEAU[cabineNiveau] + ".";
+  const v = (r) => (r >= 1 ? "fermé" : r <= 0 ? "ouvert" : "à moitié");
+  T.volets.querySelector(".tuile-etat").textContent = "Chambre : " + v(objets.volet_chambre) + " · séjour : " + v(objets.volet_sejour) + ".";
+  T.lumieres.querySelector(".tuile-etat").textContent = [["lumiere_chambre", "chambre"], ["lumiere_sde", "salle d'eau"], ["lumiere_hall", "hall"]].map(([id, n]) => n + " " + (objets[id] ? "allumée" : "éteinte")).join(" · ") + ".";
+  T.tv.querySelector(".tuile-etat").textContent = objets.tv ? "Allumée." : "Éteinte.";
+  T.ordinateur.querySelector(".tuile-etat").textContent = objets.ordinateur ? "En fonctionnement, connecté à Internet." : "Éteint.";
+  T.camera.querySelector(".tuile-etat").textContent = objets.camera ? "● Activée : image ci-dessous." : "Désactivée.";
+  $("tab-flux").hidden = !objets.camera;
+  document.querySelectorAll("#tab-tuiles button[data-objet]").forEach((b) => b.setAttribute("aria-pressed", String(!!objets[b.dataset.objet])));
+  $("tab-testes").textContent = "Objets testés avec succès : " + testes.size + " sur " + A_TESTER.length + ".";
+}
+function suivrePiece() {   // le détecteur de mouvement du hall voit passer le fauteuil
+  const piece = L.pieceA(P, fauteuil.niveau, fauteuil.x, fauteuil.y);
+  if (piece === pieceAvant) return;
+  const avant = pieceAvant; pieceAvant = piece; majTablette();
+  if (avant && piece === "Hall d'entrée" && !scenarioEnCours) testerDetecteur("detecteur_hall", false);
+}
+function imageCamera() {   // rendu de la caméra dans un coin du canevas, recopié sur la tablette, avant le rendu principal
+  const c = renderer.domElement, pr = renderer.getPixelRatio(), l = 320, h = 180;
+  const avant = { pl: mode !== "ensemble" };
+  maison.traverse((o) => { if (/^Plafonds[ _]/.test(o.name)) o.visible = true; });
+  renderer.setViewport(0, 0, l, h); renderer.setScissor(0, 0, l, h); renderer.setScissorTest(true);
+  renderer.render(scene, camCamera);
+  const g = $("tab-flux").getContext("2d"); g.drawImage(c, 0, c.height - h * pr, l * pr, h * pr, 0, 0, l, h);
+  g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, 0, l, 22); g.fillStyle = "#fff"; g.font = "600 13px Segoe UI, sans-serif";
+  g.fillText("CAMÉRA ENTRÉE   " + new Date().toLocaleTimeString("fr-FR"), 8, 15);
+  g.fillStyle = "#ff3b3b"; g.beginPath(); g.arc(l - 40, 11, 5, 0, 7); g.fill(); g.fillStyle = "#fff"; g.fillText("REC", l - 31, 15);
+  renderer.setScissorTest(false); const v = $("visite-vue"); renderer.setViewport(0, 0, v.clientWidth, v.clientHeight);
+  if (!avant.pl) visibilite();
 }
 
 /* ── Scénario de vie animé (ou en étapes avec prefers-reduced-motion) ──── */
@@ -240,14 +456,15 @@ async function jouer(v) {
   const ol = $("scenario-etapes"); ol.textContent = "";
   const dire = (t, cls) => { const li = document.createElement("li"); li.textContent = t; if (cls) li.className = cls; ol.appendChild(li); };
   if (mode !== "fauteuil") modeFauteuil();
-  cabineNiveau = "level0"; cabine.forEach((o) => (o.position.y = o.userData.y0 ?? (o.userData.y0 = o.position.y))); lumiereChambre.intensity = 3; voletChambre.scale.y = 1; voletChambre.position.y = 2.3;
+  placerCabine("level1");   // la cabine attend à l'étage : l'appel la fait descendre
+  objets.lumiere_chambre = true; objets.volet_chambre = 0; appliquer("lumiere_chambre"); appliquer("volet_chambre");
   const ETAPES = [
-    async () => { allerA("level0", -1.2, 7.0, Math.PI * 0.95); await attendre(600); },
+    async () => { allerA("level0", -1.2, 7.0, Math.PI * 0.95); appelerCabine("level0"); await attendre(600); },
     async () => { await rouler("level0", 0.8, 6.9, 0); await rouler("level0", 7.8, 4.6, -0.5); await rouler("level0", 10.4, 3.16, 0); },
     async () => { await rouler("level0", 12.8, 3.16, Math.PI); appelerCabine("level1"); await attendre(4300); },
     async () => { await rouler("level1", 10.6, 3.16, Math.PI); await attendre(500); },
-    async () => { allerA("level0", -0.9, 6.6, Math.PI * 0.85); for (let i = 0; i <= 20; i++) { voletChambre.scale.y = 1 + i * 6; voletChambre.position.y = 2.3 - i * 0.03; await attendre(60); } },
-    async () => { lumiereChambre.intensity = 0; await attendre(800); }];
+    async () => { allerA("level0", -0.9, 6.6, Math.PI * 0.85); objets.volet_chambre = 1; appliquer("volet_chambre"); await attendre(3200); },
+    async () => { objets.lumiere_chambre = false; appliquer("lumiere_chambre"); await attendre(800); }];
   for (let i = 0; i < v.etapes.length; i++) {
     const e = v.etapes[i];
     if (!e.ok) { dire(e.texte + " — arrêt", "ko"); dire("Pourquoi : " + v.arret.explication, "ko"); break; }
@@ -275,7 +492,7 @@ function surveiller(t) {
     $("visite-aide").textContent = "La 3D est lente sur ce poste : utilisez les boutons « Aller à », ou fermez la visite. Le scénario se lit aussi étape par étape.";
   }
 }
-let boucleEnCours = false;
+let boucleEnCours = false, suivreAttente = 0, fluxAttente = 0;
 function lancerBoucle() { if (boucleEnCours) return; boucleEnCours = true; window.LAMY3D.boucles = 1; horloge.getDelta(); fluidite.t0 = 0; requestAnimationFrame(boucle); }
 function boucle(t) {
   if (!actif) { boucleEnCours = false; window.LAMY3D.boucles = 0; return; }
@@ -292,10 +509,23 @@ function boucle(t) {
     const y = a.depart + (a.arrivee - a.depart) * (a.t < 0.5 ? 2 * a.t * a.t : 1 - Math.pow(-2 * a.t + 2, 2) / 2);
     cabine.forEach((o) => { if (o.userData.y0 === undefined) o.userData.y0 = o.position.y; o.position.y = o.userData.y0 + y; });
     if (a.avecEnfant) { fauteuil.niveau = a.niveau; cam.position.y = y + OEIL; }
-    if (a.t >= 1) { cabineNiveau = a.niveau; cabineAnim = null; const e = $("tablette")._ecran; if (e) e.textContent = "Ascenseur arrivé " + (a.niveau === "level0" ? "au rez-de-chaussée." : "à l'étage."); }
+    if (a.t >= 1) { cabineNiveau = a.niveau; cabineAnim = null; if (!scenarioEnCours) dire("Ascenseur arrivé " + NOM_NIVEAU[a.niveau] + " : la porte s'ouvre.", true); majTablette(); }
   }
+  for (const id in animVolets) {   // le tablier descend ou remonte à 0,4 de sa course par seconde
+    const v = animVolets[id], pas = 0.4 * dt;
+    v.r = Math.abs(v.vers - v.r) <= pas ? v.vers : v.r + Math.sign(v.vers - v.r) * pas;
+    poserVolet(id, v.r); if (v.r === v.vers) delete animVolets[id];
+  }
+  if (porteAnim) {   // la porte d'entrée s'ouvre, reste ouverte, puis se referme (6 s)
+    porteAnim.t += dt; const u = porteAnim.t;
+    porte.rotation.y = -1.25 * (reduit ? (u < 6 ? 1 : 0) : Math.min(1, u / 1.2, Math.max(0, (6 - u) / 1.2)));
+    if (u >= 6) { porte.rotation.y = 0; porteAnim = null; }
+  }
+  if (clignote) { clignote.t += dt; clignote.voyant.visible = clignote.t < 4 && (reduit || Math.floor(clignote.t * 4) % 2 === 0); if (clignote.t >= 4) clignote = null; }
+  suivreAttente = (suivreAttente || 0) + dt; if (suivreAttente > 0.3) { suivreAttente = 0; suivrePiece(); }
   if (mode === "fauteuil" && !(cabineAnim && cabineAnim.avecEnfant)) placerCamera();
   if (mode === "ensemble") orbit.update();
+  if (objets.camera && camCamera && (fluxAttente = (fluxAttente || 0) + dt) > 0.2) { fluxAttente = 0; imageCamera(); }
   renderer.render(scene, cam);
   requestAnimationFrame(boucle);
 }
@@ -310,6 +540,6 @@ if (webglDispo()) {
     actif = true; taille(); if (mode === "ensemble") modeEnsemble(); else visibilite(); lancerBoucle();
   });
   addEventListener("lamy:visite-fermee", () => { actif = false; touches = {}; });
-  addEventListener("lamy:etat", (ev) => majMateriel(ev.detail));
+  addEventListener("lamy:etat", (ev) => { majMateriel(ev.detail); majTablette(); });
   addEventListener("lamy:scenario", async (ev) => { if (!maison) { window.LAMY_UI.afficherScenario(ev.detail); return; } jouer(ev.detail); });
 }
