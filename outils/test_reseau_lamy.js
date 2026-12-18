@@ -398,6 +398,26 @@ test("compteur de la palette : L.compteMateriel donne posés / maximum pour les 
   assert.deepStrictEqual(L.compteMateriel(e, S, "prise"), { poses: 0, max: null });
 });
 
+/* ── Tablette : commandes des objets connectés depuis la visite 3D ─────── */
+test("tablette : installation de référence → chaque appareil reçoit l'ordre depuis la chambre et le palier", () => {
+  const { P, L, S } = ctx(), e = reference();
+  for (const pos of [{ niveau: "level0", x: -2.17, y: 7.71 }, { niveau: "level1", x: 11.0, y: 3.0 }])
+    for (const id of ["ascenseur", "volet_chambre", "volet_sejour", "lumiere_chambre", "lumiere_sde", "lumiere_hall", "tv", "camera", "detecteur_porte", "detecteur_hall", "ordinateur"])
+      assert.ok(L.ordreTablette(P, e, S, pos, id).ok, id + " depuis " + pos.niveau);
+});
+test("tablette : sans répéteur au RDC, l'ordre bloque côté tablette dans la chambre", () => {
+  const { P, L, S } = ctx(), e = reference();
+  e.materiel = e.materiel.filter((m) => m.id !== "rep_rdc"); e.cables = e.cables.filter((c) => c.de !== "rep_rdc");
+  const r = L.ordreTablette(P, e, S, { niveau: "level0", x: -2.17, y: 7.71 }, "lumiere_chambre");
+  assert.strictEqual(r.ou, "tablette"); assert.ok(/Chambre de l'enfant/.test(r.texte), r.texte);
+});
+test("tablette : TV non reliée → l'ordre bloque côté appareil et nomme la TV", () => {
+  const { P, L, S } = ctx(), e = reference();
+  delete e.liaisons.tv;
+  const r = L.ordreTablette(P, e, S, { niveau: "level0", x: 4.5, y: 6.9 }, "tv");
+  assert.strictEqual(r.ou, "appareil"); assert.ok(/^TV connectée/.test(r.texte), r.texte);
+});
+
 /* ── exécution ──────────────────────────────────────────────────────────── */
 let ok = 0, ko = 0;
 for (const [nom, f] of tests) {

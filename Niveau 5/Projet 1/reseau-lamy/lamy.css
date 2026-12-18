@@ -63,9 +63,31 @@ main { padding: 12px 18px 30px; }
 .visite-vue canvas { width: 100%; height: 100%; display: block; }
 .visite-vue .sans3d { padding: 20px; }
 .points { display: flex; flex-wrap: wrap; gap: 6px; }
-.tablette { background: #1f2630; color: #fff; border-radius: 14px; padding: 10px; display: grid; gap: 6px; }
-.tablette button { background: #2e3a48; color: #fff; border-color: #6e86a6; }
-.tablette .ecran { font-size: .95em; min-height: 2.6em; }
+/* Tablette de l'enfant : un appareil sombre sous la vue 3D, une tuile par objet connecté ; chaque état est écrit. */
+.visite-gauche { display: grid; gap: 12px; min-width: 0; }
+.tablette { background: #1f2630; color: #fff; border: 10px solid #0f141a; border-radius: 22px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.tablette-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; }
+.tablette h3 { margin: 0; font-size: 1.15rem; }
+.tablette .consigne { margin: 6px 0; color: #dfe7f3; }
+.tablette .bascule { display: block; margin: 4px 0 10px; color: #dfe7f3; }
+.tab-wifi { margin: 0; font-variant-numeric: tabular-nums; color: #ffe08a; }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tuile { background: #2a3442; border: 1px solid #4b5d75; border-radius: 12px; padding: 8px 10px; }
+.tuile-t { margin: 0; font-weight: 700; }
+.tuile .picto { display: inline-block; width: 1.4em; text-align: center; color: #ffd35a; }
+.tuile-etat { margin: 2px 0 6px; font-size: .92em; color: #dfe7f3; min-height: 1.4em; }
+.tuile-b { display: flex; flex-wrap: wrap; gap: 6px; }
+.tablette button { background: #34465c; color: #fff; border-color: #8aa4c6; }
+.tablette button[aria-pressed="true"] { background: #ffd35a; color: #1d232b; border-color: #ffd35a; }
+.tablette button[aria-pressed="true"]::after { content: " ✔" / ""; }   /* repère visuel ; aria-pressed le dit déjà aux lecteurs d'écran */
+.tuile .flux { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 8px; border: 2px solid #8aa4c6; background: #000; }
+.tab-ecran { margin: 10px 0 4px; padding: 8px 10px; border-radius: 8px; background: #0f141a; min-height: 2.6em; font-weight: 600; }
+.tab-ecran.ok { border-left: 5px solid #7fd39a; } .tab-ecran.ko { border-left: 5px solid #ff9b6a; }
+.tablette .petit { color: #c9d3e0; margin: 0; }
+.video-maison { margin-top: 6px; }
+.video-maison summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.video-maison video { display: block; width: 100%; max-width: 860px; height: auto; margin-top: 8px; border-radius: 8px; background: #000; }
+.situation p { margin: 0; }
 .etapes-scenario li { margin: 3px 0; }
 .etapes-scenario li.ok::marker { content: "✔ "; } .etapes-scenario li.ko::marker { content: "✖ "; }
 .bilan { background: #fff; padding: 16px; margin-top: 14px; }

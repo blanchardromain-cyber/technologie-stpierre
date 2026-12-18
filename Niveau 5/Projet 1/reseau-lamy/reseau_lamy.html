@@ -36,7 +36,18 @@
 </header>
 
 <main>
-  <p class="situation" data-consigne>L'un des enfants de la famille LAMY se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer et de vérifier le réseau de la maison.</p>
+  <div class="situation">
+    <p data-consigne>L'un des enfants de la famille LAMY se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer et de vérifier le réseau de la maison.</p>
+    <details class="video-maison" id="video-maison">
+      <summary>Regarder la vidéo de la maison (1 min 27, voix et musique)</summary>
+      <video id="video-lamy" controls preload="none" poster="video/visite-lamy.jpg" width="1280" height="720">
+        <source src="video/visite-lamy.mp4" type="video/mp4">
+        <track kind="subtitles" src="video/visite-lamy.vtt" srclang="fr" label="Français" default>
+        Votre navigateur ne lit pas la vidéo.
+      </video>
+      <p class="petit">Sous-titres affichés : bouton « CC » du lecteur pour les masquer. Musique : Tina Ambient, « Digital future » (CC BY 3.0, Jamendo).</p>
+    </details>
+  </div>
 
   <nav class="missions" role="tablist" aria-label="Missions">
     <button role="tab" id="t-m1" aria-controls="m1" aria-selected="true">1. Matériel</button>
@@ -91,7 +102,7 @@
 
       <div id="m4" role="tabpanel" aria-labelledby="t-m4" class="mission" hidden>
         <h2>Mission 4 — Tester l'installation</h2>
-        <p class="consigne" data-consigne>Lancez le test autant de fois que nécessaire. Chaque point « à revoir » montre où chercher ; demandez un indice si vous êtes bloqués.</p>
+        <p class="consigne" data-consigne>Lancez le test autant de fois que nécessaire. Chaque point « à revoir » montre où chercher ; demandez un indice si vous êtes bloqués. Puis ouvrez la visite 3D et testez chaque objet connecté depuis la tablette de l'enfant.</p>
         <p><button type="button" class="primaire" id="b-tester">Tester l'installation</button> <span id="essais" class="essais"></span></p>
         <div id="resultats" aria-live="polite"></div>
         <h3>Visite de la maison</h3>
@@ -107,7 +118,20 @@
       <button type="button" id="b-visite-fermer">Fermer la visite</button>
     </div>
     <div class="visite-corps">
-      <div id="visite-vue" class="visite-vue"></div>
+      <div class="visite-gauche">
+        <div id="visite-vue" class="visite-vue"></div>
+        <section class="tablette" id="tablette" aria-labelledby="tablette-t" hidden>
+          <div class="tablette-tete">
+            <h3 id="tablette-t">Tablette de l'enfant</h3>
+            <p id="tab-wifi" class="tab-wifi" aria-live="polite"></p>
+          </div>
+          <p class="consigne" data-consigne>Commandez la maison comme l'enfant, depuis sa tablette. Chaque ordre passe par le réseau que vous avez installé : regardez l'effet dans la maison, et lisez pourquoi un ordre ne passe pas.</p>
+          <label class="bascule"><input type="checkbox" id="tab-suivre" checked> Montrer l'effet en 3D (la vue se pose sur l'appareil)</label>
+          <div class="tuiles" id="tab-tuiles"></div>
+          <p class="tab-ecran" id="tab-ecran" role="status" aria-live="polite">Choisissez une commande.</p>
+          <p class="petit" id="tab-testes"></p>
+        </section>
+      </div>
       <aside class="visite-cote">
         <div role="group" aria-label="Mode de vue">
           <button type="button" id="v-ensemble">Vue d'ensemble</button>
@@ -115,8 +139,6 @@
         </div>
         <h3>Aller à</h3>
         <div id="v-points" class="points"></div>
-        <h3>Tablette</h3>
-        <div class="tablette" id="tablette" aria-label="Tablette du fauteuil"></div>
         <h3>Scénario de vie</h3>
         <p><button type="button" id="b-scenario">Jouer le scénario</button></p>
         <ol id="scenario-etapes" class="etapes-scenario" aria-live="polite"></ol>
@@ -129,7 +151,8 @@
   <footer class="credits">
     Maison : maison d'exemple de Sweet Home 3D, Emmanuel et Vincent Puybaret (CC BY), rénovée pour l'activité ·
     Ascenseur : Space Mushrooms et Scopia Visual Interfaces Systems (CC BY 3.0) ·
-    Fauteuil roulant : bgamage, Blend Swap (CC BY 3.0) · 3D : three.js (MIT)
+    Fauteuil roulant : bgamage, Blend Swap (CC BY 3.0) · 3D : three.js (MIT) ·
+    Vidéo : voix du professeur, musique Tina Ambient, « Digital future » (CC BY 3.0, Jamendo)
   </footer>
 </main>
 
@@ -137,6 +160,7 @@
   <form method="dialog" id="form-accueil">
     <h2 id="d-accueil-t">Bienvenue dans la maison LAMY</h2>
     <p data-consigne>Travaillez en binôme : le pilote manipule, le vérificateur relit et valide. Vous changerez de rôle à la mission 2.</p>
+    <p>Pour découvrir la maison, regardez d'abord la vidéo, en haut de la page.</p>
     <label>Classe <input id="a-classe" required autocomplete="off" placeholder="5A"></label>
     <label>Prénoms du binôme <input id="a-noms" required autocomplete="off" placeholder="Léa et Tom"></label>
     <fieldset>
@@ -177,7 +201,7 @@
 window.CONFORT_LECTURE = { hote: ".qui-zone", racine: "main", fonts: "../../../pp4g/fonts/",
   eleve: (function () { try { return (JSON.parse(localStorage.getItem("reseau-lamy:dernier") || "null") || {}).cle || ""; } catch (e) { return ""; } })() };
 window.LECTURE_IMMERSIVE = { racine: "main", hote: ".qui-zone", sectionsFermees: "", classeFermeture: "",
-  selecteurs: "h2, h3, .situation, .consigne p, .fiche p, .fiche legend, .resultat p, .etapes-scenario li, .lexique dd" };
+  selecteurs: "h2, h3, .situation > p, .consigne p, p.consigne, .tab-ecran, .fiche p, .fiche legend, .resultat p, .etapes-scenario li, .lexique dd" };
 </script>
 <script src="../../../assets/js/confort-lecture.js" defer></script>
 <script src="../../../assets/js/lecture-immersive.js" defer></script>
