@@ -112,37 +112,46 @@
   </div>
 
   <section id="visite" class="visite" hidden aria-label="Visite 3D de la maison">
+    <!-- Pensée pour un écran 1366 × 768 : barre d'outils sur une ligne, vue 3D et tablette côte à côte, tout visible sans défiler. -->
     <div class="visite-barre">
       <strong>Visite 3D</strong>
-      <span id="visite-aide" class="petit">Flèches ou Z Q S D pour rouler, glisser pour regarder.</span>
-      <button type="button" id="b-visite-fermer">Fermer la visite</button>
+      <div class="visite-outils" role="toolbar" aria-label="Commandes de la visite">
+        <span role="group" aria-label="Mode de vue">
+          <button type="button" id="v-ensemble">Vue d'ensemble</button>
+          <button type="button" id="v-fauteuil">Fauteuil</button>
+        </span>
+        <label>Aller à <select id="v-aller"></select></label>
+        <span id="v-pad" class="pad" role="group" aria-label="Rouler avec la souris"></span>
+        <label class="bascule"><input type="checkbox" id="v-sans-etage"> Masquer l'étage</label>
+        <button type="button" id="b-scenario">Jouer le scénario</button>
+      </div>
+      <span class="visite-fin">
+        <button type="button" id="b-plein-ecran" aria-pressed="false" hidden>Plein écran</button>
+        <button type="button" id="b-visite-fermer">Fermer</button>
+      </span>
     </div>
     <div class="visite-corps">
-      <div class="visite-gauche">
+      <div class="visite-cadre">
         <div id="visite-vue" class="visite-vue"></div>
+        <p id="visite-aide" class="visite-aide" aria-live="polite">Flèches ou Z Q S D pour rouler, glisser pour regarder.</p>
+      </div>
+      <div class="visite-droite">
         <section class="tablette" id="tablette" aria-labelledby="tablette-t" hidden>
           <div class="tablette-tete">
             <h3 id="tablette-t">Tablette de l'enfant</h3>
             <p id="tab-wifi" class="tab-wifi" aria-live="polite"></p>
           </div>
-          <p class="consigne" data-consigne>Commandez la maison comme l'enfant, depuis sa tablette. Chaque ordre passe par le réseau que vous avez installé : regardez l'effet dans la maison, et lisez pourquoi un ordre ne passe pas.</p>
-          <label class="bascule"><input type="checkbox" id="tab-suivre" checked> Montrer l'effet en 3D (la vue se pose sur l'appareil)</label>
+          <p class="tab-ecran" id="tab-ecran" role="status" aria-live="polite">Choisissez une commande : chaque ordre passe par le réseau que vous avez installé.</p>
+          <div class="tab-onglets" id="tab-onglets" role="tablist" aria-label="Objets commandés"></div>
           <div class="tuiles" id="tab-tuiles"></div>
-          <p class="tab-ecran" id="tab-ecran" role="status" aria-live="polite">Choisissez une commande.</p>
+          <label class="bascule"><input type="checkbox" id="tab-suivre" checked> Montrer l'effet en 3D (la vue se pose sur l'appareil)</label>
           <p class="petit" id="tab-testes"></p>
         </section>
-      </div>
-      <aside class="visite-cote">
-        <div role="group" aria-label="Mode de vue">
-          <button type="button" id="v-ensemble">Vue d'ensemble</button>
-          <button type="button" id="v-fauteuil">À hauteur de fauteuil</button>
+        <div class="scenario-zone">
+          <h3>Scénario de vie</h3>
+          <ol id="scenario-etapes" class="etapes-scenario" aria-live="polite"></ol>
         </div>
-        <h3>Aller à</h3>
-        <div id="v-points" class="points"></div>
-        <h3>Scénario de vie</h3>
-        <p><button type="button" id="b-scenario">Jouer le scénario</button></p>
-        <ol id="scenario-etapes" class="etapes-scenario" aria-live="polite"></ol>
-      </aside>
+      </div>
     </div>
   </section>
 

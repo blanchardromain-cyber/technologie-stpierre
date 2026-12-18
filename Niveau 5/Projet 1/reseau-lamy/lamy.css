@@ -57,21 +57,40 @@ main { padding: 12px 18px 30px; }
 .alerte { background: #fdf0e9; border-left: 4px solid var(--revoir); padding: 6px 10px; margin: 8px 0; font-weight: 600; }
 .indice { background: #fff9e6; border-left: 4px solid var(--focus); padding: 4px 8px; margin: 4px 0; }
 .visite { background: var(--carte); border-radius: 10px; padding: 10px 14px; margin-top: 14px; }
-.visite-barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
-.visite-corps { display: grid; grid-template-columns: 1fr 300px; gap: 12px; margin-top: 8px; }
-.visite-vue { aspect-ratio: 16/9; background: #cfd8e3; border-radius: 8px; position: relative; overflow: hidden; }
+/* Visite pensée pour 1366 × 768 (iframe d'environ 620 px de haut) : une barre d'outils, puis vue 3D et tablette
+   côte à côte à la hauteur de l'écran ; la tablette défile seule si besoin. Même disposition en plein écran. */
+.visite-barre { display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.visite-outils { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; flex: 1; }
+.visite-outils button, .visite-fin button, .visite-outils select { padding: 3px 10px; }
+.visite-outils label { display: inline-flex; gap: 6px; align-items: center; }
+.visite-outils [role=group] { display: inline-flex; gap: 4px; }
+.pad button { min-width: 2.3em; padding: 3px 6px; font-weight: 700; }
+.visite-fin { display: inline-flex; gap: 6px; }
+.visite-corps { display: grid; grid-template-columns: minmax(0, 62fr) minmax(340px, 38fr); gap: 10px; margin-top: 8px;
+  height: calc(100vh - 80px); min-height: 420px; }
+.visite-cadre { position: relative; min-width: 0; min-height: 0; }
+.visite-vue { height: 100%; background: #cfd8e3; border-radius: 8px; position: relative; overflow: hidden; }
+.visite-aide { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 3px 10px; border-radius: 6px;
+  background: rgba(20, 28, 38, .72); color: #fff; font-size: .88em; pointer-events: none; }
+.visite-droite { overflow: auto; min-height: 0; display: grid; gap: 10px; align-content: start; }
+.scenario-zone h3 { margin: 4px 0; font-size: 1rem; }
+.scenario-zone ol { margin: 0; padding-left: 1.4em; }
+#visite:fullscreen { margin: 0; border-radius: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+#visite:fullscreen .visite-corps { flex: 1; height: auto; min-height: 0; }
 .visite-vue canvas { width: 100%; height: 100%; display: block; }
 .visite-vue .sans3d { padding: 20px; }
 .points { display: flex; flex-wrap: wrap; gap: 6px; }
 /* Tablette de l'enfant : un appareil sombre sous la vue 3D, une tuile par objet connecté ; chaque état est écrit. */
-.visite-gauche { display: grid; gap: 12px; min-width: 0; }
-.tablette { background: #1f2630; color: #fff; border: 10px solid #0f141a; border-radius: 22px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.tablette { background: #1f2630; color: #fff; border: 8px solid #0f141a; border-radius: 18px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.tab-onglets { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.tab-onglets [role=tab] { padding: 3px 9px; }
+.tab-onglets [role=tab][aria-selected=true] { background: #ffd35a; color: #1d232b; border-color: #ffd35a; font-weight: 700; }
 .tablette-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; }
 .tablette h3 { margin: 0; font-size: 1.15rem; }
 .tablette .consigne { margin: 6px 0; color: #dfe7f3; }
 .tablette .bascule { display: block; margin: 4px 0 10px; color: #dfe7f3; }
 .tab-wifi { margin: 0; font-variant-numeric: tabular-nums; color: #ffe08a; }
-.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tuiles { display: grid; gap: 8px; }
 .tuile { background: #2a3442; border: 1px solid #4b5d75; border-radius: 12px; padding: 8px 10px; }
 .tuile-t { margin: 0; font-weight: 700; }
 .tuile .picto { display: inline-block; width: 1.4em; text-align: center; color: #ffd35a; }
@@ -81,7 +100,7 @@ main { padding: 12px 18px 30px; }
 .tablette button[aria-pressed="true"] { background: #ffd35a; color: #1d232b; border-color: #ffd35a; }
 .tablette button[aria-pressed="true"]::after { content: " ✔" / ""; }   /* repère visuel ; aria-pressed le dit déjà aux lecteurs d'écran */
 .tuile .flux { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 8px; border: 2px solid #8aa4c6; background: #000; }
-.tab-ecran { margin: 10px 0 4px; padding: 8px 10px; border-radius: 8px; background: #0f141a; min-height: 2.6em; font-weight: 600; }
+.tab-ecran { margin: 4px 0; padding: 8px 10px; border-radius: 8px; background: #0f141a; min-height: 2.6em; font-weight: 600; }
 .tab-ecran.ok { border-left: 5px solid #7fd39a; } .tab-ecran.ko { border-left: 5px solid #ff9b6a; }
 .tablette .petit { color: #c9d3e0; margin: 0; }
 .video-maison { margin-top: 6px; }
@@ -98,7 +117,7 @@ dialog label { display: block; margin: 6px 0; }
 dialog fieldset { border: 1px solid #ddd; border-radius: 8px; }
 .lexique dt { font-weight: 700; margin-top: 6px; }
 .lexique dd { margin: 0 0 4px; }
-@media (max-width: 1000px) { .espace, .visite-corps { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .espace, .visite-corps { grid-template-columns: 1fr; } .visite-corps { height: auto; } .visite-vue { height: 56vw; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print {
   body { background: #fff; font-size: 11pt; }
