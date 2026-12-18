@@ -128,6 +128,17 @@ dialog fieldset { border: 1px solid #ddd; border-radius: 8px; }
   .bilan table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
   .bilan td, .bilan th { border: 1px solid #999; padding: 2px 4px; }
   .bilan .page { break-inside: avoid; }
+  /* Le tableau des liaisons (13 lignes) peut se couper entre deux pages, ligne par ligne, avec son en-tête répété :
+     interdit de coupure, il partait entier en page 2 et laissait la page 1 presque blanche. */
+  .bilan-actions { display: none !important; }
+  .bilan h2 { margin: 0 0 4px; font-size: 15pt; }
+  .bilan h3 { margin: 10px 0 4px; break-after: avoid; }
+  .bilan p { margin: 2px 0 6px; }
+  .bilan figure { margin: 0; }
+  .bilan figcaption { font-size: 9.5pt; text-align: center; }
+  .bilan thead { display: table-header-group; }
+  .bilan tr { break-inside: avoid; }
+  .bilan table.page td:nth-child(2) { white-space: nowrap; }   /* « ✔ validé » sur une ligne */
 }
 .bilan table { border-collapse: collapse; width: 100%; }
 .bilan td, .bilan th { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; }
