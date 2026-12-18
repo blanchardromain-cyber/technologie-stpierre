@@ -4492,7 +4492,7 @@ body.est-prof .prof-only{display:block}
           </button>
         </div>
         <div class="sgr" id="stats"></div>
-        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-18d</span></div>
+        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-18e</span></div>
         <div class="fbar">
           <button type="button" class="btnr" onclick="goPage('pg-eclairage5e-suivi')" title="Suivi de classe de la capsule P3 5e (éclairage)">&#x1F4CA; Suivi &eacute;clairage 5e</button>
           <select class="fsel" id="fcap" onchange="renderSubs()">
@@ -12049,7 +12049,11 @@ var P11E2 = (function () {
       var rep = f["i1c_" + m] || "";
       ligne("I1c", "Élimination : " + ((L.materiaux && L.materiaux[m]) || m), rep, K.i1c[m], rep === K.i1c[m] ? 1 : 0, 1);
     });
-    ligne("I1d", "Procédé pour la série", f.i1d || "", K.i1d, (f.i1d || "") === K.i1d ? 1 : 0, 1);
+    /* I1d : neutralisée pour 4A-4F le 18/12/2026 (point reporté à la main dans le classeur). Nouvelle version de la capsule :
+       fiche des procédés et seuil de série ; l'injection (vue en cours, grande série) vaut la moitié (clé i1d_partiel). */
+    var proc = f.i1d || "", partP = (K.i1d_partiel || {})[proc] || 0;
+    ligne("I1d", "Procédé pour la série", proc, K.i1d, proc === K.i1d ? 1 : partP, 1,
+          partP ? "La forme convient, mais 300 coques, c’est une petite série : ce procédé n’est rentable qu’en grande série." : "");
     var nArg = (K.i1e || []).filter(function (mots) { return cite(f.i1e, mots); }).length;
     ligne("I1e", "Justification du choix", f.i1e || "", K.i1e_attendu || "", nArg >= 2 ? 1 : nArg === 1 ? 0.5 : 0, 1,
           f.i1e ? "Proposition par mots-clés (" + nArg + " argument" + (nArg > 1 ? "s" : "") + " reconnu" + (nArg > 1 ? "s" : "") + ") : à confirmer." : "");
