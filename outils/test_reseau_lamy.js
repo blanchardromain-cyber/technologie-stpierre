@@ -78,6 +78,7 @@ test("maison 3D : sanitaires PMR présents, objets pris dans l'ascenseur retiré
   const noms = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString("utf8")).nodes.map((n) => n.name || "");
   for (const n of ["WC suspendu PMR", "Barre d'appui coudée PMR", "Barre de relevage PMR", "Lavabo suspendu PMR", "Douche de plain-pied PMR"]) assert.ok(noms.includes("Meubles Rez-de-chaussée|" + n), n + " absent");
   for (const n of ["Rez-de-chaussée|WC.002", "Rez-de-chaussée|Suspension.003", "Étage|Table carrée.005"]) assert.ok(!noms.includes("Meubles " + n), n + " encore là");
+  for (const n of ["Couette et oreillers", "Barre d'appui de lit PMR", "Bureau adapté au fauteuil", "Penderie basse", "Casiers bas", "Tapis ras"]) assert.ok(noms.some((m) => m.endsWith("|" + n)), "manque : " + n);
   assert.ok(fs.readFileSync(path.join(DOSSIER, "lamy_3d.js"), "utf8").includes("e.total || " + glb.length), "taille du glb à mettre à jour dans lamy_3d.js");
 });
 test("signal : la box seule (bureau) ne couvre pas la chambre de l'enfant ni la chambre de l'étage", () => {
@@ -480,6 +481,21 @@ test("chaîne : la coupure est au bon maillon", () => {
   e = reference(); e.materiel = e.materiel.filter((m) => m.type !== "switch"); assert.strictEqual(entre(e, "tv"), "prise>switch");
   e = reference(); e.materiel = e.materiel.filter((m) => m.type !== "repeteur"); assert.strictEqual(entre(e, "lumiere_chambre"), "lumiere_chambre>borne");
   e = reference(); e.cables = e.cables.filter((c) => c.de !== "rep_rdc" && c.vers !== "rep_rdc"); assert.strictEqual(entre(e, "lumiere_chambre"), "repeteur>prise");
+});
+test("chambre meublée : le fauteuil entre, tourne, longe le lit et passe sous le bureau", () => {
+  const { P, L } = ctx(), js = require("fs").readFileSync(path.join(DOSSIER, "lamy_3d.js"), "utf8");
+  const M = JSON.parse(/const MEUBLES = \{ level0: (\[.*?\]\]),/.exec(js)[1]);
+  const ecart = (x, y) => Math.min(...M.map(([x0, x1, y0, y1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1))));
+  for (const [x0, x1, y0, y1] of M) assert.strictEqual(L.pieceA(P, "level0", (x0 + x1) / 2, (y0 + y1) / 2), "Chambre de l'enfant");
+  let tourne = false;   // aire de rotation de 1,50 m de diamètre, sans meuble ni mur
+  for (let x = -4; x < 0; x += 0.05) for (let y = 6.3; y < 9.2; y += 0.05)
+    if (ecart(x, y) >= 0.75 && x > -4.2 + 0.75 && x < -0.14 - 0.75 && y > 6.21 + 0.75 && y < 9.21 - 0.75) tourne = true;
+  assert.ok(tourne, "plus de place pour faire demi-tour");
+  const chemin = (nom, pts) => pts.slice(1).forEach(([x, y], i) => { const [a, b] = pts[i]; for (let t = 0; t <= 1; t += 0.05) assert.ok(ecart(a + (x - a) * t, b + (y - b) * t) >= 0.45, nom); });
+  chemin("de la porte du séjour à la salle d'eau", [[-0.14, 7], [-1.05, 7], [-1.05, 6.2]]);
+  chemin("de la porte au bord du lit (passage de 90 cm)", [[-0.14, 7], [-2.6, 7.3], [-3.2, 7.5]]);
+  chemin("jusqu'aux casiers", [[-1.05, 7], [-1.05, 8.4]]);
+  assert.ok(ecart(-3.48, 7.47) >= 0.3, "les genoux ne passent plus sous le bureau");
 });
 test("avancement et prochaine étape : de la maison vide au test", () => {
   const { P, L, S } = ctx(); let e = L.nouvelEtat(S);

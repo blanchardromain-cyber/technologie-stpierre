@@ -51,8 +51,11 @@ function distSeg(x, y, a, b) {
   const t = l2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0;
   return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
 }
+/* Meubles de la chambre de l'enfant (x0, x1, y0, y1) : le fauteuil les contourne. Du bureau, seul le fond arrête le fauteuil :
+   le plateau n'a pas de caisson, les genoux passent dessous. Restent libres 1,50 m pour tourner et 1,30 m le long du lit. */
+const MEUBLES = { level0: [[-4.10, -2.02, 8.13, 9.21], [-1.86, -0.46, 8.87, 9.21], [-3.42, -2.26, 6.21, 6.64], [-4.20, -3.80, 6.92, 8.02]], level1: [] };
 function libre(niveau, x, y) {
-  return !MURS[niveau].some((m) => (!m.palier || cabineNiveau !== niveau || cabineAnim) && distSeg(x, y, m.a, m.b) < m.ep / 2 + RAYON);
+  return !MEUBLES[niveau].some(([x0, x1, y0, y1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)) < RAYON) && !MURS[niveau].some((m) => (!m.palier || cabineNiveau !== niveau || cabineAnim) && distSeg(x, y, m.a, m.b) < m.ep / 2 + RAYON);
 }
 function dansCabine(x, y) { return x > GAINE.x0 && x < GAINE.x1 && y > GAINE.y0 && y < GAINE.y1; }
 
@@ -132,8 +135,8 @@ async function initialiser() {
       });
       appliquerLumiereCuite(maison);
       scene.add(maison); poserSol(); preparerObjets(); preparerChaise(); placerCabine(cabineNiveau); taille(); attente.remove(); ok();
-    }, (e) => {   // progression réelle : le fichier pèse 1,1 Mo
-      const part = Math.min(1, e.loaded / (e.total || 1125356)); attente.querySelector("span").style.width = Math.round(part * 100) + "%";
+    }, (e) => {   // progression réelle : le fichier pèse 1,3 Mo
+      const part = Math.min(1, e.loaded / (e.total || 1262624)); attente.querySelector("span").style.width = Math.round(part * 100) + "%";
     }, (e) => { vue.innerHTML = "<p class='sans3d'>La maison 3D n'a pas pu être chargée (connexion ?). Rechargez la page pour réessayer ; le reste du simulateur fonctionne.</p>"; ko(e); });
   });
   return charge;

@@ -277,6 +277,10 @@ envoyer, vider le stockage local, relire depuis le classeur, afficher.
   depuis le `.sh3d` remurerait les « Porte ouverte » (un film de mur de 1 à 2 cm reste derrière elles) et demanderait de recuire la lumière.
   Leur centre tombe à 33 cm du mur : l'extracteur les ramène sur le mur, sinon le plan et les collisions les ignorent. Cinq plans de la vidéo
   (hall, salle d'eau, ascenseur, palier, bureau) ont été rendus de nouveau ; le son d'origine est recopié tel quel.
+  Chambre de l'enfant meublée le 28 décembre 2026 : modèles `chambre/*.obj` dans le `.sh3d`, matériaux `ch_*` et mur de couleur `mur_chambre` dans le glb.
+  Règle : 1,50 m libres pour tourner, 90 cm le long du lit, bureau sans caisson, rangements entre 40 cm et 1,30 m. `MEUBLES` (`lamy_3d.js`) liste ce que
+  le fauteuil contourne : déplacer un meuble impose de le corriger là aussi (testé), et de recuire la lumière de la pièce. Aucun ordinateur ni
+  objet connecté dans le décor : il ne serait relié à rien dans l'exercice.
   Dans la visite, attendre `cabineArrivee()`, jamais un délai fixe : sur un poste lent la cabine n'est pas encore arrivée.
 - **Une capsule qui réunit plusieurs pages** (P11 exercices 1 et 2 partagent une même
   config dys) : `hote` et `racine` peuvent lister plusieurs sélecteurs, et les deux modules
