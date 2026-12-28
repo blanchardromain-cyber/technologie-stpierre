@@ -63,7 +63,8 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px;
 .espace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(360px, 1fr); gap: 12px; }
 .plan-zone, .panneau { background: var(--carte); border-radius: var(--rayon); min-height: 0; min-width: 0; }
 .plan-zone { display: flex; flex-direction: column; padding: 8px 10px; gap: 7px; }
-.panneau { overflow: auto; padding: 14px 18px 20px; scrollbar-gutter: stable; }
+/* « relative » : sans lui, les textes « .sr » (absolus) échappaient au défilement du panneau et allongeaient la page entière. */
+.panneau { position: relative; overflow: auto; padding: 14px 18px 20px; scrollbar-gutter: stable; }
 
 /* ── Plan ── */
 .plan-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -247,7 +248,7 @@ body[data-vue=visite] .route, body[data-vue=visite] .espace, body[data-vue=bilan
 .pad { position: absolute; right: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 52px); gap: 5px; }
 .pad button { width: 52px; height: 48px; padding: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .93); touch-action: none; user-select: none; }
 .pad button:nth-child(1) { grid-area: 1 / 2; } .pad button:nth-child(2) { grid-area: 2 / 1; } .pad button:nth-child(3) { grid-area: 2 / 2; } .pad button:nth-child(4) { grid-area: 2 / 3; }
-.visite-droite { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 9px; }
+.visite-droite { position: relative; overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 9px; }
 .volets-droite { flex: none; background: var(--carte); }
 .volets-droite button { flex: 1; }
 #visite:fullscreen { padding: 10px 14px 12px; }
@@ -291,7 +292,7 @@ body[data-vue=visite] .route, body[data-vue=visite] .espace, body[data-vue=bilan
 .resultat .etapes-scenario li { padding: 4px 6px; }
 
 /* ── Bilan ── */
-.bilan { flex: 1; min-height: 0; overflow: auto; background: var(--carte); border-radius: var(--rayon); padding: 18px 24px; }
+.bilan { position: relative; flex: 1; min-height: 0; overflow: auto; background: var(--carte); border-radius: var(--rayon); padding: 18px 24px; }
 .bilan > * { max-width: 1100px; margin-inline: auto; }
 .bilan h2 { font-size: 1.35rem; } .bilan h3 { margin-top: 20px; margin-bottom: 8px; }
 .bilan-actions { display: flex; gap: 8px; margin-bottom: 12px !important; }
