@@ -318,6 +318,27 @@ dialog form[method=dialog] > button:only-child { margin-top: 16px; }
 .cartes-choix.trois label { align-items: flex-start; font-size: .92rem; }
 .accueil-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px !important; }
 #d-projet { width: min(760px, calc(100% - 32px)); }
+#d-accueil { width: min(800px, calc(100% - 32px)); }
+.accueil-haut { display: grid; grid-template-columns: 230px 1fr; gap: 18px; align-items: start; }
+html.etroit .accueil-haut { grid-template-columns: 1fr; }
+.lire-video { padding: 5px 5px 8px; text-align: left; font-weight: 400; line-height: 1.3; }
+.lire-video > span { display: block; }
+.lire-video b { display: block; }
+.lire-video .vignette { position: relative; margin-bottom: 6px; }
+.lire-video img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.lire-video svg { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; }
+.lire-video circle { fill: var(--accent-f); stroke: #fff; stroke-width: 1.5; }
+.lire-video path { fill: #fff; }
+.deux-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Fenêtre basse : l'accueil défile, mais « Commencer » reste sous les yeux. */
+@media (max-height: 580px) {   /* iframe du site sur un écran de 768 px de haut : 500 px */
+  #d-accueil { width: min(920px, calc(100% - 32px)); max-height: calc(100% - 12px); padding-top: 12px; }
+  #d-accueil h2 { margin-bottom: 6px; }
+  .accueil-haut { grid-template-columns: 178px 1fr; }
+  #d-accueil .champs { margin: 8px 0 2px; }
+  #d-accueil fieldset { margin-top: 6px; }
+}
+#d-accueil .accueil-actions { position: sticky; bottom: -22px; margin: 6px -26px -22px !important; padding: 10px 26px 18px; background: var(--carte); }
 .video-maison video { display: block; width: 100%; height: auto; border-radius: 8px; background: #000; }
 .credits { margin-top: 12px; font-size: .88rem; color: var(--doux); }
 .lexique dt { font-weight: 700; margin-top: 12px; }

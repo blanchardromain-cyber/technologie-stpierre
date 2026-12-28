@@ -890,7 +890,13 @@
     });
     $("aide-niveau").addEventListener("change", function () { etat.aide = $("aide-niveau").value; sauver(); ui.zones = zonesGuidees(ui.outil); toutMettreAJour(); if (ui.appareil) choisirAppareil(ui.appareil, true); });
     $("b-lexique").addEventListener("click", function () { $("d-lexique").showModal(); $("d-lexique").scrollTop = 0; });
-    ["b-projet", "b-voir-video"].forEach(function (b) { $(b).addEventListener("click", function () { $("d-projet").showModal(); $("d-projet").scrollTop = 0; }); });
+    /* La vidéo porte la voix du professeur : un seul clic suffit pour l'entendre. Si le navigateur refuse de la lancer, ses commandes restent là. */
+    function ouvrirProjet() { $("d-projet").showModal(); $("d-projet").scrollTop = 0; }
+    $("b-projet").addEventListener("click", ouvrirProjet);
+    ["b-voir-video", "b-revoir-video"].forEach(function (b) { $(b).addEventListener("click", function () {
+      var v = $("video-lamy"); ouvrirProjet(); v.focus(); if (v.ended) v.currentTime = 0;
+      var lecture = v.play(); if (lecture) lecture.catch(function () {});
+    }); });
     $("d-projet").addEventListener("close", function () { $("video-lamy").pause(); });
     var ap = $("b-app-plein");
     if (document.fullscreenEnabled) {

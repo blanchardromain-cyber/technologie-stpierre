@@ -269,6 +269,8 @@ envoyer, vider le stockage local, relire depuis le classeur, afficher.
   `html.etroit` : pas de `@media (max-width)`, qui ne voit ni le zoom ni l'espacement du confort de lecture. Pictogrammes :
   `lamy_icones.js` (les emoji 🛗 et 🪟 n'existent pas sous Windows 10). Les `text` du plan gardent `letter-spacing: 0` : en unités
   du plan, 1 px vaut un mètre. `placer()` écarte les pictogrammes des appareils, `placeEtiquette()` place les noms du matériel.
+  `video/visite-lamy.mp4` porte la voix du professeur et ses sous-titres incrustés : elle reste à un clic de l'accueil et de la mission 4,
+  avec le son, et le fichier `.vtt` n'est pas activé par défaut (il s'écrirait par-dessus).
   Dans la visite, attendre `cabineArrivee()`, jamais un délai fixe : sur un poste lent la cabine n'est pas encore arrivée.
 - **Une capsule qui réunit plusieurs pages** (P11 exercices 1 et 2 partagent une même
   config dys) : `hote` et `racine` peuvent lister plusieurs sélecteurs, et les deux modules

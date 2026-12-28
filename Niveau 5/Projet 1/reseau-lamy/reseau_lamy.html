@@ -26,7 +26,7 @@
         <option value="accompagne">Accompagné</option>
       </select>
     </label>
-    <button type="button" id="b-projet" title="La situation, la vidéo de la maison et les crédits">Projet</button>
+    <button type="button" id="b-projet" title="La vidéo commentée de la maison, la situation et les crédits">Vidéo et projet</button>
     <button type="button" id="b-lexique">Lexique</button>
     <button type="button" id="b-enregistrer" title="Enregistrer la progression dans un fichier">Enregistrer</button>
     <button type="button" id="b-reprendre" title="Reprendre depuis un fichier">Reprendre</button>
@@ -119,7 +119,7 @@
         <div class="carte-visite">
           <img src="video/visite-lamy.jpg" alt="" width="1280" height="720" loading="lazy">
           <div><p>Roulez dans la maison et commandez l'ascenseur, les volets et les lumières depuis la tablette de l'enfant.</p>
-          <button type="button" id="b-visite">Ouvrir la visite 3D</button></div>
+          <p class="deux-actions"><button type="button" class="primaire" id="b-visite">Ouvrir la visite 3D</button> <button type="button" id="b-revoir-video">Écouter la vidéo commentée</button></p></div>
         </div>
       </div>
     </section>
@@ -182,18 +182,18 @@
   <section id="bilan" class="bilan" hidden></section>
 
   <dialog id="d-projet" aria-labelledby="d-projet-t">
-    <h2 id="d-projet-t">Le projet</h2>
-    <div class="situation">
-      <p data-consigne>L'un des enfants de la famille LAMY se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer et de vérifier le réseau de la maison.</p>
-    </div>
-    <h3>La maison en vidéo (1 min 27, voix et musique)</h3>
+    <h2 id="d-projet-t">La maison LAMY en vidéo (1 min 27)</h2>
     <div class="video-maison" id="video-maison">
       <video id="video-lamy" controls preload="none" poster="video/visite-lamy.jpg" width="1280" height="720">
         <source src="video/visite-lamy.mp4" type="video/mp4">
-        <track kind="subtitles" src="video/visite-lamy.vtt" srclang="fr" label="Français" default>
+        <track kind="subtitles" src="video/visite-lamy.vtt" srclang="fr" label="Français">
         Votre navigateur ne lit pas la vidéo.
       </video>
-      <p class="petit">Sous-titres affichés : bouton « CC » du lecteur pour les masquer.</p>
+      <p class="petit">Les sous-titres sont dans l'image. Pas de son ? Vérifiez le volume du poste ou branchez un casque.</p>
+    </div>
+    <h3>Le projet</h3>
+    <div class="situation">
+      <p data-consigne>L'un des enfants de la famille LAMY se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer et de vérifier le réseau de la maison.</p>
     </div>
     <details class="credits"><summary>Crédits</summary>
       <p>Maison : maison d'exemple de Sweet Home 3D, Emmanuel et Vincent Puybaret (CC BY), rénovée pour l'activité ·
@@ -207,8 +207,16 @@
   <dialog id="d-accueil" aria-labelledby="d-accueil-t">
     <form method="dialog" id="form-accueil">
       <h2 id="d-accueil-t">Bienvenue dans la maison LAMY</h2>
+      <div class="accueil-haut">
+      <button type="button" class="lire-video" id="b-voir-video">
+        <span class="vignette"><img src="video/visite-lamy.jpg" alt="" width="1280" height="720"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M9.5 7.5l7 4.5-7 4.5z"/></svg></span>
+        <span><b>Écoutez la visite de la maison</b>Vidéo commentée et sous-titrée, 1 min 27</span>
+      </button>
+      <div>
       <p data-consigne>L'un des enfants se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer le réseau de la maison.</p>
       <p data-consigne>Travaillez en binôme : le pilote manipule, le vérificateur relit et valide. Vous changerez de rôle à la mission 2.</p>
+      </div>
+      </div>
       <div class="champs">
         <label>Classe <input id="a-classe" required autocomplete="off" placeholder="5A"></label>
         <label>Prénoms du binôme <input id="a-noms" required autocomplete="off" placeholder="Léa et Tom"></label>
@@ -220,7 +228,7 @@
         <label><input type="radio" name="a-aide" value="guide"><span><b>Guidé</b>Le plan montre où poser</span></label>
         <label><input type="radio" name="a-aide" value="accompagne"><span><b>Accompagné</b>Pas à pas, un appareil à la fois</span></label>
       </fieldset>
-      <p class="accueil-actions"><button class="primaire grand" value="ok">Commencer</button> <button type="button" id="b-voir-video">Voir d'abord la vidéo de la maison (1 min 27)</button></p>
+      <p class="accueil-actions"><button class="primaire grand" value="ok">Commencer</button></p>
     </form>
   </dialog>
 
@@ -254,7 +262,7 @@
 window.CONFORT_LECTURE = { hote: ".qui-zone", racine: "main", fonts: "../../../pp4g/fonts/",
   eleve: (function () { try { return (JSON.parse(localStorage.getItem("reseau-lamy:dernier") || "null") || {}).cle || ""; } catch (e) { return ""; } })() };
 window.LECTURE_IMMERSIVE = { racine: "main", hote: ".qui-zone", sectionsFermees: "", classeFermeture: "",
-  selecteurs: "h2, h3, .situation > p, .consigne p, p.consigne, #form-accueil > p[data-consigne], .cartes-choix label, .tab-ecran, .fiche p, .fiche legend, .resultat p, .resultat li, .etapes-scenario li, .lexique dt, .lexique dd" };
+  selecteurs: "h2, h3, .situation > p, .consigne p, p.consigne, #form-accueil p[data-consigne], .cartes-choix label, .tab-ecran, .fiche p, .fiche legend, .resultat p, .resultat li, .etapes-scenario li, .lexique dt, .lexique dd" };
 </script>
 <script src="../../../assets/js/confort-lecture.js" defer></script>
 <script src="../../../assets/js/lecture-immersive.js" defer></script>
