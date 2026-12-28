@@ -4492,7 +4492,7 @@ body.est-prof .prof-only{display:block}
           </button>
         </div>
         <div class="sgr" id="stats"></div>
-        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-18f</span></div>
+        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-28a</span></div>
         <div class="fbar">
           <button type="button" class="btnr" onclick="goPage('pg-eclairage5e-suivi')" title="Suivi de classe de la capsule P3 5e (éclairage)">&#x1F4CA; Suivi &eacute;clairage 5e</button>
           <select class="fsel" id="fcap" onchange="renderSubs()">
@@ -5962,13 +5962,14 @@ body.est-prof .prof-only{display:block}
       <div class="phdr">
         <button class="btnbk" onclick="goPage('pg-dash')">&#x2190; Retour</button>
         <h2 style="font-size:17px;font-weight:700">Projet 1 &mdash; Le r&eacute;seau de la maison LAMY</h2>
+        <p style="font-size:13px;color:var(--td);margin:0;line-height:1.5">En <strong>bin&ocirc;me</strong>. Rien n'est envoy&eacute; : pensez &agrave; <strong>&laquo;&nbsp;Enregistrer&nbsp;&raquo;</strong> avant de partir.</p>
       </div>
-      <p style="font-size:13px;color:var(--td);max-width:900px;margin:0 0 12px;line-height:1.6">
-        En <strong>bin&ocirc;me</strong> : posez le mat&eacute;riel r&eacute;seau, reliez chaque appareil, s&eacute;curisez le r&eacute;seau, puis testez l'installation et visitez la maison en 3D. Rien n'est envoy&eacute; : pensez &agrave; <strong>&laquo;&nbsp;Enregistrer&nbsp;&raquo;</strong> votre progression avant de partir.
-      </p>
+      <!-- Le simulateur sort de la colonne de 1100 px : sur un écran de 1366, le plan y gagne un quart de largeur. -->
+      <div style="margin:-10px min(0px, calc(50% - 50vw + 24px)) 0">
       <iframe id="reseau-lamy-frame" data-src="Niveau%205/Projet%201/reseau-lamy/reseau_lamy.html" title="Projet 1 — Le réseau de la maison LAMY (5e)" allow="fullscreen" allowfullscreen
-        style="width:100%;height:calc(100vh - 165px);min-height:620px;border:1px solid var(--gb);border-radius:12px;background:#f4f1ea"
+        style="display:block;width:100%;height:calc(100vh - 156px);min-height:500px;border:1px solid var(--gb);border-radius:12px;background:#e7ecf3"
         loading="lazy"></iframe>
+      </div>
     </div>
 
     <!-- REMÉDIATION HUB -->

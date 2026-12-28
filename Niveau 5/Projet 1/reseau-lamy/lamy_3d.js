@@ -17,13 +17,14 @@ function webglDispo() { try { const c = document.createElement("canvas"); return
 let renderer, scene, cam, orbit, maison, cabine = [], materielGroupe, horloge = new THREE.Clock();
 let mode = "ensemble", actif = false, charge = null;   // mode : ensemble, fauteuil ou effet (vue posée sur l'appareil commandé)
 const fauteuil = { niveau: "level0", x: -1.0, y: 6.9, cap: Math.PI };   // cap : direction du regard dans le plan
-let cabineNiveau = "level1", cabineAnim = null, touches = {}, glisse = null, scenarioEnCours = false;   // la cabine attend à l'étage
+let cabineNiveau = "level1", cabineAnim = null, touches = {}, appui = {}, elan = { v: 0, r: 0 }, glisse = null, scenarioEnCours = false, arretScenario = false;   // la cabine attend à l'étage
 
 /* Meubles de la maison d'origine qui, depuis la rénovation, traversent la gaine de l'ascenseur ou flottent entre
    deux niveaux (relevé du 18/12/2026 : boîtes englobantes contre les murs du plan). Masqués à l'affichage.
    Noms sans espace, point ni « _ » : GLTFLoader remplace les espaces par « _ » et retire les points. */
 const INTRUS = ["MeublesRez-de-chaussée|Suspension003", "MeublesRez-de-chaussée|Appliquemurale002",
   "MeublesÉtage|Tablecarrée005", "MeublesÉtage|Lampedebureau003"];
+const aide = (t) => { $("visite-aide").textContent = t; };
 const nomCourt = (n) => n.replace(/[ _.]/g, "");
 
 /* ── Collisions : murs du niveau, ouverts aux portes d'au moins 0,80 m ─── */
@@ -68,8 +69,24 @@ function etiquette(texte) {
   g.fillStyle = "rgba(255,255,255,.92)"; g.fillRect(0, 0, w, 54); g.strokeStyle = "#1d232b"; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, 51);
   g.fillStyle = "#1d232b"; g.font = "600 34px Segoe UI, sans-serif"; g.textBaseline = "middle"; g.fillText(texte, 14, 28);
   // taille fixe à l'écran (lisible de loin comme de près)
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, sizeAttenuation: false }));
-  s.scale.set(w / 54 * 0.032, 0.032, 1); s.renderOrder = 10; return s;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, sizeAttenuation: false, toneMapped: false, transparent: true }));
+  s.userData.rapport = w / 54; s.renderOrder = 10; return s;
+}
+/* Étiquettes : 24 pixels de haut quelle que soit la taille de la vue. En vue d'ensemble, celles qui se chevauchent sont
+   décalées vers le haut ; dans la maison, seules celles de la pièce où l'on se trouve sont affichées (elles se voyaient à travers les murs). */
+const etiquettes = [];
+function rangerEtiquettes() {
+  const v = $("visite-vue"), lv = v.clientWidth, hv = v.clientHeight, HAUT = 24; if (!hv) return;
+  const montrees = $("v-etiquettes").checked, sansEtage = $("v-sans-etage").checked, ech = HAUT * Math.tan(cam.fov * Math.PI / 360) / (hv / 2);
+  const ici = mode === "ensemble" ? null : pieceCamera(), niv = cam.position.y > 2.62 ? "level1" : "level0", p = new THREE.Vector3(), places = [];
+  etiquettes.map((e) => { p.copy(e.position).project(cam); return { e, x: (p.x + 1) / 2 * lv, y: (1 - p.y) / 2 * hv, z: p.z }; })
+    .sort((a, b) => b.y - a.y).forEach(({ e, x, y, z }) => {
+      const d = e.userData; e.visible = montrees && z < 1 && (mode === "ensemble" ? !(sansEtage && d.niveau === "level1") : d.niveau === niv && d.piece === ici); if (!e.visible) return;
+      const l = d.rapport * HAUT; let k = 0;
+      while (k < 6 && places.some((q) => Math.abs(q.x - x) < (q.l + l) / 2 + 3 && Math.abs(q.y - (y - k * (HAUT + 2))) < HAUT + 1)) k++;
+      places.push({ x, y: y - k * (HAUT + 2), l }); e.scale.set(ech * d.rapport, ech, 1); e.center.set(0.5, 0.5 - k * (HAUT + 2) / HAUT);
+    });
 }
 function majMateriel(etat) {
   if (!materielGroupe) return;
@@ -77,7 +94,7 @@ function majMateriel(etat) {
     if (o.geometry) o.geometry.dispose();
     if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
   });
-  materielGroupe.clear();
+  materielGroupe.clear(); etiquettes.length = 0;
   const COUL = { box: 0xffd35a, switch: 0x8fb8ff, prise: 0xffffff, repeteur: 0x7fd39a };
   const NOM = { box: "Box Internet", switch: "Commutateur", prise: "Prise RJ45", repeteur: "Répéteur Wi-Fi" };
   for (const m of etat.materiel) {
@@ -87,26 +104,28 @@ function majMateriel(etat) {
     const z = t === "prise" ? 0.3 : t === "repeteur" ? 1.1 : 0.78;
     o.position.set(m.x, h + z, m.y); o.castShadow = true; materielGroupe.add(o);
     const e = etiquette(NOM[t]); e.position.set(m.x, h + z + 0.3, m.y); materielGroupe.add(e);
+    e.userData.niveau = m.niveau; e.userData.piece = L.pieceA(P, m.niveau, m.x, m.y); etiquettes.push(e);
   }
 }
 async function initialiser() {
   if (charge) return charge;
   charge = new Promise((ok, ko) => {
-    const vue = $("visite-vue"); vue.textContent = "";
+    const vue = $("visite-vue"); vue.innerHTML = "<div class='sans3d'><p>Chargement de la maison…</p><div class='barre'><span style='width:0'></span></div></div>";
+    const attente = vue.firstChild;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
     catch (e) { vue.innerHTML = "<p class='sans3d'>La visite 3D ne peut pas s'afficher sur ce poste ; le reste du simulateur fonctionne. Le scénario se lit étape par étape ci-contre.</p>"; charge = null; ko(e); return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     vue.appendChild(renderer.domElement); renderer.domElement.tabIndex = 0;
     renderer.domElement.setAttribute("aria-label", "Vue 3D de la maison : flèches ou Z Q S D pour rouler, glisser pour regarder");
-    scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfd8e3);
+    scene = new THREE.Scene(); scene.background = ciel(); scene.fog = new THREE.Fog(0xdfeaf2, 48, 100);
     cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 200);
     scene.add(new THREE.HemisphereLight(0xeef4ff, 0x8a7a66, 1.3));
     const soleil = new THREE.DirectionalLight(0xfff1dd, 2.2); soleil.position.set(-12, 18, 10); soleil.castShadow = true;
     soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.03;
     Object.assign(soleil.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); soleil.target.position.set(5, 0, 6.5); scene.add(soleil, soleil.target);
     materielGroupe = new THREE.Group(); scene.add(materielGroupe);
-    orbit = new OrbitControls(cam, renderer.domElement); orbit.target.set(5, 0, 6.5); orbit.enableDamping = !reduit;
+    orbit = new OrbitControls(cam, renderer.domElement); orbit.target.set(5, 0, 6.5); orbit.enableDamping = !reduit; orbit.minDistance = 5; orbit.maxDistance = 42; orbit.maxPolarAngle = 1.45;
     preparerMurs(); brancherCommandes();
     const draco = new DRACOLoader().setDecoderPath("https://unpkg.com/three@0.170.0/examples/jsm/libs/draco/gltf/");
     new GLTFLoader().setDRACOLoader(draco).load("3d/maison_lamy.glb", (g) => {
@@ -115,13 +134,64 @@ async function initialiser() {
         if (o.isMesh) { o.castShadow = o.receiveShadow = true; }
         if (/^Ascenseur\|/.test(o.name)) cabine.push(o);
         if (INTRUS.includes(nomCourt(o.name))) o.userData.intrus = true;
+        if (/^Fauteuil\|/.test(o.name)) chaise = o;
         const app = /^Appareils\|APP_(.+)$/.exec(o.name); if (app) APP[app[1]] = o;
       });
       appliquerLumiereCuite(maison);
-      scene.add(maison); preparerObjets(); placerCabine(cabineNiveau); taille(); ok();
-    }, undefined, (e) => { vue.innerHTML = "<p class='sans3d'>La maison 3D n'a pas pu être chargée (connexion ?). Le reste du simulateur fonctionne.</p>"; ko(e); });
+      scene.add(maison); poserSol(); preparerObjets(); preparerChaise(); placerCabine(cabineNiveau); taille(); attente.remove(); ok();
+    }, (e) => {   // progression réelle : le fichier pèse 1,2 Mo
+      const part = Math.min(1, e.loaded / (e.total || 1211272)); attente.querySelector("span").style.width = Math.round(part * 100) + "%";
+    }, (e) => { vue.innerHTML = "<p class='sans3d'>La maison 3D n'a pas pu être chargée (connexion ?). Rechargez la page pour réessayer ; le reste du simulateur fonctionne.</p>"; ko(e); });
   });
   return charge;
+}
+/* Ciel en dégradé et terrain autour de la maison : sans eux, elle flottait dans un gris uni, visible aussi par les fenêtres. */
+function ciel() {
+  return texture(4, 256, (g, l, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, "#86b4dd"); d.addColorStop(0.55, "#dfeaf2"); d.addColorStop(1, "#dfeaf2"); g.fillStyle = d; g.fillRect(0, 0, l, h); });
+}
+function poserSol() {
+  const bas = Math.min(0, new THREE.Box3().setFromObject(maison).min.y);
+  const m = new THREE.Mesh(new THREE.CircleGeometry(110, 48), new THREE.MeshLambertMaterial({ color: 0xa3b391 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(5, bas - 0.03, 6.5); m.receiveShadow = true; scene.add(m);
+}
+/* Le fauteuil suit l'enfant : on le voit rouler en vue d'ensemble, et il disparaît quand la caméra est à la place de l'enfant
+   (il restait garé devant le lit, dossier en plein milieu de la première image). */
+let chaise = null, chaiseGroupe = null;
+function preparerChaise() {
+  if (!chaise) return;
+  const c = new THREE.Box3().setFromObject(chaise).getCenter(new THREE.Vector3());
+  chaiseGroupe = new THREE.Group(); chaiseGroupe.position.set(c.x, 0, c.z); scene.add(chaiseGroupe);
+  [chaise, APP.tablette].forEach((o) => o && chaiseGroupe.attach(o));
+}
+function placerChaise() {
+  if (!chaiseGroupe) return;
+  chaiseGroupe.visible = mode !== "fauteuil" && !(fauteuil.niveau === "level1" && mode === "ensemble" && $("v-sans-etage").checked);
+  chaiseGroupe.position.set(fauteuil.x, hauteurEnfant(), fauteuil.y); chaiseGroupe.rotation.y = Math.PI - fauteuil.cap;   // le modèle regarde vers -x
+}
+function hauteurEnfant() { return cabineAnim && cabineAnim.avecEnfant && cabineAnim.y !== undefined ? cabineAnim.y : H[fauteuil.niveau]; }
+
+/* Petit plan : où est l'enfant, dans quelle direction il regarde ; un clic l'y emmène. */
+const mini = { niveau: null, fleche: null, perime: true };
+function majMini() {
+  const svg = $("mini-plan"), ui = window.LAMY_UI;
+  if (mini.perime || mini.niveau !== fauteuil.niveau) {
+    mini.niveau = fauteuil.niveau; mini.perime = false; ui.petitPlan(svg, mini.niveau);
+    mini.fleche = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    for (const [k, v] of Object.entries({ d: "M1.15,0 L-.7,.75 L-.35,0 L-.7,-.75 Z", fill: "#d9480f", stroke: "#fff", "stroke-width": 0.2, "stroke-linejoin": "round" })) mini.fleche.setAttribute(k, v);
+    svg.appendChild(mini.fleche);
+  }
+  mini.fleche.setAttribute("transform", `translate(${fauteuil.x.toFixed(2)},${fauteuil.y.toFixed(2)}) rotate(${(fauteuil.cap * 180 / Math.PI).toFixed(0)})`);
+  const t = (fauteuil.niveau === "level1" ? "Étage : " : "") + (L.pieceA(P, fauteuil.niveau, fauteuil.x, fauteuil.y) || "passage");
+  if ($("mini-t").textContent !== t) $("mini-t").textContent = t;
+}
+function brancherMini() {
+  $("mini").hidden = false;
+  $("mini-plan").addEventListener("click", (e) => {
+    if (scenarioEnCours) return;
+    const q = window.LAMY_UI.versPlan($("mini-plan"), e);
+    if (!L.pieceA(P, fauteuil.niveau, q.x, q.y) || !libre(fauteuil.niveau, q.x, q.y)) { aide("Le fauteuil ne passe pas ici : cliquez au milieu d'une pièce."); return; }
+    allerA(fauteuil.niveau, q.x, q.y, fauteuil.cap);
+  });
 }
 /* Lumière précalculée dans Blender (cuire_lumiere.py) : murs, sols et plafonds portent « lightmap » (fichier JPEG,
    2e jeu d'UV). Leur éclairage vient de la carte (soleil, ciel, rebonds, ombres douces), pas des lampes temps réel :
@@ -144,6 +214,8 @@ function appliquerLumiereCuite(racine) {
   });
 }
 function visibilite() {
+  $("v-ensemble").setAttribute("aria-pressed", String(mode === "ensemble")); $("v-fauteuil").setAttribute("aria-pressed", String(mode === "fauteuil"));
+  $("v-pad").hidden = mode === "ensemble"; $("v-sans-etage").disabled = mode !== "ensemble"; if (!maison) return;
   maison.traverse((o) => {
     if (!o.name) return;
     if (o.userData.intrus || /^Toit\|/.test(o.name)) o.visible = false;
@@ -157,17 +229,19 @@ function taille() { const v = $("visite-vue"), w = v.clientWidth, h = v.clientHe
 
 /* ── Modes et déplacements ─────────────────────────────────────────────── */
 function modeEnsemble() {
-  mode = "ensemble"; orbit.enabled = true; cam.position.set(-6, 17, 22); orbit.target.set(5, 0, 6.5); orbit.update(); visibilite();
-  $("visite-aide").textContent = "Glissez pour tourner, molette pour zoomer. Passez en « Fauteuil » pour rouler dans la maison.";
+  mode = "ensemble"; orbit.enabled = true; 
+  const k = 0.76 * Math.max(1, 1.45 / cam.aspect);   // la maison remplit la vue, quelle que soit sa forme
+  orbit.target.set(6.3, 0.6, 7.4); cam.position.set(6.3 - 9 * k, 0.6 + 18 * k, 7.4 + 16 * k); orbit.update(); visibilite();
+  aide("Glissez pour tourner, molette pour zoomer. « Fauteuil » pour rouler dans la maison.");
 }
 function modeFauteuil() {
   mode = "fauteuil"; orbit.enabled = false; visibilite(); placerCamera();
-  $("visite-aide").textContent = "Flèches ou Z Q S D pour rouler, glisser pour regarder. La liste « Aller à » et les flèches de la barre déplacent sans clavier.";
-  renderer.domElement.focus();
+  aide("Flèches ou Z Q S D pour rouler, glisser pour regarder.");
 }
 function placerCamera() {
-  cam.position.set(fauteuil.x, H[fauteuil.niveau] + OEIL, fauteuil.y);
-  cam.lookAt(fauteuil.x + Math.cos(fauteuil.cap), H[fauteuil.niveau] + OEIL - 0.05, fauteuil.y + Math.sin(fauteuil.cap));
+  const y = hauteurEnfant() + OEIL;
+  cam.position.set(fauteuil.x, y, fauteuil.y);
+  cam.lookAt(fauteuil.x + Math.cos(fauteuil.cap), y - 0.05, fauteuil.y + Math.sin(fauteuil.cap));
 }
 function avancer(d) {
   const nx = fauteuil.x + Math.cos(fauteuil.cap) * d, ny = fauteuil.y + Math.sin(fauteuil.cap) * d;
@@ -180,18 +254,19 @@ const POINTS = [
   ["Séjour", "level0", 7.6, 8.6, Math.PI * 1.1], ["Entrée", "level0", 7.8, 1.0, Math.PI * 0.45],
   ["Bureau", "level0", 11.8, 8.5, 1.94], ["Ascenseur", "level0", 10.4, 3.16, 0], ["Palier de l'étage", "level1", 10.6, 3.16, 0]];
 function allerA(niveau, x, y, cap) {
-  Object.assign(fauteuil, { niveau, x, y, cap });
+  Object.assign(fauteuil, { niveau, x, y, cap }); if (cabineAnim && !dansCabine(x, y)) cabineAnim.avecEnfant = false;   // il n'est plus dedans
   if (niveau !== cabineNiveau && dansCabine(x, y)) appelerCabine(niveau, true);
   if (mode !== "fauteuil") modeFauteuil(); else placerCamera();
 }
 function brancherCommandes() {
   const c = renderer.domElement;
-  c.addEventListener("keydown", (e) => { const k = e.key.toLowerCase(); if (["arrowup", "arrowdown", "arrowleft", "arrowright", "z", "s", "q", "d"].includes(k)) { if (mode === "effet") modeFauteuil(); touches[k] = true; e.preventDefault(); } });
-  c.addEventListener("keyup", (e) => { touches[e.key.toLowerCase()] = false; });
-  c.addEventListener("blur", () => { touches = {}; });
-  c.addEventListener("pointerdown", (e) => { if (mode === "effet") modeFauteuil(); if (mode === "fauteuil") { glisse = e.clientX; c.setPointerCapture(e.pointerId); } });
+  // le clavier roule où que soit le focus dans la visite (il fallait recliquer dans la vue après chaque commande de la tablette)
+  document.addEventListener("keydown", (e) => { if (!actif || scenarioEnCours || e.ctrlKey || e.altKey || e.metaKey || e.target.closest("select, input:not([type=checkbox]), [role=tab], dialog")) return; const k = e.key.toLowerCase(); if (["arrowup", "arrowdown", "arrowleft", "arrowright", "z", "s", "q", "d"].includes(k)) { if (mode !== "fauteuil") modeFauteuil(); touches[k] = true; e.preventDefault(); } });
+  document.addEventListener("keyup", (e) => { touches[e.key.toLowerCase()] = false; });
+  addEventListener("blur", () => { touches = {}; appui = {}; });
+  c.addEventListener("pointerdown", (e) => { if (scenarioEnCours) return; if (mode === "effet") modeFauteuil(); if (mode === "fauteuil") { glisse = e.clientX; c.setPointerCapture(e.pointerId); } });
   c.addEventListener("pointermove", (e) => { if (glisse != null) { fauteuil.cap += (e.clientX - glisse) * 0.005; glisse = e.clientX; } });
-  c.addEventListener("pointerup", () => { glisse = null; });
+  c.addEventListener("pointerup", () => { glisse = null; }); c.addEventListener("pointercancel", () => { glisse = null; });
   addEventListener("resize", () => actif && taille());
   new ResizeObserver(() => actif && taille()).observe($("visite-vue"));   // colonnes, plein écran : la vue suit sa boîte
   $("v-ensemble").onclick = modeEnsemble; $("v-fauteuil").onclick = modeFauteuil;
@@ -199,12 +274,21 @@ function brancherCommandes() {
   sel.appendChild(new Option("Choisir une pièce…", ""));
   POINTS.forEach(([nom], i) => sel.appendChild(new Option(nom, String(i))));
   sel.onchange = () => { if (sel.value === "") return; const [, n, x, y, cap] = POINTS[+sel.value]; allerA(n, x, y, cap); sel.value = ""; };
-  $("v-sans-etage").onchange = visibilite;
-  // pavé de déplacement à la souris (sans clavier) : flèches courtes, nom complet pour les lecteurs d'écran
+  $("v-sans-etage").onchange = visibilite; brancherMini();
+  // pavé de déplacement (souris, doigt) : on garde le bouton appuyé pour rouler ; un appui bref ou la touche Entrée fait un pas
   const pad = $("v-pad"); pad.textContent = "";
-  [["↶", "Tourner à gauche", () => (fauteuil.cap -= 0.35)], ["↑", "Avancer", () => avancer(0.5)], ["↓", "Reculer", () => avancer(-0.5)], ["↷", "Tourner à droite", () => (fauteuil.cap += 0.35)]]
-    .forEach(([t, nom, f]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.title = nom; b.setAttribute("aria-label", nom);
-      b.onclick = () => { if (mode !== "fauteuil") modeFauteuil(); f(); placerCamera(); }; pad.appendChild(b); });
+  [["M12 19V6M6 11l6-6 6 6", "Avancer", "avant", () => avancer(0.5)], ["M9 14L4 9l5-5M4 9h9a6 6 0 0 1 6 6v5", "Tourner à gauche", "gauche", () => (fauteuil.cap -= 0.35)],
+    ["M12 5v13M6 13l6 6 6-6", "Reculer", "arriere", () => avancer(-0.5)], ["M15 14l5-5-5-5M20 9h-9a6 6 0 0 0-6 6v5", "Tourner à droite", "droite", () => (fauteuil.cap += 0.35)]]
+    .forEach(([d, nom, sens, pas]) => {
+      const b = document.createElement("button"); b.type = "button"; b.title = nom; b.setAttribute("aria-label", nom); let debut = 0;
+      b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+      const unPas = () => { if (mode !== "fauteuil") modeFauteuil(); pas(); placerCamera(); };
+      const lacher = () => { if (!debut) return; const bref = performance.now() - debut < 220; debut = 0; appui[sens] = false; if (bref) unPas(); };
+      b.onpointerdown = (e) => { if (scenarioEnCours || e.button) return; if (mode !== "fauteuil") modeFauteuil(); debut = performance.now(); appui[sens] = true; b.setPointerCapture(e.pointerId); };
+      b.onpointerup = b.onpointercancel = lacher; b.oncontextmenu = (e) => e.preventDefault();
+      b.onclick = (e) => { if (e.detail === 0 && !scenarioEnCours) unPas(); };   // clavier
+      pad.appendChild(b);
+    });
   // plein écran de la visite (vue + tablette) : vidéoprojecteur, grand écran
   const pe = $("b-plein-ecran");
   if (document.fullscreenEnabled) {
@@ -212,7 +296,7 @@ function brancherCommandes() {
     pe.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $("visite").requestFullscreen()).catch(() => {});
     document.addEventListener("fullscreenchange", () => {
       const plein = document.fullscreenElement === $("visite");
-      pe.setAttribute("aria-pressed", String(plein)); pe.textContent = plein ? "Quitter le plein écran" : "Plein écran";
+      pe.setAttribute("aria-pressed", String(plein)); pe.textContent = plein ? "Quitter" : "Plein écran";
     });
   }
   construireTablette();
@@ -358,7 +442,7 @@ function montrer(cle) {
   const v = VUES[cle]; if (!v || !$("tab-suivre").checked || scenarioEnCours) return;
   mode = "effet"; orbit.enabled = false; visibilite();
   cam.position.set(...v.pos); cam.lookAt(...v.cible);
-  $("visite-aide").textContent = "Vue posée sur l'appareil commandé. « Fauteuil » ou une flèche du clavier pour reprendre le fauteuil.";
+  aide("Vue posée sur l'appareil commandé. « Fauteuil » ou une flèche pour revenir à l'enfant.");
 }
 const posTablette = () => ({ niveau: fauteuil.niveau, x: fauteuil.x, y: fauteuil.y });
 const testes = new Set(), A_TESTER = ["ascenseur", "volet_chambre", "volet_sejour", "lumiere_chambre", "lumiere_sde", "lumiere_hall", "tv", "ordinateur", "camera", "detecteur_porte", "detecteur_hall"];
@@ -378,64 +462,72 @@ function ordre(id, libelle, faire) {   // vrai si l'ordre est arrivé (et l'effe
 }
 function tuile(titre, pictogramme, onglet) {
   const t = document.createElement("div"); t.className = "tuile"; t.setAttribute("role", "group"); t.setAttribute("aria-label", titre);
-  t.innerHTML = "<p class='tuile-t'><span class='picto' aria-hidden='true' data-nolecture>" + pictogramme + "</span> " + titre + "</p><p class='tuile-etat'></p><div class='tuile-b'></div>";
+  t.innerHTML = "<p class='tuile-t'>" + window.LAMY_UI.icone(pictogramme, 24) + titre + "</p><p class='tuile-etat'></p><div class='tuile-b'></div>";
   t.dataset.onglet = onglet; $("tab-tuiles").appendChild(t); return t;
 }
 function bouton(t, texte, f) { const b = document.createElement("button"); b.type = "button"; b.textContent = texte; b.onclick = f; t.querySelector(".tuile-b").appendChild(b); return b; }
 const T = {};
 function construireTablette() {   // la tablette n'apparaît qu'avec la 3D, où ses effets se voient
-  $("tablette").hidden = false; $("tab-tuiles").textContent = ""; construireOnglets();
-  T.ascenseur = tuile("Ascenseur", "⇅", "ascenseur");
+  $("tab-tuiles").textContent = ""; construireOnglets();
+  T.ascenseur = tuile("Ascenseur", "ascenseur", "ascenseur");
   bouton(T.ascenseur, "Appeler l'ascenseur", () => ordre("ascenseur", "Appeler l'ascenseur", () => {
     const n = fauteuil.niveau;
     if (n === cabineNiveau && !cabineAnim) { dire("L'ascenseur est déjà " + NOM_NIVEAU[n] + " : la porte s'ouvre.", true); return; }
     dire("Ordre reçu par la box domotique : l'ascenseur " + (H[n] < H[cabineNiveau] ? "descend" : "monte") + " vers vous.", true); appelerCabine(n); montrer("ascenseur_" + n);
   }));
+  T.cabine = bouton(T.ascenseur, "Entrer dans la cabine", async () => {   // sans ce bouton, il fallait viser la porte au clavier
+    const n = fauteuil.niveau; if (scenarioEnCours) return;
+    if (cabineAnim) { dire("Attendez que la cabine soit arrêtée.", false); return; }
+    if (dansCabine(fauteuil.x, fauteuil.y)) { arretScenario = false; if (mode !== "fauteuil") modeFauteuil(); await rouler(n, 10.6, 3.16, Math.PI); dire("L'enfant est sorti de la cabine.", true); majTablette(); return; }
+    if (n !== cabineNiveau) { dire("La cabine est " + NOM_NIVEAU[cabineNiveau] + " : appelez d'abord l'ascenseur.", false); return; }
+    arretScenario = false; allerA(n, 10.4, 3.16, 0); await rouler(n, 12.8, 3.16, 0); await rouler(n, 12.8, 3.16, Math.PI); dire("L'enfant est dans la cabine. Choisissez l'étage.", true); majTablette();
+  });
   for (const [n, txt] of [["level1", "Monter à l'étage"], ["level0", "Descendre au rez-de-chaussée"]])
     bouton(T.ascenseur, txt, () => {
-      if (!(dansCabine(fauteuil.x, fauteuil.y) && fauteuil.niveau === cabineNiveau && !cabineAnim)) { dire("Entrez d'abord dans la cabine : « Aller à » puis « Ascenseur », puis appelez-la si elle n'est pas là.", false); return; }
+      if (!(dansCabine(fauteuil.x, fauteuil.y) && fauteuil.niveau === cabineNiveau && !cabineAnim)) { dire(cabineAnim ? "La cabine est déjà en mouvement." : "L'enfant n'est pas dans la cabine : appelez l'ascenseur, puis « Entrer dans la cabine ».", false); return; }
       ordre("ascenseur", txt, () => {
         if (n === cabineNiveau) { dire("Vous êtes déjà " + NOM_NIVEAU[n] + ".", true); return; }
         dire("Ordre reçu : la cabine " + (n === "level1" ? "monte" : "descend") + " avec l'enfant.", true); if (mode !== "fauteuil") modeFauteuil(); appelerCabine(n);
       });
     });
-  T.volets = tuile("Volets roulants", "▤", "volets");
+  T.volets = tuile("Volets roulants", "volets", "volets");
   for (const [id, piece] of [["volet_chambre", "chambre"], ["volet_sejour", "séjour"]])
     for (const [r, verbe] of [[0, "Ouvrir"], [1, "Fermer"]])
       bouton(T.volets, verbe + " (" + piece + ")", () => {
         const nom = piece === "chambre" ? "le volet de la chambre" : "le volet du séjour";
         ordre(id, verbe + " " + nom, () => { objets[id] = r; appliquer(id); dire(nom.charAt(0).toUpperCase() + nom.slice(1) + (r ? " descend." : " remonte."), true); montrer(id); });
       });
-  T.lumieres = tuile("Lumières", "✦", "lumieres");
+  T.lumieres = tuile("Lumières", "lumieres", "lumieres");
   for (const [id, nom, de] of [["lumiere_chambre", "Chambre", "de la chambre"], ["lumiere_sde", "Salle d'eau", "de la salle d'eau"], ["lumiere_hall", "Hall", "du hall"]]) {
     const b = bouton(T.lumieres, nom, () => ordre(id, "Lumière " + de, () => {
       objets[id] = !objets[id]; appliquer(id); dire("Lumière " + de + (objets[id] ? " allumée." : " éteinte."), true); montrer(id);
     }));
     b.dataset.objet = id;
   }
-  T.tv = tuile("TV connectée du séjour", "▭", "multimedia");
+  T.tv = tuile("TV connectée du séjour", "tv", "multimedia");
   bouton(T.tv, "Allumer / éteindre", () => ordre("tv", "TV", () => { objets.tv = !objets.tv; appliquer("tv"); dire(objets.tv ? "La TV s'allume : elle reçoit la vidéo par son câble." : "La TV s'éteint.", true); montrer("tv"); })).dataset.objet = "tv";
-  T.ordinateur = tuile("Ordinateur du bureau", "⌨", "multimedia");
+  T.ordinateur = tuile("Ordinateur du bureau", "ordinateur", "multimedia");
   bouton(T.ordinateur, "Allumer / éteindre à distance", () => ordre("ordinateur", "Ordinateur", () => {
     objets.ordinateur = !objets.ordinateur; appliquer("ordinateur"); dire(objets.ordinateur ? "L'ordinateur démarre et se connecte à Internet." : "L'ordinateur s'éteint.", true); montrer("ordinateur");
   })).dataset.objet = "ordinateur";
-  T.camera = tuile("Caméra d'entrée", "◉", "securite");
+  T.camera = tuile("Caméra d'entrée", "camera", "securite");
   bouton(T.camera, "Activer / désactiver", () => ordre("camera", "Caméra", () => {
     objets.camera = !objets.camera; appliquer("camera"); dire(objets.camera ? "Caméra activée : son image arrive sur la tablette." : "Caméra désactivée : plus d'image.", true);
   })).dataset.objet = "camera";
-  const flux = document.createElement("canvas"); flux.width = 320; flux.height = 180; flux.className = "flux"; flux.id = "tab-flux";
+  const flux = document.createElement("canvas"); flux.width = 320; flux.height = 180; flux.className = "flux-cam"; flux.id = "tab-flux";
   flux.setAttribute("role", "img"); flux.setAttribute("aria-label", "Image de la caméra d'entrée : le porche devant la porte"); T.camera.appendChild(flux);
-  T.detecteurs = tuile("Détecteurs", "⚠", "securite");
+  T.detecteurs = tuile("Détecteurs", "detecteurs", "securite");
   bouton(T.detecteurs, "Tester : ouvrir la porte d'entrée", () => testerDetecteur("detecteur_porte", true));
   bouton(T.detecteurs, "Tester : passer dans le hall", () => testerDetecteur("detecteur_hall", true));
   choisirOnglet(ongletActif, false); majTablette();
 }
-const ONGLETS = [["ascenseur", "Ascenseur"], ["volets", "Volets"], ["lumieres", "Lumières"], ["multimedia", "TV et PC"], ["securite", "Sécurité"]];
+const ONGLETS = [["ascenseur", "Ascenseur", "ascenseur", ["ascenseur"]], ["volets", "Volets", "volets", ["volet_chambre", "volet_sejour"]], ["lumieres", "Lumières", "lumieres", ["lumiere_chambre", "lumiere_sde", "lumiere_hall"]],
+  ["multimedia", "TV et PC", "tv", ["tv", "ordinateur"]], ["securite", "Sécurité", "camera", ["camera", "detecteur_porte", "detecteur_hall"]]];
 let ongletActif = "ascenseur";
 function construireOnglets() {   // onglets au clavier : flèches gauche / droite, Début, Fin
   const nav = $("tab-onglets"); nav.textContent = "";
-  ONGLETS.forEach(([id, nom], i) => {
-    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.id = "onglet-" + id; b.textContent = nom; b.dataset.onglet = id;
+  ONGLETS.forEach(([id, nom, ic], i) => {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.id = "onglet-" + id; b.innerHTML = window.LAMY_UI.icone(ic, 20) + "<span>" + nom + "</span><span class='vu'></span>"; b.dataset.onglet = id;
     b.onclick = () => choisirOnglet(id, false);
     b.onkeydown = (e) => {
       const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ONGLETS.length - 1 }[e.key];
@@ -484,7 +576,10 @@ function majTablette() {
   T.camera.querySelector(".tuile-etat").textContent = objets.camera ? "● Activée : image ci-dessous." : "Désactivée.";
   $("tab-flux").hidden = !objets.camera;
   document.querySelectorAll("#tab-tuiles button[data-objet]").forEach((b) => b.setAttribute("aria-pressed", String(!!objets[b.dataset.objet])));
-  $("tab-testes").textContent = "Objets testés avec succès : " + testes.size + " sur " + A_TESTER.length + ".";
+  T.cabine.textContent = dansCabine(fauteuil.x, fauteuil.y) ? "Sortir de la cabine" : "Entrer dans la cabine";
+  for (const [id, , , ids] of ONGLETS) { const n = ids.filter((k) => testes.has(k)).length, e = document.querySelector("#onglet-" + id + " .vu"); if (e) e.textContent = (n === ids.length ? "✔ " : "") + n + "/" + ids.length; }
+  $("tab-testes").textContent = testes.size === A_TESTER.length ? "Bravo : les " + A_TESTER.length + " objets ont été testés avec succès." : "Objets testés avec succès : " + testes.size + " sur " + A_TESTER.length + ".";
+  $("tab-jauge").style.width = 100 * testes.size / A_TESTER.length + "%";
 }
 function suivrePiece() {   // le détecteur de mouvement du hall voit passer le fauteuil
   const piece = L.pieceA(P, fauteuil.niveau, fauteuil.x, fauteuil.y);
@@ -508,34 +603,41 @@ function imageCamera() {   // rendu de la caméra dans un coin du canevas, recop
 }
 
 /* ── Scénario de vie animé (ou en étapes avec prefers-reduced-motion) ──── */
-const attendre = (ms) => new Promise((r) => setTimeout(r, reduit ? 0 : ms));
+const attendre = async (ms) => { const t0 = performance.now(); while (!reduit && !arretScenario && performance.now() - t0 < ms) await new Promise((r) => setTimeout(r, 60)); };
+/* La cabine avance image par image : sur un poste lent elle met plus de temps que prévu. On attend son arrivée réelle
+   (avec un délai fixe, l'enfant sortait avant la fin et restait accroché à la cabine, au-dessus de sa chambre). */
+const cabineArrivee = async () => { while (cabineAnim && !arretScenario) await new Promise((r) => setTimeout(r, 60)); };
 async function rouler(niveau, x, y, cap) {
   if (reduit) { allerA(niveau, x, y, cap); return; }
   const x0 = fauteuil.x, y0 = fauteuil.y, c0 = fauteuil.cap, d = Math.hypot(x - x0, y - y0), duree = Math.max(0.6, d / VITESSE) * 1000, t0 = performance.now();
-  await new Promise((fin) => { (function pas() { const u = Math.min(1, (performance.now() - t0) / duree); fauteuil.x = x0 + (x - x0) * u; fauteuil.y = y0 + (y - y0) * u; fauteuil.cap = c0 + (cap - c0) * u; fauteuil.niveau = niveau; placerCamera(); u < 1 ? requestAnimationFrame(pas) : fin(); })(); });
+  await new Promise((fin) => { (function pas() { const u = Math.min(1, (performance.now() - t0) / duree); fauteuil.x = x0 + (x - x0) * u; fauteuil.y = y0 + (y - y0) * u; fauteuil.cap = c0 + (cap - c0) * u; fauteuil.niveau = niveau; if (mode === "fauteuil") placerCamera(); u < 1 && !arretScenario ? requestAnimationFrame(pas) : fin(); })(); });
 }
 async function jouer(v) {
-  if (scenarioEnCours) return; scenarioEnCours = true;
-  const ol = $("scenario-etapes"); ol.textContent = "";
-  const dire = (t, cls) => { const li = document.createElement("li"); li.textContent = t; if (cls) li.className = cls; ol.appendChild(li); };
+  if (scenarioEnCours) { arretScenario = true; return; }   // le même bouton arrête le scénario
+  scenarioEnCours = true; arretScenario = false; touches = {}; appui = {};
+  const ol = $("scenario-etapes"), b = $("b-scenario"); window.LAMY_UI.remplirScenario(ol, null); b.textContent = "Arrêter le scénario";
+  try { await derouler(v, ol); } finally {
+    scenarioEnCours = false; b.textContent = "Rejouer le scénario"; if (arretScenario) aide("Scénario arrêté."); majTablette();
+  }
+}
+async function derouler(v, ol) {
   if (mode !== "fauteuil") modeFauteuil();
   placerCabine("level1");   // la cabine attend à l'étage : l'appel la fait descendre
   objets.lumiere_chambre = true; objets.volet_chambre = 0; appliquer("lumiere_chambre"); appliquer("volet_chambre");
   const ETAPES = [
     async () => { allerA("level0", -1.2, 7.0, Math.PI * 0.95); appelerCabine("level0"); await attendre(600); },
     async () => { await rouler("level0", 0.8, 6.9, 0); await rouler("level0", 7.8, 4.6, -0.5); await rouler("level0", 10.4, 3.16, 0); },
-    async () => { await rouler("level0", 12.8, 3.16, Math.PI); appelerCabine("level1"); await attendre(4300); },
+    async () => { await cabineArrivee(); await rouler("level0", 12.8, 3.16, Math.PI); if (arretScenario) return; appelerCabine("level1"); await cabineArrivee(); await attendre(300); },
     async () => { await rouler("level1", 10.6, 3.16, Math.PI); await attendre(500); },
     async () => { allerA("level0", -0.9, 6.6, Math.PI * 0.85); objets.volet_chambre = 1; appliquer("volet_chambre"); await attendre(3200); },
     async () => { objets.lumiere_chambre = false; appliquer("lumiere_chambre"); await attendre(800); }];
   for (let i = 0; i < v.etapes.length; i++) {
-    const e = v.etapes[i];
-    if (!e.ok) { dire(e.texte + " — arrêt", "ko"); dire("Pourquoi : " + v.arret.explication, "ko"); break; }
-    await ETAPES[i]();
-    dire(e.texte + " — réussi", "ok");
+    const e = v.etapes[i], li = ol.children[i]; li.classList.add("encours"); li.scrollIntoView({ block: "nearest" }); await attendre(500);
+    if (!e.ok) { li.className = "ko"; window.LAMY_UI.finScenario(ol, v); return; }
+    await ETAPES[i](); if (arretScenario) { li.className = ""; return; }
+    li.className = "ok"; li.querySelector(".sr").textContent = " — réussi";
   }
-  if (!v.arret) dire("Tout fonctionne : l'enfant se déplace seul dans la maison.", "ok");
-  scenarioEnCours = false;
+  window.LAMY_UI.finScenario(ol, v);
 }
 
 /* ── Boucle ─────────────────────────────────────────────────────────────── */
@@ -552,26 +654,26 @@ function surveiller(t) {
     scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
   } else if (ips < 12 && fluidite.palier === 1) {
     fluidite.palier = 2;
-    $("visite-aide").textContent = "La 3D est lente sur ce poste : utilisez la liste « Aller à », ou fermez la visite. Le scénario se lit aussi étape par étape.";
+    aide("La 3D est lente sur ce poste : utilisez la liste « Aller à », ou fermez la visite. Le scénario se lit aussi étape par étape.");
   }
 }
-let boucleEnCours = false, suivreAttente = 0, fluxAttente = 0;
+let boucleEnCours = false, miniAttente = 1, suivreAttente = 0, fluxAttente = 0;
 function lancerBoucle() { if (boucleEnCours) return; boucleEnCours = true; window.LAMY3D.boucles = 1; horloge.getDelta(); fluidite.t0 = 0; requestAnimationFrame(boucle); }
 function boucle(t) {
   if (!actif) { boucleEnCours = false; window.LAMY3D.boucles = 0; return; }
   surveiller(t);
   const dt = Math.min(0.05, horloge.getDelta());
-  if (mode === "fauteuil") {
-    if (touches.arrowup || touches.z) avancer(VITESSE * dt);
-    if (touches.arrowdown || touches.s) avancer(-VITESSE * dt);
-    if (touches.arrowleft || touches.q) fauteuil.cap -= ROT * dt;
-    if (touches.arrowright || touches.d) fauteuil.cap += ROT * dt;
-  }
+  if (mode === "fauteuil" && !scenarioEnCours) {   // départs et arrêts progressifs : un vrai fauteuil, et moins de mal au cœur
+    const t = touches, a = appui, av = (t.arrowup || t.z || a.avant ? 1 : 0) - (t.arrowdown || t.s || a.arriere ? 1 : 0), ro = (t.arrowright || t.d || a.droite ? 1 : 0) - (t.arrowleft || t.q || a.gauche ? 1 : 0);
+    const k = reduit ? 1 : Math.min(1, dt * 9); elan.v += (av * VITESSE - elan.v) * k; elan.r += (ro * ROT - elan.r) * k;
+    if (Math.abs(elan.v) > 0.01) avancer(elan.v * dt);
+    if (Math.abs(elan.r) > 0.01) fauteuil.cap += elan.r * dt;
+  } else elan.v = elan.r = 0;
   if (cabineAnim) {
     const a = cabineAnim; a.t = Math.min(1, a.t + dt / a.d);
     const y = a.depart + (a.arrivee - a.depart) * (a.t < 0.5 ? 2 * a.t * a.t : 1 - Math.pow(-2 * a.t + 2, 2) / 2);
     cabine.forEach((o) => { if (o.userData.y0 === undefined) o.userData.y0 = o.position.y; o.position.y = o.userData.y0 + y; });
-    if (a.avecEnfant) { fauteuil.niveau = a.niveau; cam.position.y = y + OEIL; }
+    a.y = y; if (a.avecEnfant && a.t > 0.5) fauteuil.niveau = a.niveau;   // le petit plan change d'étage à mi-course
     if (a.t >= 1) { cabineNiveau = a.niveau; cabineAnim = null; visibilite(); if (!scenarioEnCours) dire("Ascenseur arrivé " + NOM_NIVEAU[a.niveau] + " : la porte s'ouvre.", true); majTablette(); }
   }
   for (const id in animVolets) {   // le tablier descend ou remonte à 0,4 de sa course par seconde
@@ -586,7 +688,9 @@ function boucle(t) {
   }
   if (clignote) { clignote.t += dt; clignote.voyant.visible = clignote.t < 4 && (reduit || Math.floor(clignote.t * 4) % 2 === 0); if (clignote.t >= 4) clignote = null; }
   suivreAttente = (suivreAttente || 0) + dt; if (suivreAttente > 0.3) { suivreAttente = 0; suivrePiece(); }
-  if (mode === "fauteuil" && !(cabineAnim && cabineAnim.avecEnfant)) placerCamera();
+  if ((miniAttente += dt) > 0.12) { miniAttente = 0; majMini(); rangerEtiquettes(); }
+  placerChaise();
+  if (mode === "fauteuil") placerCamera();
   if (mode === "ensemble") orbit.update();
   luminosite(dt);
   if (objets.camera && camCamera && (fluxAttente = (fluxAttente || 0) + dt) > 0.2) { fluxAttente = 0; imageCamera(); }
@@ -600,11 +704,12 @@ if (webglDispo()) {
     expo: () => renderer ? +renderer.toneMappingExposure.toFixed(2) : null };   // recette : luminosité de la vue
   addEventListener("lamy:visite", async (ev) => {
     try { await initialiser(); } catch (e) { return; }
-    majMateriel(ev.detail);
-    if (actif) return;                       // déjà ouverte : pas de seconde boucle de rendu
+    majMateriel(ev.detail); mini.perime = true; majTablette();
+    if (actif || $("visite").hidden) return;                       // déjà ouverte : pas de seconde boucle de rendu
     actif = true; taille(); if (mode === "ensemble") modeEnsemble(); else visibilite(); lancerBoucle();
   });
-  addEventListener("lamy:visite-fermee", () => { actif = false; touches = {}; });
-  addEventListener("lamy:etat", (ev) => { majMateriel(ev.detail); majTablette(); });
+  addEventListener("lamy:visite-fermee", () => { actif = false; arretScenario = true; touches = {}; appui = {}; });
+  addEventListener("lamy:etat", (ev) => { majMateriel(ev.detail); mini.perime = true; majTablette(); });
   addEventListener("lamy:scenario", async (ev) => { if (!maison) { window.LAMY_UI.afficherScenario(ev.detail); return; } jouer(ev.detail); });
-}
+  dispatchEvent(new CustomEvent("lamy:3d-prete"));
+} else { window.LAMY3D_ECHEC = true; dispatchEvent(new CustomEvent("lamy:3d-absente")); }

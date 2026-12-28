@@ -418,6 +418,64 @@ test("tablette : TV non reliée → l'ordre bloque côté appareil et nomme la T
   assert.strictEqual(r.ou, "appareil"); assert.ok(/^TV connectée/.test(r.texte), r.texte);
 });
 
+/* ── Refonte de décembre 2026 : aimantation, chaîne, avancement, points incomplets, reprise robuste ── */
+test("aimanter : un clic à 60 cm d'un mur, ou sur le mur, donne une prise posable dans la même pièce", () => {
+  const { P, L, S } = ctx(), vide = { materiel: [] };
+  for (const [x, y, piece] of [[13.1, 9, "Bureau"], [5, 9.2, "Séjour"], [-0.6, 8.9, "Chambre de l'enfant"], [9.9, 0.5, "Porche"], [5, 9.75, null]]) {
+    const q = L.aimanter(P, "level0", x, y);
+    assert.ok(L.poserPossible(P, vide, S, "prise", "level0", q.x, q.y).ok, x + "," + y);
+    if (piece) assert.strictEqual(L.pieceA(P, "level0", q.x, q.y), piece);
+  }
+});
+test("aimanter : au milieu du séjour, loin de tout mur, rien ne bouge et la pose est refusée", () => {
+  const { P, L, S } = ctx(), q = L.aimanter(P, "level0", 3.5, 7);
+  assert.deepStrictEqual(q, { x: 3.5, y: 7 });
+  assert.ok(!L.poserPossible(P, { materiel: [] }, S, "prise", "level0", q.x, q.y).ok);
+});
+test("chaîne : installation de référence → chaque appareil va jusqu'à Internet, sans coupure", () => {
+  const { P, L, S } = ctx(), e = reference();
+  for (const a of S.appareils) {
+    const c = L.chaine(P, e, S, a.id);
+    assert.ok(c.ok && c.coupe === -1, a.id); assert.strictEqual(c.noeuds[0].id, a.id);
+    assert.strictEqual(c.noeuds[c.noeuds.length - 1].type, "internet"); assert.strictEqual(c.liens.length, c.noeuds.length - 1);
+    assert.strictEqual(c.liens[0], a.attendu === "wifi" ? "wifi" : "cable");
+  }
+  assert.strictEqual(L.chaine(P, e, S, "ascenseur").noeuds[1].type, "box_domotique");
+});
+test("chaîne : la coupure est au bon maillon", () => {
+  const { P, L, S } = ctx();
+  const entre = (e, id) => { const c = L.chaine(P, e, S, id); assert.ok(!c.ok); return c.noeuds[c.coupe].type + ">" + c.noeuds[c.coupe + 1].type; };
+  let e = reference(); const sw = e.materiel.find((m) => m.type === "switch").id, box = e.materiel.find((m) => m.type === "box").id;
+  e.cables = e.cables.filter((c) => !([c.de, c.vers].includes(sw) && [c.de, c.vers].includes(box)));
+  assert.strictEqual(entre(e, "ordinateur"), "switch>box"); assert.strictEqual(entre(e, "ascenseur"), "switch>box");
+  e = reference(); e.liaisons.tv.vers = null; assert.strictEqual(entre(e, "tv"), "tv>prise");
+  e = reference(); delete e.liaisons.tv; assert.strictEqual(entre(e, "tv"), "tv>internet");
+  e = reference(); e.liaisons.ascenseur.vers = "x"; assert.strictEqual(entre(e, "ascenseur"), "ascenseur>box_domotique");
+  e = reference(); e.materiel = e.materiel.filter((m) => m.type !== "switch"); assert.strictEqual(entre(e, "tv"), "prise>switch");
+  e = reference(); e.materiel = e.materiel.filter((m) => m.type !== "repeteur"); assert.strictEqual(entre(e, "lumiere_chambre"), "lumiere_chambre>borne");
+  e = reference(); e.cables = e.cables.filter((c) => c.de !== "rep_rdc" && c.vers !== "rep_rdc"); assert.strictEqual(entre(e, "lumiere_chambre"), "repeteur>prise");
+});
+test("avancement et prochaine étape : de la maison vide au test", () => {
+  const { P, L, S } = ctx(); let e = L.nouvelEtat(S);
+  assert.strictEqual(L.prochaineEtape(P, e, S).texte, "Posez la box Internet.");
+  assert.deepStrictEqual([L.avancement(P, e, S).m1.fait, L.avancement(P, e, S).m2.fait, L.avancement(P, e, S).m3.fait], [0, 0, 0]);
+  e = reference(); const a = L.avancement(P, e, S);
+  assert.strictEqual(a.m1.fait, 4); assert.strictEqual(a.m2.fait, 13); assert.strictEqual(a.m2.repeteurs, 0); assert.ok(a.m2.commutateur);
+  delete e.liaisons.tv; assert.strictEqual(L.prochaineEtape(P, e, S).appareil, "tv");
+  e.liaisons.tv = { type: "filaire", vers: null, justif: 1 };   // sa prise a été retirée : à refaire
+  assert.strictEqual(L.prochaineEtape(P, e, S).appareil, "tv");
+});
+test("contrôle : maison vide → aucun point n'est annoncé « validé »", () => {
+  const { P, L, S } = ctx(), r = L.controler(P, L.nouvelEtat(S), S);
+  assert.deepStrictEqual(r.points.map((p) => p.etat), ["a-revoir", "incomplet", "incomplet", "a-revoir", "a-revoir"]);
+});
+test("reprise : un fichier incomplet ou abîmé est complété, jamais bloquant", () => {
+  const { P, L, S } = ctx();
+  const r = L.restaurer(JSON.stringify({ application: "reseau-lamy", version: 1, etat: { scenario: "formatif", materiel: [{ id: "a", type: "box", niveau: "level0", x: 9.9, y: 5.6 }, { id: "b", type: "fusée", niveau: "level0", x: 1, y: 1 }, null], cables: [{ de: "a", vers: "zz" }], liaisons: null } }), S);
+  assert.ok(r.ok); assert.strictEqual(r.etat.materiel.length, 1); assert.deepStrictEqual(r.etat.cables, []); assert.deepStrictEqual(r.etat.liaisons, {});
+  assert.strictEqual(r.etat.binome.noms, ""); L.controler(P, r.etat, S);
+});
+
 /* ── exécution ──────────────────────────────────────────────────────────── */
 let ok = 0, ko = 0;
 for (const [nom, f] of tests) {

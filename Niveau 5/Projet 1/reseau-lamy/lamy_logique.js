@@ -63,6 +63,28 @@
     return plan.murs.some(function (m) { return m.niveau === niveau && distSegment(x, y, m.a, m.b) <= m.ep / 2 + 0.3; });
   };
 
+  /* Prise murale : un clic près d'un mur (ou sur le mur) est ramené contre ce mur, du bon côté. Viser une bande de
+     30 cm sur un plan de 14 m demandait une précision inutile (dyspraxie, écran tactile) ; il faut toujours viser un mur. */
+  L.PORTEE_AIMANT = 0.9;
+  L.aimanter = function (plan, niveau, x, y) {
+    var ici = L.pieceA(plan, niveau, x, y), essais = [];
+    plan.murs.forEach(function (m) {
+      if (m.niveau !== niveau) return;
+      var dx = m.b[0] - m.a[0], dy = m.b[1] - m.a[1], l = Math.hypot(dx, dy); if (!l) return;
+      var t = Math.max(0, Math.min(1, ((x - m.a[0]) * dx + (y - m.a[1]) * dy) / (l * l)));
+      var px = m.a[0] + t * dx, py = m.a[1] + t * dy, nx = -dy / l, ny = dx / l, d = Math.hypot(x - px, y - py) - m.ep / 2;
+      if (d > L.PORTEE_AIMANT) return;
+      var cote = (x - px) * nx + (y - py) * ny >= 0 ? 1 : -1;
+      [cote, -cote].forEach(function (c, i) {
+        var q = { x: +(px + nx * c * (m.ep / 2 + 0.12)).toFixed(3), y: +(py + ny * c * (m.ep / 2 + 0.12)).toFixed(3) };
+        essais.push({ q: q, cout: Math.max(0, d) + i * 0.5 + Math.hypot(q.x - x, q.y - y) * 0.2, piece: L.pieceA(plan, niveau, q.x, q.y) });
+      });
+    });
+    essais = essais.filter(function (e) { return e.piece && (!ici || e.piece === ici) && L.contreUnMur(plan, niveau, e.q.x, e.q.y); })
+      .sort(function (a, b) { return a.cout - b.cout; });
+    return essais.length ? essais[0].q : { x: x, y: y };
+  };
+
   /* Pose au clavier : point de la pièce le plus « en haut / en bas / à gauche / à droite » (ou le plus central).
      Une prise prend un point réellement contre un mur ; les autres objets un point dégagé des murs (0,5 m) quand il existe.
      Remplace le calcul sur le rectangle englobant, faux pour les pièces en L ou ouvertes (palier, chambre de l'étage). */
@@ -179,7 +201,7 @@
     for (var i = 0; i < bornes.length; i++) {
       var c = cheminBorne(plan, etat, scenario, bornes[i].b);
       if (c.ok) { c.signal = bornes[i].s; return c; }
-      if (!premier) premier = c;
+      if (!premier) { premier = c; premier.borne = bornes[i].b; }   // la borne la plus forte, pour dessiner la chaîne
     }
     return premier;
   };
@@ -223,6 +245,67 @@
     }
     return suite.ok ? { ok: true, maillons: [id].concat(suite.maillons), panne: null, signal: suite.signal } : suite;
   };
+  /* ── Chaîne de liaison, maillon par maillon, pour la montrer à l'élève ──────
+     noeuds : { type, nom, id } de l'appareil à Internet ; liens[i] : « cable » ou « wifi » entre i et i + 1 ;
+     coupe : indice du lien où l'information s'arrête (-1 : elle passe). */
+  L.chaine = function (plan, etat, scenario, id) {
+    var def = scenario.appareils.filter(function (a) { return a.id === id; })[0], lien = etat.liaisons[id], c = L.chemin(plan, etat, scenario, id);
+    var NOM = { box: "Box Internet", "switch": "Commutateur", prise: "Prise murale", repeteur: "Répéteur Wi-Fi", internet: "Internet", box_domotique: "Box domotique", borne: "Borne Wi-Fi" };
+    function n(type, idObj) { return { type: type, nom: NOM[type], id: idObj || null }; }
+    var tete = { type: id, nom: nomAppareil(plan, id), id: id }, code = c.ok ? null : c.panne.code;
+    function rendre(types, coupes, premierLien) {
+      var noeuds = [tete].concat(types.map(function (t) { return n(t); }));
+      return { ok: false, code: code, noeuds: noeuds, liens: types.map(function (t, i) { return i ? "cable" : premierLien; }), coupe: coupes[code] || 0 };
+    }
+    if (!lien || !lien.type) return rendre(["internet"], {}, "cable");
+    if (def && def.vers) {
+      if (code === "ascenseur-sans-box-domotique") return rendre([def.vers, "internet"], {}, "cable");
+      var s = L.chaine(plan, etat, scenario, def.vers);
+      return { ok: s.ok, code: s.code, noeuds: [tete].concat(s.noeuds), liens: ["cable"].concat(s.liens), coupe: s.coupe < 0 ? -1 : s.coupe + 1 };
+    }
+    if (c.ok) {
+      var m = c.maillons.slice(1).map(function (k) { var o = objet(etat, k); return o ? n(o.type, o.id) : n("internet"); });
+      return { ok: true, code: null, noeuds: [tete].concat(m), liens: m.map(function (x, i) { return i || lien.type !== "wifi" ? "cable" : "wifi"; }), coupe: -1 };
+    }
+    if (lien.type === "wifi") {
+      if (code === "hors-portee") return rendre(["borne", "internet"], {}, "wifi");
+      if (c.borne && c.borne.type === "box") return rendre(["box", "internet"], { "box-loin-fibre": 1 }, "wifi");
+      return rendre(["repeteur", "prise", "switch", "box", "internet"], { "repeteur-non-relie": 1, "pas-de-switch": 2, "switch-non-relie": 3, "pas-de-box": 3, "box-loin-fibre": 4 }, "wifi");
+    }
+    return rendre(["prise", "switch", "box", "internet"], { "pas-de-switch": 1, "switch-non-relie": 2, "pas-de-box": 2, "box-loin-fibre": 3 }, "cable");
+  };
+
+  /* ── Avancement : ce qui est FAIT, sans dire si c'est juste (le test, mission 4, s'en charge) ── */
+  L.avancement = function (plan, etat, scenario) {
+    function pose(t, niv) { return etat.materiel.some(function (m) { return m.type === t && (!niv || m.niveau === niv); }); }
+    var sw = etat.materiel.filter(function (m) { return m.type === "switch"; })[0], box = etat.materiel.filter(function (m) { return m.type === "box"; })[0];
+    var s = etat.securite || {}, r = s.reseaux || {};
+    function change(id) { var x = s[id] || {}; return !!(x.identifiants && x.majs); }
+    function relie(a) { var l = etat.liaisons[a.id]; return !!(l && l.type && l.justif != null && (l.type === "wifi" || l.vers)); }
+    var m1 = [pose("box"), pose("switch"), pose("prise"), pose("repeteur", "level0") && pose("repeteur", "level1")];
+    var m3 = [!!(s.wifiProtege && s.mdpRobuste), change("camera"), change("box_domotique"),
+      !!s.reseauObjets && scenario.appareils.every(function (a) { return !a.reseau || r[a.id]; })];
+    var oui = function (x) { return x; };
+    return {
+      m1: { etapes: m1, fait: m1.filter(oui).length, total: m1.length },
+      m2: { restants: scenario.appareils.filter(function (a) { return !relie(a); }).map(function (a) { return a.id; }),
+        fait: scenario.appareils.filter(relie).length, total: scenario.appareils.length,
+        commutateur: !!(sw && box && relies(etat, sw.id, box.id)),
+        repeteurs: etat.materiel.filter(function (m) { return m.type === "repeteur" && !etat.cables.some(function (c) { return c.de === m.id || c.vers === m.id; }); }).length },
+      m3: { etapes: m3, fait: m3.filter(oui).length, total: m3.length }
+    };
+  };
+  /* La prochaine chose à faire, en une phrase : l'élève qui décroche ou revient sait où reprendre. */
+  L.prochaineEtape = function (plan, etat, scenario) {
+    var a = L.avancement(plan, etat, scenario), k = a.m1.etapes.indexOf(false);
+    if (k >= 0) return { mission: "m1", texte: ["Posez la box Internet.", "Posez le commutateur.", "Posez les prises murales RJ45.", "Posez un répéteur Wi-Fi à chaque niveau."][k] };
+    if (!a.m2.commutateur) return { mission: "m2", texte: "Reliez le commutateur à la box." };
+    if (a.m2.repeteurs) return { mission: "m2", texte: a.m2.repeteurs > 1 ? "Reliez les répéteurs à une prise." : "Reliez le répéteur à une prise." };
+    if (a.m2.restants.length) return { mission: "m2", appareil: a.m2.restants[0], texte: a.m2.restants.length > 1 ? "Reliez les appareils : il en reste " + a.m2.restants.length + "." : "Reliez le dernier appareil." };
+    if (a.m3.fait < a.m3.total) return { mission: "m3", texte: ["Protégez le Wi-Fi.", "Sécurisez la caméra d'entrée.", "Sécurisez la box domotique.", "Rangez les appareils dans le bon réseau."][a.m3.etapes.indexOf(false)] };
+    return { mission: "m4", texte: "Testez votre installation." };
+  };
+
   /* Prises posées qui ne servent à rien (le bilan les signale) ; la première prise d'une pièce obligatoire est utile. */
   L.prisesInutiles = function (plan, etat, scenario) {
     var utiles = {};
@@ -286,9 +369,13 @@
       return { id: p.id, piece: p.piece, ou: { niveau: p.niveau, x: p.x, y: p.y }, code: r ? "repeteur-non-relie" : "wifi-faible", repeteur: r ? r.id : null };
     });
     var nonRelies = faibles.filter(function (d) { return d.code === "repeteur-non-relie"; });
-    points.push({ id: "wifi", titre: "Le Wi-Fi est bon partout où il le faut", etat: faibles.length ? "a-revoir" : "valide",
+    // Rien à juger tant que des appareils ne sont pas reliés : « incomplet », et non « validé » (une maison vide affichait deux points validés).
+    var sansLien = scenario.appareils.filter(function (a) { var l = etat.liaisons[a.id]; return !l || !l.type; });
+    var wifiAttend = sansLien.some(function (a) { return a.attendu === "wifi"; });
+    points.push({ id: "wifi", titre: "Le Wi-Fi est bon partout où il le faut", etat: faibles.length ? "a-revoir" : wifiAttend ? "incomplet" : "valide",
       explication: faibles.length ? "Signal trop faible : " + faibles.map(function (p) { return nomAppareil(plan, p.id) + " (" + p.piece + ")"; }).join(", ") + ". "
         + (nonRelies.length ? "Un répéteur est posé tout près, mais il n'est pas relié par câble à une prise : il n'émet donc rien." : "Rapprochez une borne ou ajoutez un répéteur.")
+        : wifiAttend ? "Rien à signaler pour l'instant, mais tous les appareils ne sont pas encore reliés (mission 2)."
         : "Chaque appareil sans fil capte bien, y compris tout au long du trajet de l'enfant.",
       details: nonRelies.concat(faibles.filter(function (d) { return d.code !== "repeteur-non-relie"; })) });
     // 3. type de liaison et justification
@@ -299,12 +386,14 @@
       if (lien.type !== a.attendu) mal.push({ id: a.id, code: "liaison-inadaptee" });
       else if (lien.justif !== a.bonne) mal.push({ id: a.id, code: "justification" });
     });
-    points.push({ id: "liaisons", titre: "Chaque liaison est adaptée et justifiée", etat: mal.length ? "a-revoir" : "valide",
+    points.push({ id: "liaisons", titre: "Chaque liaison est adaptée et justifiée", etat: mal.length ? "a-revoir" : sansLien.length ? "incomplet" : "valide",
       explication: mal.length ? mal.map(function (m) {
         return nomAppareil(plan, m.id) + (m.code === "liaison-inadaptee"
           ? " : cette liaison ne convient pas. Demandez-vous s'il reste à sa place ou s'il se déplace."
           : " : la raison choisie ne correspond pas à cet appareil. Relisez les propositions en pensant à ce qu'il fait.");
-      }).join(" ") : "Toutes les liaisons sont adaptées et bien justifiées.", details: mal });
+      }).join(" ") : sansLien.length ? (sansLien.length === scenario.appareils.length ? "Aucun appareil n'est encore relié (mission 2)."
+        : "Les liaisons déjà choisies conviennent. Il reste " + sansLien.length + (sansLien.length > 1 ? " appareils" : " appareil") + " à relier (mission 2).")
+        : "Toutes les liaisons sont adaptées et bien justifiées.", details: mal });
     // 4. sécurité
     var s = etat.securite || {}, manques = [];
     if (!s.wifiProtege) manques.push("le Wi-Fi n'est pas protégé");
@@ -347,7 +436,16 @@
     try { o = JSON.parse(texte); } catch (e) { return { ok: false, message: "Ce fichier n'est pas une sauvegarde du simulateur (il est illisible)." }; }
     if (!o || o.application !== "reseau-lamy" || !o.etat) return { ok: false, message: "Ce fichier n'est pas une sauvegarde du simulateur de la maison LAMY." };
     if (o.etat.scenario !== scenario.id) return { ok: false, message: "Cette sauvegarde appartient à une autre activité (« " + o.etat.scenario + " ») : ouvrez la bonne activité pour la reprendre." };
-    return { ok: true, etat: o.etat };
+    /* Fichier abîmé ou modifié à la main : on complète ce qui manque et on écarte ce que le plan ne sait pas dessiner,
+       au lieu de laisser la page s'arrêter en plein milieu. */
+    var e = o.etat, neuf = L.nouvelEtat(scenario), k;
+    for (k in neuf) if (e[k] == null || typeof e[k] !== typeof neuf[k] || Array.isArray(e[k]) !== Array.isArray(neuf[k])) e[k] = neuf[k];
+    e.binome = { classe: String(e.binome.classe || ""), noms: String(e.binome.noms || "") };
+    if (["autonome", "guide", "accompagne"].indexOf(e.aide) < 0) e.aide = "autonome";
+    e.materiel = e.materiel.filter(function (m) { return m && m.id && NOMS[m.type] && /^level[01]$/.test(m.niveau) && isFinite(m.x) && isFinite(m.y); });
+    var la = {}; e.materiel.forEach(function (m) { la[m.id] = 1; });
+    e.cables = e.cables.filter(function (c) { return c && la[c.de] && la[c.vers]; });
+    return { ok: true, etat: e };
   };
   L.indice = function (scenario, code, rang) {
     var l = (scenario.indices || {})[code] || [];

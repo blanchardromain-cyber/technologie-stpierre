@@ -264,6 +264,12 @@ envoyer, vider le stockage local, relire depuis le classeur, afficher.
   `3d/lm_*.jpg` (lumière de jour précalculée par `cuire_lumiere.py` puis `exporter_web.py`, hors dépôt :
   `livrables/reseau-lamy/outils/` ; la carte stocke l'éclairement / 2, la page la multiplie par 2π en MeshBasicMaterial). `lamy_perf.html` : test de fluidité à ouvrir sur un poste de la salle. Câblage :
   `outils/cabler_reseau_lamy.py`. Banc Playwright hors dépôt (`livrables/reseau-lamy/recette/`).
+  Refonte du 28 décembre 2026 : tout tient à l'écran (plan toujours visible, seul le panneau de droite défile ; la visite et le
+  bilan **remplacent** l'espace de travail par `body[data-vue]`). Quand la place manque, `adapterPage()` pose `html.defile` /
+  `html.etroit` : pas de `@media (max-width)`, qui ne voit ni le zoom ni l'espacement du confort de lecture. Pictogrammes :
+  `lamy_icones.js` (les emoji 🛗 et 🪟 n'existent pas sous Windows 10). Les `text` du plan gardent `letter-spacing: 0` : en unités
+  du plan, 1 px vaut un mètre. `placer()` écarte les pictogrammes des appareils, `placeEtiquette()` place les noms du matériel.
+  Dans la visite, attendre `cabineArrivee()`, jamais un délai fixe : sur un poste lent la cabine n'est pas encore arrivée.
 - **Une capsule qui réunit plusieurs pages** (P11 exercices 1 et 2 partagent une même
   config dys) : `hote` et `racine` peuvent lister plusieurs sélecteurs, et les deux modules
   ne retiennent que l'élément **affiché**. Le bouton suit la page grâce à `placer()`, appelé

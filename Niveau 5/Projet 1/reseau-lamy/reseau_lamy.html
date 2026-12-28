@@ -16,9 +16,8 @@
 <header class="entete">
   <div class="titre">
     <h1>Le réseau de la maison LAMY</h1>
-    <p class="sous" id="binome-aff">Projet 1 · étape 4</p>
+    <div class="sous"><span id="binome-aff">Projet 1 · étape 4</span><span class="roles" id="roles" aria-live="polite"></span></div>
   </div>
-  <div class="roles" id="roles" aria-live="polite"></div>
   <div class="outils qui-zone">
     <label class="aide-niv">Aide
       <select id="aide-niveau" aria-label="Niveau d'aide">
@@ -27,86 +26,101 @@
         <option value="accompagne">Accompagné</option>
       </select>
     </label>
+    <button type="button" id="b-projet" title="La situation, la vidéo de la maison et les crédits">Projet</button>
     <button type="button" id="b-lexique">Lexique</button>
     <button type="button" id="b-enregistrer" title="Enregistrer la progression dans un fichier">Enregistrer</button>
     <button type="button" id="b-reprendre" title="Reprendre depuis un fichier">Reprendre</button>
-    <input type="file" id="f-reprendre" accept=".json,application/json" hidden>
+    <input type="file" id="f-reprendre" accept=".json,application/json" hidden aria-label="Fichier de sauvegarde">
     <button type="button" id="b-bilan">Bilan</button>
+    <button type="button" id="b-app-plein" aria-pressed="false" aria-label="Plein écran" title="Plein écran" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </div>
 </header>
 
 <main>
-  <div class="situation">
-    <p data-consigne>L'un des enfants de la famille LAMY se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer et de vérifier le réseau de la maison.</p>
-    <details class="video-maison" id="video-maison">
-      <summary>Regarder la vidéo de la maison (1 min 27, voix et musique)</summary>
-      <video id="video-lamy" controls preload="none" poster="video/visite-lamy.jpg" width="1280" height="720">
-        <source src="video/visite-lamy.mp4" type="video/mp4">
-        <track kind="subtitles" src="video/visite-lamy.vtt" srclang="fr" label="Français" default>
-        Votre navigateur ne lit pas la vidéo.
-      </video>
-      <p class="petit">Sous-titres affichés : bouton « CC » du lecteur pour les masquer. Musique : Tina Ambient, « Digital future » (CC BY 3.0, Jamendo).</p>
-    </details>
+  <div class="route">
+    <nav class="missions" role="tablist" aria-label="Missions">
+      <button type="button" role="tab" id="t-m1" aria-controls="m1" aria-selected="true"><span class="num" aria-hidden="true">1</span><span class="lib">Matériel<small id="av-m1"></small></span></button>
+      <button type="button" role="tab" id="t-m2" aria-controls="m2" aria-selected="false" tabindex="-1"><span class="num" aria-hidden="true">2</span><span class="lib">Liaisons<small id="av-m2"></small></span></button>
+      <button type="button" role="tab" id="t-m3" aria-controls="m3" aria-selected="false" tabindex="-1"><span class="num" aria-hidden="true">3</span><span class="lib">Sécurité<small id="av-m3"></small></span></button>
+      <button type="button" role="tab" id="t-m4" aria-controls="m4" aria-selected="false" tabindex="-1"><span class="num" aria-hidden="true">4</span><span class="lib">Tester et visiter<small id="av-m4"></small></span></button>
+    </nav>
+    <button type="button" class="suite" id="b-suite"><span class="suite-t" id="suite-t">À faire maintenant</span><span id="suite-txt"></span></button>
   </div>
-
-  <nav class="missions" role="tablist" aria-label="Missions">
-    <button role="tab" id="t-m1" aria-controls="m1" aria-selected="true">1. Matériel</button>
-    <button role="tab" id="t-m2" aria-controls="m2" aria-selected="false">2. Liaisons</button>
-    <button role="tab" id="t-m3" aria-controls="m3" aria-selected="false">3. Sécurité</button>
-    <button role="tab" id="t-m4" aria-controls="m4" aria-selected="false">4. Tester et visiter</button>
-  </nav>
 
   <div class="espace">
     <section class="plan-zone" aria-label="Plan de la maison">
       <div class="plan-barre">
-        <div role="group" aria-label="Niveau affiché">
+        <div class="segment" role="group" aria-label="Niveau affiché">
           <button type="button" class="niv" data-niveau="level0" aria-pressed="true">Rez-de-chaussée</button>
           <button type="button" class="niv" data-niveau="level1" aria-pressed="false">Étage</button>
         </div>
-        <label class="bascule"><input type="checkbox" id="couverture"> Carte de couverture Wi-Fi</label>
+        <label class="bascule"><input type="checkbox" id="couverture"> Couverture Wi-Fi</label>
+        <div class="plan-outils">
+          <div class="segment" role="group" aria-label="Zoom du plan">
+            <button type="button" id="z-moins" aria-label="Zoom arrière" title="Zoom arrière">−</button>
+            <button type="button" id="z-tout" title="Voir toute la maison">Tout voir</button>
+            <button type="button" id="z-plus" aria-label="Zoom avant" title="Zoom avant">+</button>
+          </div>
+          <button type="button" id="b-annuler" disabled title="Annuler la dernière action (Ctrl + Z)">Annuler</button>
+        </div>
       </div>
-      <svg id="plan" role="img" aria-labelledby="plan-titre" tabindex="-1"><title id="plan-titre">Plan du niveau</title></svg>
-      <div class="legende" id="legende"></div>
-      <p class="message" id="message" role="status" aria-live="polite"></p>
+      <div class="plan-cadre">
+        <svg id="plan" role="img" aria-labelledby="plan-titre" tabindex="-1"><title id="plan-titre">Plan du niveau</title></svg>
+        <div class="legende" id="legende"></div>
+        <p class="mesure" id="mesure" hidden></p>
+      </div>
+      <div class="plan-pied">
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <div class="plan-sel" id="plan-sel" hidden></div>
+      </div>
     </section>
 
-    <section class="panneau">
+    <section class="panneau" id="panneau">
       <div id="m1" role="tabpanel" aria-labelledby="t-m1" class="mission">
         <h2>Mission 1 — Poser le matériel réseau</h2>
-        <div class="consigne" data-consigne data-etapes>
-          <div class="etape"><p>Posez la box Internet là où arrive la fibre.</p></div>
-          <div class="etape"><p>Posez le commutateur (switch) qui réunira les câbles des prises murales.</p></div>
-          <div class="etape"><p>Posez une prise murale RJ45 contre un mur de chaque pièce où un appareil doit être relié par câble.</p></div>
-          <div class="etape"><p>Posez au moins un répéteur Wi-Fi par niveau (trois au plus), là où le Wi-Fi de la box n'arrive pas.</p></div>
+        <div class="consigne etapes-m1" data-consigne data-etapes>
+          <div class="etape"><span class="coche" data-nolecture></span><p>Posez la box Internet là où arrive la fibre.</p></div>
+          <div class="etape"><span class="coche" data-nolecture></span><p>Posez le commutateur (switch) qui réunira les câbles des prises murales.</p></div>
+          <div class="etape"><span class="coche" data-nolecture></span><p>Posez une prise murale RJ45 contre un mur de chaque pièce où un appareil doit être relié par câble.</p></div>
+          <div class="etape"><span class="coche" data-nolecture></span><p>Posez au moins un répéteur Wi-Fi par niveau (trois au plus), là où le Wi-Fi de la box n'arrive pas.</p></div>
         </div>
-        <div class="palette" id="palette" aria-label="Matériel à poser"></div>
-        <div class="pose-clavier" id="pose-clavier"></div>
+        <h3>Choisissez un objet, puis cliquez sur le plan</h3>
+        <div class="palette" id="palette" role="group" aria-label="Matériel à poser"></div>
+        <details class="sans-souris" id="sans-souris"><summary>Poser sans la souris</summary><div class="pose-clavier" id="pose-clavier"></div></details>
         <h3>Matériel posé</h3>
         <ul class="liste" id="liste-materiel"></ul>
       </div>
 
       <div id="m2" role="tabpanel" aria-labelledby="t-m2" class="mission" hidden>
-        <h2>Mission 2 — Relier avec la bonne liaison</h2>
-        <p class="consigne" data-consigne>Pour chaque appareil, choisissez une liaison filaire (câble RJ45 jusqu'à une prise murale) ou sans fil (Wi-Fi), puis la raison de ce choix.</p>
-        <h3>Câbles du matériel</h3>
-        <div id="cables-materiel"></div>
-        <h3>Appareils de la maison</h3>
-        <ul class="liste appareils" id="liste-appareils"></ul>
+        <div id="m2-liste">
+          <h2>Mission 2 — Relier avec la bonne liaison</h2>
+          <p class="consigne" data-consigne>Pour chaque appareil, choisissez une liaison filaire (câble RJ45 jusqu'à une prise murale) ou sans fil (Wi-Fi), puis la raison de ce choix.</p>
+          <h3>Câbles du matériel</h3>
+          <div id="cables-materiel" class="cables"></div>
+          <h3>Appareils de la maison</h3>
+          <div class="avance" id="avance-m2"></div>
+          <ul class="liste appareils" id="liste-appareils"></ul>
+        </div>
         <div class="fiche" id="fiche-appareil" hidden></div>
       </div>
 
       <div id="m3" role="tabpanel" aria-labelledby="t-m3" class="mission" hidden>
         <h2>Mission 3 — Sécuriser le réseau</h2>
+        <p class="consigne" data-consigne>Fermez la porte aux intrus : un mot de passe robuste, des identifiants d'usine remplacés, des mises à jour, et les objets connectés rangés à part.</p>
         <div id="securite"></div>
       </div>
 
       <div id="m4" role="tabpanel" aria-labelledby="t-m4" class="mission" hidden>
         <h2>Mission 4 — Tester l'installation</h2>
         <p class="consigne" data-consigne>Lancez le test autant de fois que nécessaire. Chaque point « à revoir » montre où chercher ; demandez un indice si vous êtes bloqués. Puis ouvrez la visite 3D et testez chaque objet connecté depuis la tablette de l'enfant.</p>
-        <p><button type="button" class="primaire" id="b-tester">Tester l'installation</button> <span id="essais" class="essais"></span></p>
+        <p class="lancer"><button type="button" class="primaire grand" id="b-tester">Tester l'installation</button> <span id="essais" class="essais"></span></p>
         <div id="resultats" aria-live="polite"></div>
         <h3>Visite de la maison</h3>
-        <p><button type="button" id="b-visite">Ouvrir la visite 3D</button></p>
+        <div class="carte-visite">
+          <img src="video/visite-lamy.jpg" alt="" width="1280" height="720" loading="lazy">
+          <div><p>Roulez dans la maison et commandez l'ascenseur, les volets et les lumières depuis la tablette de l'enfant.</p>
+          <button type="button" id="b-visite">Ouvrir la visite 3D</button></div>
+        </div>
       </div>
     </section>
   </div>
@@ -114,41 +128,51 @@
   <section id="visite" class="visite" hidden aria-label="Visite 3D de la maison">
     <!-- Pensée pour un écran 1366 × 768 : barre d'outils sur une ligne, vue 3D et tablette côte à côte, tout visible sans défiler. -->
     <div class="visite-barre">
-      <strong>Visite 3D</strong>
+      <button type="button" id="b-visite-fermer">← Retour au plan</button>
       <div class="visite-outils" role="toolbar" aria-label="Commandes de la visite">
-        <span role="group" aria-label="Mode de vue">
-          <button type="button" id="v-ensemble">Vue d'ensemble</button>
-          <button type="button" id="v-fauteuil">Fauteuil</button>
+        <span class="segment" role="group" aria-label="Mode de vue">
+          <button type="button" id="v-ensemble" aria-pressed="true">Vue d'ensemble</button>
+          <button type="button" id="v-fauteuil" aria-pressed="false">Fauteuil</button>
         </span>
         <label>Aller à <select id="v-aller"></select></label>
-        <span id="v-pad" class="pad" role="group" aria-label="Rouler avec la souris"></span>
         <label class="bascule"><input type="checkbox" id="v-sans-etage"> Masquer l'étage</label>
-        <button type="button" id="b-scenario">Jouer le scénario</button>
+        <label class="bascule"><input type="checkbox" id="v-etiquettes" checked> Étiquettes</label>
       </div>
       <span class="visite-fin">
+        <button type="button" id="b-scenario" class="primaire">Jouer le scénario</button>
         <button type="button" id="b-plein-ecran" aria-pressed="false" hidden>Plein écran</button>
-        <button type="button" id="b-visite-fermer">Fermer</button>
       </span>
     </div>
     <div class="visite-corps">
       <div class="visite-cadre">
         <div id="visite-vue" class="visite-vue"></div>
+        <div class="mini" id="mini" hidden>
+          <p class="mini-t" id="mini-t"></p>
+          <svg id="mini-plan" role="img" aria-label="Petit plan : position de l'enfant"><title>Petit plan</title></svg>
+        </div>
+        <div id="v-pad" class="pad" role="group" aria-label="Rouler avec la souris ou le doigt" hidden></div>
         <p id="visite-aide" class="visite-aide" aria-live="polite">Flèches ou Z Q S D pour rouler, glisser pour regarder.</p>
       </div>
       <div class="visite-droite">
+        <div class="segment volets-droite" role="group" aria-label="Panneau affiché">
+          <button type="button" id="d-tablette" aria-pressed="true">Tablette de l'enfant</button>
+          <button type="button" id="d-scenario" aria-pressed="false">Scénario de vie</button>
+        </div>
         <section class="tablette" id="tablette" aria-labelledby="tablette-t" hidden>
           <div class="tablette-tete">
-            <h3 id="tablette-t">Tablette de l'enfant</h3>
+            <h3 id="tablette-t" class="sr">Tablette de l'enfant</h3>
             <p id="tab-wifi" class="tab-wifi" aria-live="polite"></p>
           </div>
           <p class="tab-ecran" id="tab-ecran" role="status" aria-live="polite">Choisissez une commande : chaque ordre passe par le réseau que vous avez installé.</p>
           <div class="tab-onglets" id="tab-onglets" role="tablist" aria-label="Objets commandés"></div>
           <div class="tuiles" id="tab-tuiles"></div>
-          <label class="bascule"><input type="checkbox" id="tab-suivre" checked> Montrer l'effet en 3D (la vue se pose sur l'appareil)</label>
+          <label class="bascule"><input type="checkbox" id="tab-suivre" checked> Montrer l'effet en 3D</label>
           <p class="petit" id="tab-testes"></p>
+          <div class="tab-jauge" aria-hidden="true"><span id="tab-jauge"></span></div>
         </section>
-        <div class="scenario-zone">
-          <h3>Scénario de vie</h3>
+        <div class="scenario-zone" id="scenario-zone" hidden>
+          <h3>La journée de l'enfant</h3>
+          <p class="petit" id="scenario-intro">Lancez « Jouer le scénario » : il s'arrête à l'endroit où l'information ne passe plus.</p>
           <ol id="scenario-etapes" class="etapes-scenario" aria-live="polite"></ol>
         </div>
       </div>
@@ -157,34 +181,51 @@
 
   <section id="bilan" class="bilan" hidden></section>
 
-  <footer class="credits">
-    Maison : maison d'exemple de Sweet Home 3D, Emmanuel et Vincent Puybaret (CC BY), rénovée pour l'activité ·
-    Ascenseur : Space Mushrooms et Scopia Visual Interfaces Systems (CC BY 3.0) ·
-    Fauteuil roulant : bgamage, Blend Swap (CC BY 3.0) · 3D : three.js (MIT) ·
-    Vidéo : voix du professeur, musique Tina Ambient, « Digital future » (CC BY 3.0, Jamendo)
-  </footer>
-</main>
+  <dialog id="d-projet" aria-labelledby="d-projet-t">
+    <h2 id="d-projet-t">Le projet</h2>
+    <div class="situation">
+      <p data-consigne>L'un des enfants de la famille LAMY se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer et de vérifier le réseau de la maison.</p>
+    </div>
+    <h3>La maison en vidéo (1 min 27, voix et musique)</h3>
+    <div class="video-maison" id="video-maison">
+      <video id="video-lamy" controls preload="none" poster="video/visite-lamy.jpg" width="1280" height="720">
+        <source src="video/visite-lamy.mp4" type="video/mp4">
+        <track kind="subtitles" src="video/visite-lamy.vtt" srclang="fr" label="Français" default>
+        Votre navigateur ne lit pas la vidéo.
+      </video>
+      <p class="petit">Sous-titres affichés : bouton « CC » du lecteur pour les masquer.</p>
+    </div>
+    <details class="credits"><summary>Crédits</summary>
+      <p>Maison : maison d'exemple de Sweet Home 3D, Emmanuel et Vincent Puybaret (CC BY), rénovée pour l'activité ·
+      Ascenseur : Space Mushrooms et Scopia Visual Interfaces Systems (CC BY 3.0) ·
+      Fauteuil roulant : bgamage, Blend Swap (CC BY 3.0) · 3D : three.js (MIT) ·
+      Vidéo : voix du professeur, musique Tina Ambient, « Digital future » (CC BY 3.0, Jamendo)</p>
+    </details>
+    <form method="dialog"><button class="primaire">Fermer</button></form>
+  </dialog>
 
-<dialog id="d-accueil" aria-labelledby="d-accueil-t">
-  <form method="dialog" id="form-accueil">
-    <h2 id="d-accueil-t">Bienvenue dans la maison LAMY</h2>
-    <p data-consigne>Travaillez en binôme : le pilote manipule, le vérificateur relit et valide. Vous changerez de rôle à la mission 2.</p>
-    <p>Pour découvrir la maison, regardez d'abord la vidéo, en haut de la page.</p>
-    <label>Classe <input id="a-classe" required autocomplete="off" placeholder="5A"></label>
-    <label>Prénoms du binôme <input id="a-noms" required autocomplete="off" placeholder="Léa et Tom"></label>
-    <fieldset>
-      <legend>Niveau d'aide (vous pourrez le changer)</legend>
-      <label><input type="radio" name="a-aide" value="autonome" checked> Autonome : indices sur demande</label>
-      <label><input type="radio" name="a-aide" value="guide"> Guidé : le plan montre où poser</label>
-      <label><input type="radio" name="a-aide" value="accompagne"> Accompagné : pas à pas, un appareil à la fois</label>
-    </fieldset>
-    <p class="petit" id="a-reprise"></p>
-    <p><button class="primaire" value="ok">Commencer</button></p>
-  </form>
-</dialog>
+  <dialog id="d-accueil" aria-labelledby="d-accueil-t">
+    <form method="dialog" id="form-accueil">
+      <h2 id="d-accueil-t">Bienvenue dans la maison LAMY</h2>
+      <p data-consigne>L'un des enfants se déplace en fauteuil roulant. Avec sa tablette, il veut appeler l'ascenseur, ouvrir ses volets et allumer la lumière seul. À vous d'installer le réseau de la maison.</p>
+      <p data-consigne>Travaillez en binôme : le pilote manipule, le vérificateur relit et valide. Vous changerez de rôle à la mission 2.</p>
+      <div class="champs">
+        <label>Classe <input id="a-classe" required autocomplete="off" placeholder="5A"></label>
+        <label>Prénoms du binôme <input id="a-noms" required autocomplete="off" placeholder="Léa et Tom"></label>
+      </div>
+      <p class="petit" id="a-reprise"></p>
+      <fieldset class="cartes-choix trois">
+        <legend>Niveau d'aide (vous pourrez le changer)</legend>
+        <label><input type="radio" name="a-aide" value="autonome" checked><span><b>Autonome</b>Des indices quand vous en demandez</span></label>
+        <label><input type="radio" name="a-aide" value="guide"><span><b>Guidé</b>Le plan montre où poser</span></label>
+        <label><input type="radio" name="a-aide" value="accompagne"><span><b>Accompagné</b>Pas à pas, un appareil à la fois</span></label>
+      </fieldset>
+      <p class="accueil-actions"><button class="primaire grand" value="ok">Commencer</button> <button type="button" id="b-voir-video">Voir d'abord la vidéo de la maison (1 min 27)</button></p>
+    </form>
+  </dialog>
 
-<dialog id="d-lexique" aria-labelledby="d-lexique-t">
-  <h2 id="d-lexique-t">Lexique</h2>
+  <dialog id="d-lexique" aria-labelledby="d-lexique-t">
+    <h2 id="d-lexique-t">Lexique</h2>
   <dl class="lexique">
     <dt>Box Internet</dt><dd>Appareil qui reçoit Internet (ici par la fibre) et le partage dans la maison, par câble et en Wi-Fi.</dd>
     <dt>Commutateur (switch)</dt><dd>Appareil qui réunit plusieurs câbles RJ45 pour que les appareils communiquent entre eux.</dd>
@@ -198,19 +239,22 @@
     <dt>Objet connecté</dt><dd>Objet du quotidien relié au réseau : caméra, volet, lumière, détecteur…</dd>
     <dt>Réseau séparé</dt><dd>Second réseau de la box réservé aux objets connectés (ou aux invités), pour protéger les ordinateurs de la famille.</dd>
   </dl>
-  <form method="dialog"><button>Fermer</button></form>
-</dialog>
+
+    <form method="dialog"><button class="primaire">Fermer</button></form>
+  </dialog>
+</main>
 
 <script src="maison_plan.js"></script>
 <script src="scenario_formatif.js"></script>
 <script src="lamy_logique.js"></script>
+<script src="lamy_icones.js"></script>
 <script src="lamy_ui.js"></script>
-<script type="module" src="lamy_3d.js"></script>
+<script type="module" src="lamy_3d.js" onerror="window.LAMY3D_ECHEC = true; window.dispatchEvent(new Event('lamy:3d-absente'))"></script>
 <script>
 window.CONFORT_LECTURE = { hote: ".qui-zone", racine: "main", fonts: "../../../pp4g/fonts/",
   eleve: (function () { try { return (JSON.parse(localStorage.getItem("reseau-lamy:dernier") || "null") || {}).cle || ""; } catch (e) { return ""; } })() };
 window.LECTURE_IMMERSIVE = { racine: "main", hote: ".qui-zone", sectionsFermees: "", classeFermeture: "",
-  selecteurs: "h2, h3, .situation > p, .consigne p, p.consigne, .tab-ecran, .fiche p, .fiche legend, .resultat p, .etapes-scenario li, .lexique dd" };
+  selecteurs: "h2, h3, .situation > p, .consigne p, p.consigne, #form-accueil > p[data-consigne], .cartes-choix label, .tab-ecran, .fiche p, .fiche legend, .resultat p, .resultat li, .etapes-scenario li, .lexique dt, .lexique dd" };
 </script>
 <script src="../../../assets/js/confort-lecture.js" defer></script>
 <script src="../../../assets/js/lecture-immersive.js" defer></script>
