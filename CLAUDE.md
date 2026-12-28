@@ -271,6 +271,12 @@ envoyer, vider le stockage local, relire depuis le classeur, afficher.
   du plan, 1 px vaut un mètre. `placer()` écarte les pictogrammes des appareils, `placeEtiquette()` place les noms du matériel.
   `video/visite-lamy.mp4` porte la voix du professeur et ses sous-titres incrustés : elle reste à un clic de l'accueil et de la mission 4,
   avec le son, et le fichier `.vtt` n'est pas activé par défaut (il s'écrirait par-dessus).
+  Maison corrigée le 28 décembre 2026 (plan, visite et vidéo) : sanitaires PMR (WC suspendu, barre d'appui coudée, barre de relevage,
+  lavabo et douche accessibles : modèles `pmr/*.obj` dans le `.sh3d`), box domotique et fibre sur le mur ouest du bureau, ordinateur sur le
+  bureau, lampe et table retirées de la gaine de l'ascenseur. Le glb publié a été corrigé **après** le convertisseur : le relancer
+  depuis le `.sh3d` remurerait les « Porte ouverte » (un film de mur de 1 à 2 cm reste derrière elles) et demanderait de recuire la lumière.
+  Leur centre tombe à 33 cm du mur : l'extracteur les ramène sur le mur, sinon le plan et les collisions les ignorent. Cinq plans de la vidéo
+  (hall, salle d'eau, ascenseur, palier, bureau) ont été rendus de nouveau ; le son d'origine est recopié tel quel.
   Dans la visite, attendre `cabineArrivee()`, jamais un délai fixe : sur un poste lent la cabine n'est pas encore arrivée.
 - **Une capsule qui réunit plusieurs pages** (P11 exercices 1 et 2 partagent une même
   config dys) : `hote` et `racine` peuvent lister plusieurs sélecteurs, et les deux modules

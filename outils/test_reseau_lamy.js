@@ -54,6 +54,32 @@ function centre(P, nom) {
 }
 const BOX = { niveau: "level0", x: 9.9, y: 5.6 };          // dans le bureau, près de la fibre
 
+/* Corrections du 28 décembre 2026 : portes murées, box dans l'embrasure, sanitaires non adaptés. */
+const auMur = (x, y, w) => {
+  const [ax, ay] = w.a, dx = w.b[0] - ax, dy = w.b[1] - ay, l2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy) - w.ep / 2;
+};
+test("plan : chaque porte est dans un mur (sinon le mur reste plein derrière elle)", () => {
+  const P = charger("maison_plan.js");
+  for (const p of P.portes) {
+    const d = Math.min(...P.murs.filter((w) => w.niveau === p.niveau).map((w) => auMur(p.x, p.y, w)));
+    assert.ok(d < 0.12, `${p.nom} (${p.x} ; ${p.y}) à ${d.toFixed(2)} m du mur`);
+  }
+});
+test("plan : la fibre et la box domotique sont fixées à un mur, hors du passage des portes", () => {
+  const P = charger("maison_plan.js"), box = P.appareils.find((a) => a.id === "box_domotique");
+  for (const o of [P.fibre, box]) {
+    assert.ok(Math.min(...P.murs.filter((w) => w.niveau === o.niveau).map((w) => Math.abs(auMur(o.x, o.y, w)))) < 0.05, "pas contre un mur");
+    for (const p of P.portes) if (p.niveau === o.niveau) assert.ok(Math.hypot(p.x - o.x, p.y - o.y) > p.l / 2 + 0.5, "devant une porte");
+  }
+});
+test("maison 3D : sanitaires PMR présents, objets pris dans l'ascenseur retirés, taille annoncée juste", () => {
+  const fs = require("fs"), glb = fs.readFileSync(path.join(DOSSIER, "3d", "maison_lamy.glb"));
+  const noms = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString("utf8")).nodes.map((n) => n.name || "");
+  for (const n of ["WC suspendu PMR", "Barre d'appui coudée PMR", "Barre de relevage PMR", "Lavabo suspendu PMR", "Douche de plain-pied PMR"]) assert.ok(noms.includes("Meubles Rez-de-chaussée|" + n), n + " absent");
+  for (const n of ["Rez-de-chaussée|WC.002", "Rez-de-chaussée|Suspension.003", "Étage|Table carrée.005"]) assert.ok(!noms.includes("Meubles " + n), n + " encore là");
+  assert.ok(fs.readFileSync(path.join(DOSSIER, "lamy_3d.js"), "utf8").includes("e.total || " + glb.length), "taille du glb à mettre à jour dans lamy_3d.js");
+});
 test("signal : la box seule (bureau) ne couvre pas la chambre de l'enfant ni la chambre de l'étage", () => {
   const P = charger("maison_plan.js"), L = charger("lamy_logique.js");
   for (const nom of ["Chambre de l'enfant", "Chambre de la sœur"]) {

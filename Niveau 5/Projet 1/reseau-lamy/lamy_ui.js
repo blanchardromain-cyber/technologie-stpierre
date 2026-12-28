@@ -98,10 +98,10 @@
   })();
   function bas(niveau) { return B[niveau || ui.niveau]; }
   /* Certains appareils sont à 30 cm l'un de l'autre (détecteur et caméra de la porte), la tablette est exactement sous le
-     plafonnier, et une prise se pose souvent juste derrière son appareil : on écarte les pictogrammes des appareils (jamais le
+     plafonnier, et une prise se pose souvent juste derrière son appareil ; la box domotique, fixée au mur du bureau, se dessine côté bureau : on écarte les pictogrammes des appareils (jamais le
      matériel posé par l'élève), avec un trait vers la vraie position. */
   function placer() {
-    var pts = P.appareils.map(function (a) { var q = L.positionAppareil(P, SC, a.id); return { id: a.id, niveau: q.niveau, x: q.x + (a.id === "tablette" ? 0.35 : 0), y: q.y + (a.id === "tablette" ? 0.35 : 0), r: R }; });
+    var pts = P.appareils.map(function (a) { var q = L.positionAppareil(P, SC, a.id); return { id: a.id, niveau: q.niveau, x: q.x + (a.id === "tablette" ? 0.35 : a.id === "box_domotique" ? 0.56 : 0), y: q.y + (a.id === "tablette" ? 0.35 : 0), r: R }; });
     pts.push({ id: "fibre", niveau: P.fibre.niveau, x: P.fibre.x, y: P.fibre.y, r: 0.3, fixe: true });
     etat.materiel.forEach(function (m) { pts.push({ niveau: m.niveau, x: m.x, y: m.y, r: m.type === "prise" ? 0.36 : 0.48, fixe: true }); });
     for (var t = 0; t < 60; t++) pts.forEach(function (a, i) {
@@ -221,9 +221,9 @@
     dessinerMaison(gP, gM, gT, niveau, actif ? ui.zones : null, true);   // le bilan imprimé ne garde pas l'aide
     if (options.couverture) dessinerCouverture(gC, niveau);
     if (P.fibre.niveau === niveau) {
-      gT.appendChild(sv("rect", { x: P.fibre.x - 0.2, y: P.fibre.y - 0.2, width: 0.4, height: 0.4, rx: 0.05, fill: "#1b2430" }));
-      gT.appendChild(sv("circle", { cx: P.fibre.x, cy: P.fibre.y, r: 0.08, fill: "#ffd35a" }));
-      gT.appendChild(texte(P.fibre.x - 0.32, P.fibre.y + 0.75, "Arrivée fibre", 0.38, { "font-weight": 700, "text-anchor": "end" }));
+      gT.appendChild(sv("rect", { x: P.fibre.x - 0.05, y: P.fibre.y - 0.2, width: 0.4, height: 0.4, rx: 0.05, fill: "#1b2430" }));
+      gT.appendChild(sv("circle", { cx: P.fibre.x + 0.15, cy: P.fibre.y, r: 0.08, fill: "#ffd35a" }));
+      gT.appendChild(texte(P.fibre.x + 0.47, P.fibre.y + 0.13, "Arrivée fibre", 0.38, { "font-weight": 700, "text-anchor": "start" }));
     }
     // liaisons : câble (trait plein, à angle droit) ou Wi-Fi (pointillés vers la meilleure borne)
     function trait(a, b, wifi, fort) {

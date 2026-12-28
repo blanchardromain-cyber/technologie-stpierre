@@ -19,13 +19,7 @@ let mode = "ensemble", actif = false, charge = null;   // mode : ensemble, faute
 const fauteuil = { niveau: "level0", x: -1.0, y: 6.9, cap: Math.PI };   // cap : direction du regard dans le plan
 let cabineNiveau = "level1", cabineAnim = null, touches = {}, appui = {}, elan = { v: 0, r: 0 }, glisse = null, scenarioEnCours = false, arretScenario = false;   // la cabine attend à l'étage
 
-/* Meubles de la maison d'origine qui, depuis la rénovation, traversent la gaine de l'ascenseur ou flottent entre
-   deux niveaux (relevé du 18/12/2026 : boîtes englobantes contre les murs du plan). Masqués à l'affichage.
-   Noms sans espace, point ni « _ » : GLTFLoader remplace les espaces par « _ » et retire les points. */
-const INTRUS = ["MeublesRez-de-chaussée|Suspension003", "MeublesRez-de-chaussée|Appliquemurale002",
-  "MeublesÉtage|Tablecarrée005", "MeublesÉtage|Lampedebureau003"];
 const aide = (t) => { $("visite-aide").textContent = t; };
-const nomCourt = (n) => n.replace(/[ _.]/g, "");
 
 /* ── Collisions : murs du niveau, ouverts aux portes d'au moins 0,80 m ─── */
 const MURS = { level0: [], level1: [] };
@@ -133,14 +127,13 @@ async function initialiser() {
       maison.traverse((o) => {
         if (o.isMesh) { o.castShadow = o.receiveShadow = true; }
         if (/^Ascenseur\|/.test(o.name)) cabine.push(o);
-        if (INTRUS.includes(nomCourt(o.name))) o.userData.intrus = true;
         if (/^Fauteuil\|/.test(o.name)) chaise = o;
         const app = /^Appareils\|APP_(.+)$/.exec(o.name); if (app) APP[app[1]] = o;
       });
       appliquerLumiereCuite(maison);
       scene.add(maison); poserSol(); preparerObjets(); preparerChaise(); placerCabine(cabineNiveau); taille(); attente.remove(); ok();
-    }, (e) => {   // progression réelle : le fichier pèse 1,2 Mo
-      const part = Math.min(1, e.loaded / (e.total || 1211272)); attente.querySelector("span").style.width = Math.round(part * 100) + "%";
+    }, (e) => {   // progression réelle : le fichier pèse 1,1 Mo
+      const part = Math.min(1, e.loaded / (e.total || 1125356)); attente.querySelector("span").style.width = Math.round(part * 100) + "%";
     }, (e) => { vue.innerHTML = "<p class='sans3d'>La maison 3D n'a pas pu être chargée (connexion ?). Rechargez la page pour réessayer ; le reste du simulateur fonctionne.</p>"; ko(e); });
   });
   return charge;
@@ -218,7 +211,7 @@ function visibilite() {
   $("v-pad").hidden = mode === "ensemble"; $("v-sans-etage").disabled = mode !== "ensemble"; if (!maison) return;
   maison.traverse((o) => {
     if (!o.name) return;
-    if (o.userData.intrus || /^Toit\|/.test(o.name)) o.visible = false;
+    if (/^Toit\|/.test(o.name)) o.visible = false;
     else if (/^Plafonds[ _]/.test(o.name)) o.visible = mode !== "ensemble";   // GLTFLoader remplace les espaces par « _ »
     else if (/Étage\|/.test(o.name) && mode === "ensemble") o.visible = !$("v-sans-etage")?.checked;
   });
@@ -250,7 +243,7 @@ function avancer(d) {
   else if (libre(fauteuil.niveau, fauteuil.x, ny)) fauteuil.y = ny;
 }
 const POINTS = [
-  ["Chambre de l'enfant", "level0", -0.9, 6.9, Math.PI * 0.9], ["Salle d'eau", "level0", -0.6, 5.6, Math.PI],
+  ["Chambre de l'enfant", "level0", -0.9, 6.9, Math.PI * 0.9], ["Salle d'eau", "level0", -3.2, 5.55, -0.36],
   ["Séjour", "level0", 7.6, 8.6, Math.PI * 1.1], ["Entrée", "level0", 7.8, 1.0, Math.PI * 0.45],
   ["Bureau", "level0", 11.8, 8.5, 1.94], ["Ascenseur", "level0", 10.4, 3.16, 0], ["Palier de l'étage", "level1", 10.6, 3.16, 0]];
 function allerA(niveau, x, y, cap) {
@@ -400,15 +393,7 @@ function preparerObjets() {
   poserVolet("volet_chambre", objets.volet_chambre); poserVolet("volet_sejour", objets.volet_sejour);
   for (const id in OMBRE) OMBRE[id].voile = volumePiece(OMBRE[id].piece, new THREE.MeshBasicMaterial({ color: 0x050a14, opacity: 0 }), 1);
   FX.tv = ecran(1.36, 0.78, 5.73, 1.57, 9.40, Math.PI, dessinTV);
-  FX.ordinateur = ecran(0.52, 0.31, 12.315, 1.0, 6.62, 0, dessinPC);
-  /* Le glb du 10/12 pose l'ordinateur sur la table basse, à 78 cm, dans le vide. On le porte sur le vrai bureau
-     (Table carrée.001, plateau à 70 cm, y 9,38-10,38), écran tourné vers la chaise, comme dans appareils.json du 18/12.
-     Ne s'applique qu'à un glb encore à l'ancienne place (un glb régénéré depuis appareils.json est déjà juste). */
-  if (APP.ordinateur && APP.ordinateur.position.z < 8) {
-    const pc = new THREE.Group(); pc.position.set(12.315, 0, 6.65); scene.add(pc);
-    [APP.ordinateur, APP.ordinateur_pied, FX.ordinateur].forEach((o) => o && pc.attach(o));
-    pc.position.set(11.2, -0.08, 10.0); pc.rotation.y = Math.PI;
-  }
+  FX.ordinateur = ecran(0.52, 0.31, 11.2, 0.92, 10.03, Math.PI, dessinPC);   // sur le bureau, tourné vers la chaise
   FX.cam_voyant = voyant(9.25, 2.27, 0.60, 0xff2a2a);
   FX.det_porte = voyant(8.95, 2.04, 0.52, 0xff2a2a); FX.det_hall = voyant(6.20, 2.22, 4.20, 0xff2a2a);
   camCamera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 40); camCamera.position.set(9.32, 2.15, 0.62); camCamera.lookAt(13.0, 0.9, 0.5);

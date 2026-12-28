@@ -8,6 +8,7 @@ de la fibre, appareils pré-placés (appareils.json).
       "Niveau 5/Projet 1/reseau-lamy/source/appareils.json" "Niveau 5/Projet 1/reseau-lamy/maison_plan.js"
 """
 import json
+import math
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
@@ -63,6 +64,23 @@ for d in root.iter("doorOrWindow"):
     o = {"niveau": d.get("level"), "x": m(F(d, "x")), "y": m(F(d, "y")), "l": m(F(d, "width")),
          "angle": round(F(d, "angle"), 4), "nom": d.get("name")}
     (portes if "orte" in d.get("name", "") else fenetres).append(o)
+
+# Le modèle « Porte ouverte » comprend le battant : son centre tombe à 33 cm du mur. On ramène la porte sur le mur
+# qu'elle traverse, sinon le plan la dessine au milieu de la pièce et le mur reste plein dans la visite.
+for o in portes:
+    ux, uy = math.cos(o["angle"]), math.sin(o["angle"])
+    proches = []
+    for w in murs:
+        (x1, y1), (x2, y2) = w["a"], w["b"]
+        L = math.hypot(x2 - x1, y2 - y1)
+        vx, vy = (x2 - x1) / L, (y2 - y1) / L
+        t, d = (o["x"] - x1) * vx + (o["y"] - y1) * vy, (o["x"] - x1) * -vy + (o["y"] - y1) * vx
+        if w["niveau"] == o["niveau"] and abs(ux * vy - uy * vx) < 0.1 and 0 <= t <= L:
+            proches.append((abs(d), w["ep"], x1 + t * vx, y1 + t * vy))
+    if proches and 0.2 < min(proches)[0] < 0.4:
+        _, _, o["x"], o["y"] = min(proches)
+        o["x"], o["y"] = round(o["x"], 3), round(o["y"], 3)
+        print("porte ramenée sur son mur :", o["nom"], o["niveau"], o["x"], o["y"])
 
 A = json.load(open(APP, encoding="utf-8"))
 def pt(a):
