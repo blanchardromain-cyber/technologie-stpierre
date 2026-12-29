@@ -234,6 +234,8 @@
     /* Anneau : travaux validés sur activités ouvertes du dossier (sans les corrigés,
        qui ne se valident jamais), lus sur les cartes affichées. */
     $$(".dossier", hote).forEach(function (d) {
+      /* Aucune capsule du dossier n'envoie de copie (P14) : l'anneau resterait à zéro pour toujours. */
+      if (!SEQUENCES_DEF.some(function (s) { return d.id === "dossier-" + s.niveau.charAt(0) + "-" + numeroSequence(s) && comptePourMoi(s); })) return;
       var cartes = $$(".scard:not(.b-cor):not(.locked)", d);
       var ouv = cartes.length, val = cartes.filter(function (k) { return /Travail valid/.test(k.textContent); }).length, bt = $(".dossier-bt", d);
       if (!bt || !ouv || !user || isProf || isCollegue || $(".b-ring", bt)) return;

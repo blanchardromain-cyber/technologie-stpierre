@@ -4492,7 +4492,7 @@ body.est-prof .prof-only{display:block}
           </button>
         </div>
         <div class="sgr" id="stats"></div>
-        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-28e</span></div>
+        <div class="stit">&#x1F4CB; Soumissions<span title="Version du fichier index.html actuellement charg&eacute;e. Si elle ne correspond pas &agrave; la derni&egrave;re mise en ligne, forcez le rechargement (Ctrl+Maj+R)." style="margin-left:10px;font-size:11px;font-weight:600;color:var(--td);background:var(--gr);border:1px solid var(--gb);border-radius:10px;padding:2px 9px;vertical-align:middle">build 2026-12-29a</span></div>
         <div class="fbar">
           <button type="button" class="btnr" onclick="goPage('pg-eclairage5e-suivi')" title="Suivi de classe de la capsule P3 5e (éclairage)">&#x1F4CA; Suivi &eacute;clairage 5e</button>
           <select class="fsel" id="fcap" onchange="renderSubs()">
@@ -5972,6 +5972,21 @@ body.est-prof .prof-only{display:block}
       </div>
     </div>
 
+    <!-- RÉPARER UN SYSTÈME TECHNIQUE 4e : CAPSULE P14 (activité embarquée depuis le dépôt techno-p14-reparer) -->
+    <div id="pg-p14-rep" class="h">
+      <div class="phdr">
+        <button class="btnbk" onclick="goPage('pg-dash')">&#x2190; Retour</button>
+        <h2 style="font-size:17px;font-weight:700">P14 - R&eacute;parer un syst&egrave;me technique</h2>
+        <p style="font-size:13px;color:var(--td);margin:0;line-height:1.5">Rien n'est envoy&eacute; : &agrave; la fin, clique sur <strong>&laquo;&nbsp;Imprimer mon rapport&nbsp;&raquo;</strong>.</p>
+      </div>
+      <!-- Même largeur que le simulateur LAMY : sous 1100 px, la capsule passe sur une seule colonne. -->
+      <div style="margin:-10px min(0px, calc(50% - 50vw + 24px)) 0">
+      <iframe id="p14-rep-frame" data-src="https://blanchardromain-cyber.github.io/techno-p14-reparer/" title="P14 - Réparer un système technique (4e)"
+        style="display:block;width:100%;height:calc(100vh - 156px);min-height:500px;border:1px solid var(--gb);border-radius:12px;background:#e7ecf3"
+        loading="lazy"></iframe>
+      </div>
+    </div>
+
     <!-- REMÉDIATION HUB -->
     <div id="pg-rem" class="h">
       <div class="phdr">
@@ -6841,7 +6856,7 @@ var SEQUENCES_DEF = [
   {id:"p11-ex5-cor", cat:"exo", ordre:115.5, niveau:"4ème", titre:"P11 — Exercice n°5 — Corrigé", desc:"Corrigé personnalisé avec les données de l'élève. Code donné par le professeur.", couleur:"var(--vt)", code:"#rXXq0BXrOwpFXS75Ep/UkF1QKvRpQCjZMx0k3oQ2fBk=", open:true},
   {id:"cap1", cat:"act", ordre:130, niveau:"4ème", titre:"P13 — Biomimétisme — Activité 1", desc:"Comment la technologie s'inspire-t-elle du vivant ?", couleur:"var(--vt)", code:"#DDa8mE9tVmymp3UKvUmAZFgt9EbsbSVBSEWrpEHl3GY=", open:true},
   {id:"rem1", cat:"exo", ordre:131, niveau:"4\u00e8me", titre:"Rem&eacute;diation P13", desc:"Rattrapage &mdash; Dessin technique, Proc&eacute;d&eacute;s, Programmation.", couleur:"var(--or)", code:"#+bTRhKgflIx0bm7ZIMWn4xoCD9ybefPt96MgaY9u3+I=", open:true},
-  {id:"seq2", ordre:140, niveau:"4ème", titre:"P14 — Prochain thème", desc:"Disponible prochainement.", couleur:"var(--gb)", code:"", open:false},
+  {id:"p14-rep", cat:"act", horsBilan:true, ordre:140, niveau:"4ème", titre:"P14 - Réparer un système technique", desc:"Un distributeur de perles est en panne : constate, cherche l'origine de la panne, change la pièce, puis valide la réparation. Système en 3D, multimètre simulé, aides au choix et lecture à voix haute.", couleur:"#B45309", code:"", open:true},
   {id:"dc", cat:"eval", ordre:900, niveau:"4ème", titre:"Devoir Commun — 30 min", desc:"Épreuve évaluée : cardiofréquencemètre &amp; aquaponie. Code fourni par le professeur.", couleur:"var(--vi)", code:"#CyU0lRgKGbq3SOlgIBDpuok3JG49RHadt4+6egSdnqo=", open:true},
   {id:"dc-corrige", cat:"eval", ordre:901, niveau:"4ème", titre:"Corrigé Devoir Commun", desc:"Code d'accès au corrigé.", couleur:"var(--vt)", code:"#QdkH3pVjgd0fVtXSaiP1HLnNSGI/4BamjngtaDnpEE8=", open:true},
   {id:"seq3", ordre:30, niveau:"3ème", titre:"P3 — À venir", desc:"Séquence 3ème à venir.", couleur:"var(--gb)", code:"", open:false}
@@ -7539,6 +7554,10 @@ function goPage(pid) {
     var miIfr = document.getElementById("mila5e-frame");
     if (miIfr && !miIfr.getAttribute("src")) miIfr.src = miIfr.getAttribute("data-src");
   }
+  if (pid === "pg-p14-rep") {
+    var p14Ifr = document.getElementById("p14-rep-frame");
+    if (p14Ifr && !p14Ifr.getAttribute("src")) p14Ifr.src = p14Ifr.getAttribute("data-src");
+  }
   if (pid === "pg-quiz") initQuiz();
   if (pid === "pg-cap") updCapSidebar();
   if (pid === "pg-p12") {
@@ -7716,7 +7735,7 @@ var DOSSIERS_SEQ = {
     11: { titre:"P11 &mdash; L'eau, ressource essentielle",           icone:"&#x1F4A7;",         couleur:"#0288D1" },
     12: { titre:"P12 &mdash; Technologie &amp; Alimentation",         icone:"&#x1F374;"     , couleur:"#C55A11" },
     13: { titre:"P13 &mdash; Biomim&eacute;tisme",                    icone:"&#x1F98E;",         couleur:"#1E6B3B" },
-    14: { titre:"P14 &mdash; Prochain th&egrave;me",                  icone:"&#x1F552;",         couleur:"#94A3B8" },
+    14: { titre:"P14 - R&eacute;parer un syst&egrave;me technique",   icone:"&#x1F527;",         couleur:"#B45309" },
     90: { titre:"&Eacute;valuations",                                 icone:"&#x1F4CB;",         couleur:"#7B2C8B" }
   },
   "3ème": {
@@ -7946,6 +7965,8 @@ function renderDash() {
           badgeHtml = '<span class="badge" style="background:#E0F2FE;color:#0369A1;font-weight:700">&#x1F310; Activit&eacute; &eacute;l&egrave;ve</span>';
         } else if (s.id === "batiment5e") {
           badgeHtml = '<span class="badge" style="background:#FCE4D6;color:#C55A11;font-weight:700">&#x1F3D7;&#xFE0F; Activit&eacute; &eacute;l&egrave;ve</span>';
+        } else if (s.id === "p14-rep") {
+          badgeHtml = '<span class="badge" style="background:#FEF3E2;color:#7A3E06;font-weight:700">&#x1F527; Activit&eacute; &eacute;l&egrave;ve</span>';
         } else if (s.id === "dc" || s.id === "dc-corrige") {
           badgeHtml = "";
         } else {
@@ -8014,6 +8035,7 @@ function renderDash() {
       else if (s.id === "filius5e-cor") clickAction = "onclick=\"goPage('pg-filius5e-cor')\"";
       else if (s.id === "maison5e") clickAction = "onclick=\"goPage('pg-maison5e')\"";
       else if (s.id === "mila5e") clickAction = "onclick=\"goPage('pg-mila5e')\"";
+      else if (s.id === "p14-rep") clickAction = "onclick=\"goPage('pg-p14-rep')\"";
       else if (s.id === "reseau-lamy") clickAction = "onclick=\"goPage('pg-reseau-lamy')\"";
       /* Une tuile cliquable s'ouvre aussi au clavier : Tab pour l'atteindre, Entrée ou Espace (tuileAuClavier). */
       carte += '<div class="scard' + (!isOpen ? ' locked" style="cursor:default' : '') + '" ' + clickAction + (clickAction ? ' tabindex="0" role="button"' : '') + '>';
@@ -8120,6 +8142,7 @@ function tryUnlock() {
     else if (pendingSeq === "filius5e-cor") goPage("pg-filius5e-cor");
     else if (pendingSeq === "maison5e") goPage("pg-maison5e");
     else if (pendingSeq === "mila5e") goPage("pg-mila5e");
+    else if (pendingSeq === "p14-rep") goPage("pg-p14-rep");
     else if (pendingSeq === "reseau-lamy") goPage("pg-reseau-lamy");
     else goPage("pg-dash");
     renderDash();
