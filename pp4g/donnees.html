@@ -65,9 +65,10 @@
 
 <div class="bloc carte-instrument">
   <h2 class="etape-checklist"><span class="num-checklist">2</span> Exporter une sauvegarde</h2>
-  <p>Fichier de secours téléchargé sur ce téléphone — à réimporter ici en cas d'effacement, ou à ramener sur le PC.</p>
+  <p>Fichier de secours téléchargé sur ce téléphone : classes, plans de classe et équipes de ménage. À réimporter à l'étape 1 en cas d'effacement ou sur un nouveau téléphone. Les codes (PIN, code PROF du Hub) n'y sont pas.</p>
   <label class="case"><input type="checkbox" id="avecPhotos"> inclure les photos (fichier plus volumineux — utile si tu changes de téléphone)</label>
   <button id="btnExporter" class="sec">Exporter une sauvegarde</button>
+  <div class="recap" id="recapExport" role="status" style="display:none"></div>
 </div>
 
 <div class="bloc carte-instrument">
@@ -89,6 +90,48 @@
 <script>
 function nomCleDepuisFichier(fichier) {
   return fichier.name.replace(/\.[^.]+$/, "");
+}
+
+// ---------- plans de classe et ménage dans la sauvegarde ----------
+// Ces deux outils rangent leur travail dans localStorage, pas dans IndexedDB : sans cette partie,
+// la sauvegarde les oubliait. Liste BLANCHE volontaire : localStorage contient aussi le code PROF
+// du Hub et le jeton Drive, qui ne doivent jamais partir dans un fichier.
+const CLE_MENAGE = "equipes-menage-4G";                                // outils/equipes-menage.html
+const PREFIXE_PLANS = "plan-de-classe-";                               // outils/plan-de-classe.html
+const CLE_CLASSES_PLAN = "plan-de-classe-classes-importees";
+const estCleOutil = cle => cle === CLE_MENAGE || cle.startsWith(PREFIXE_PLANS);
+const estDictionnaire = cle => cle === CLE_CLASSES_PLAN || (cle.startsWith(PREFIXE_PLANS) && cle.endsWith("-plans"));
+
+function lireOutils() {
+  const outils = {};
+  Object.keys(localStorage).filter(estCleOutil).forEach(cle => {
+    try { outils[cle] = JSON.parse(localStorage.getItem(cle)); } catch (e) { /* entrée illisible : ignorée */ }
+  });
+  return outils;
+}
+
+function decrireOutils(outils) {
+  const cles = Object.keys(outils);
+  const nbPlans = cles.filter(c => estDictionnaire(c) && c !== CLE_CLASSES_PLAN)
+    .reduce((n, c) => n + Object.keys(outils[c] || {}).length, 0);
+  const nbEnCours = cles.filter(c => c.startsWith(PREFIXE_PLANS) && !estDictionnaire(c)).length;
+  const menage = outils[CLE_MENAGE];
+  const nbEquipes = menage && menage.equipes ? menage.equipes.length : 0;
+  return "Plans de classe : " + nbPlans + " enregistré(s), " + nbEnCours + " en cours" +
+    "\nMénage : " + (nbEquipes ? nbEquipes + " équipes" : "aucune équipe");
+}
+
+// Les plans nommés s'ajoutent à ceux du téléphone (même nom = remplacé) ; le reste est remplacé.
+function restaurerOutils(outils) {
+  Object.keys(outils).filter(estCleOutil).forEach(cle => {
+    let valeur = outils[cle];
+    if (estDictionnaire(cle)) {
+      let present = {};
+      try { present = JSON.parse(localStorage.getItem(cle)) || {}; } catch (e) { /* illisible : on repart de la sauvegarde */ }
+      valeur = Object.assign({}, present, valeur);
+    }
+    localStorage.setItem(cle, JSON.stringify(valeur));
+  });
 }
 
 function analyserListe(texte, nomClasse) {
@@ -188,6 +231,12 @@ document.getElementById("btnImporter").onclick = async () => {
 
     let nbClassesImportees = 0, nbElevesImportes = 0;
     if (donnees.format === "pp4g-sauvegarde-v1") {
+      if (donnees.outils && Object.keys(lireOutils()).length &&
+          !confirm("Ce téléphone contient déjà des plans de classe ou des équipes de ménage.\n\n" +
+            "Restaurer la sauvegarde remplacera les équipes de ménage, les plans en cours et les plans de même nom.\n\nContinuer ?")) {
+        afficherRecap("Restauration annulée : rien n'a été modifié.", "erreur");
+        return;
+      }
       // Réimport d'une sauvegarde exportée par cette app (idempotent) : restaure chaque classe + photos.
       for (const c of donnees.classes) { await PP4G.importerClasse(c); nbClassesImportees++; nbElevesImportes += c.eleves.length; }
       if (donnees.photos) {
@@ -195,6 +244,10 @@ document.getElementById("btnImporter").onclick = async () => {
           const blob = await fetch(dataUrl).then(r => r.blob());
           await PP4G.importerPhoto(cle, blob);
         }
+      }
+      if (donnees.outils) {
+        restaurerOutils(donnees.outils);
+        if (donnees.menageRoulement) await PP4G.meta.ecrire("menageRoulement", donnees.menageRoulement); // tuile Ménage de l'accueil
       }
     } else {
       await PP4G.importerClasse(donnees);
@@ -214,7 +267,9 @@ document.getElementById("btnImporter").onclick = async () => {
 
     afficherRecap(
       (donnees.format === "pp4g-sauvegarde-v1"
-        ? nbClassesImportees + " classe(s) restaurée(s), " + nbElevesImportes + " élève(s) au total"
+        ? nbClassesImportees + " classe(s) restaurée(s), " + nbElevesImportes + " élève(s) au total\n" +
+          (donnees.outils ? decrireOutils(donnees.outils)
+            : "Sauvegarde d'une ancienne version : elle ne contient ni plans de classe ni ménage.")
         : nbElevesImportes + " élèves importés (" + donnees.classe + ")")
       + (nbPhotos ? ", " + nbPhotos + " photo(s)" : "")
       + "\nStockage persistant : " + persistance,
@@ -235,12 +290,18 @@ document.getElementById("btnExporter").onclick = async () => {
   try {
     const avecPhotos = document.getElementById("avecPhotos").checked;
     const donnees = await PP4G.exporterTout(avecPhotos);
-    const paquet = { format: "pp4g-sauvegarde-v1", exporte: new Date().toISOString(), classes: donnees.classes, photos: donnees.photos };
+    const outils = lireOutils();
+    const paquet = { format: "pp4g-sauvegarde-v1", exporte: new Date().toISOString(), classes: donnees.classes, photos: donnees.photos,
+      outils, menageRoulement: await PP4G.meta.lire("menageRoulement") };
     const blob = new Blob([JSON.stringify(paquet)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "sauvegarde-pp4g-" + new Date().toISOString().slice(0, 10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
+    const zone = document.getElementById("recapExport");
+    zone.style.display = "block"; zone.className = "recap ok";
+    zone.textContent = "Contenu de la sauvegarde :\n" + donnees.classes.length + " classe(s), " +
+      (avecPhotos ? Object.keys(donnees.photos || {}).length + " photo(s)" : "sans les photos") + "\n" + decrireOutils(outils);
   } finally {
     btn.disabled = false;
   }

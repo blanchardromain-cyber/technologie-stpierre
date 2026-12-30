@@ -58,7 +58,11 @@ disponible — Recharger ». Un tap suffit. Rien à réinstaller.
 ## 5. Sauvegarde et changement de téléphone
 
 Dans **⚙️ Données** → **Exporter une sauvegarde** : télécharge un fichier JSON
-(élèves + plans + roulements — photos incluses si la case est cochée).
+(élèves, plans de classe, équipes et roulement de ménage ; photos incluses si
+la case est cochée). Le récapitulatif affiché dit ce que le fichier contient.
+Les codes n'y sont pas : le PIN, le code PROF du Hub et la connexion Drive des
+CR de réunion sont à ressaisir. Le brouillon de CR en cours n'y est pas non plus.
+Une sauvegarde faite avant la version v48 ne contient ni plans ni ménage.
 
 - **Assurance-vie** : si le téléphone efface ses données (Chrome vidé, app
   désinstallée), ce fichier permet de tout restaurer via **Importer**.
