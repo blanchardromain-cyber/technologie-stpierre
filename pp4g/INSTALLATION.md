@@ -28,9 +28,11 @@ public, les données ne le sont jamais — voir Rappels RGPD).
    **Importer**. Un récapitulatif confirme le nombre d'élèves importés.
 4. **Supprimer le fichier des Téléchargements du téléphone** une fois importé
    (il a fait son travail, pas de raison qu'il traîne).
-5. Photos (optionnel, dès qu'elles existent — prévues vers le 15-20 septembre) :
-   même écran, sélectionner plusieurs photos nommées `NOM Prénom.jpg` (comme
-   dans `Prof Principal 4e/donnees/photos/` sur le PC).
+5. Photos (optionnel) : même écran, champ **Photos**, avec ou sans fichier
+   élèves. Dans le sélecteur, ouvrir le menu ☰ puis **Drive**, aller dans le
+   dossier de la classe, appui long sur une photo, menu ⋮, **Tout sélectionner**,
+   puis **Importer**. Les fichiers doivent s'appeler `NOM Prénom.jpg`. Le
+   récapitulatif donne le nombre d'élèves qui ont leur photo et ceux sans photo.
 
 Alternative sans Drive : câble USB ou Quick Share depuis le PC vers le
 téléphone, puis même procédure d'import.
