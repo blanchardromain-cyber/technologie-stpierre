@@ -744,7 +744,7 @@ function initClasses(classeADemarrer) {
   // catalogue = IndexedDB (via js/donnees.js, une ou plusieurs classes importées) + classes importées via l'outil (localStorage)
   catalogue = {};
   if (window.CLASSES) Object.assign(catalogue, window.CLASSES);
-  else if (window.DONNEES_4G) catalogue[window.DONNEES_4G.classe] = window.DONNEES_4G;
+  else if (window.DONNEES_4G && PP4G.source === "globals") catalogue[window.DONNEES_4G.classe] = window.DONNEES_4G;
   Object.assign(catalogue, lireImports());
   const noms = Object.keys(catalogue);
   if (!noms.length) return false;

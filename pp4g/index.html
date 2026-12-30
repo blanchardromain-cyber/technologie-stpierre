@@ -122,7 +122,7 @@ if ("serviceWorker" in navigator) {
 <script>
 // Instruments vivants : les tuiles affichent l'état réel des données importées.
 PP4G.ready().then(async function () {
-  var classes = await PP4G.listerClasses();
+  var classes = await PP4G.toutesClasses();
   var eleves = [];
   classes.forEach(function (c) { (c.eleves || []).forEach(function (e) { eleves.push(e); }); });
   var n = eleves.length;

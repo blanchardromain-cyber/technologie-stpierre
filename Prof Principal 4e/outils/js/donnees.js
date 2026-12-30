@@ -25,6 +25,7 @@
  *   PP4G.importerClasse({classe, annee, eleves, ...}) -> Promise
  *   PP4G.importerPhoto(cle, blob)                     -> Promise   (cle = "NOM Prénom")
  *   PP4G.listerClasses()                              -> Promise<[{classe,annee,eleves}]>
+ *   PP4G.toutesClasses()                              -> Promise<[...]>  (+ classes du plan de classe)
  *   PP4G.supprimerClasses(noms)                       -> Promise<nb>  (nom ou tableau de noms)
  *   PP4G.exporterTout(avecPhotos)                     -> Promise<{classes, photos?}>
  *   PP4G.effacerTout()                                -> Promise  (vide les 4 magasins)
@@ -84,6 +85,15 @@ window.PP4G = (function () {
     });
   }
 
+  // Classes importees par le bouton « Importer une classe » du plan de classe (localStorage).
+  function classesDuPlan() {
+    try {
+      var imports = JSON.parse(localStorage.getItem("plan-de-classe-classes-importees")) || {};
+      return Object.keys(imports).map(function (n) { return imports[n]; })
+        .filter(function (c) { return c && c.classe && Array.isArray(c.eleves); });
+    } catch (e) { return []; }
+  }
+
   function chargerDepuisIdb() {
     return ouvrirBase().then(function (db) {
       if (!db) return;
@@ -95,6 +105,11 @@ window.PP4G = (function () {
             window.CLASSES = {};
             classes.forEach(function (c) { if (c && c.classe) window.CLASSES[c.classe] = c; });
             window.DONNEES_4G = window.CLASSES["4G"] || classes[0];
+          } else {
+            // Classe importee seulement depuis l'outil Plan de classe : sans ce repli, le
+            // trombinoscope, le menage et la retenue se croyaient sans donnees.
+            var duPlan = classesDuPlan();
+            window.DONNEES_4G = duPlan.filter(function (c) { return c.classe === "4G"; })[0] || duPlan[0];
           }
           return chargerPhotosIdb();
         });
@@ -240,6 +255,15 @@ window.PP4G = (function () {
     });
   }
 
+  // Toutes les classes visibles sur ce telephone : ecran Donnees, puis celles que seul le plan
+  // de classe connait. A classe egale, celle de l'ecran Donnees l'emporte.
+  function toutesClasses() {
+    return listerClasses().then(function (classes) {
+      var noms = classes.map(function (c) { return c.classe; });
+      return classes.concat(classesDuPlan().filter(function (c) { return noms.indexOf(c.classe) < 0; }));
+    });
+  }
+
   function blobEnBase64(blob) {
     return new Promise(function (resolve, reject) {
       var lecteur = new FileReader();
@@ -311,6 +335,7 @@ window.PP4G = (function () {
     effacerPhotos: effacerPhotos,
     nbPhotos: nbPhotos,
     listerClasses: listerClasses,
+    toutesClasses: toutesClasses,
     supprimerClasses: supprimerClasses,
     exporterTout: exporterTout,
     effacerTout: effacerTout,

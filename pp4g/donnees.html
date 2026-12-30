@@ -96,7 +96,7 @@ const estImage = f => f.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test
 // Après un import de photos : combien d'élèves ont réellement la leur, et qui n'en a pas.
 async function bilanPhotos() {
   await PP4G.rechargerPhotos();
-  const eleves = (await PP4G.listerClasses()).flatMap(c => c.eleves);
+  const eleves = (await PP4G.toutesClasses()).flatMap(c => c.eleves);
   const sans = eleves.filter(e => !PP4G.photoUrl(e.nom, e.prenom)).map(e => e.nom + " " + e.prenom);
   return "Élèves avec photo : " + (eleves.length - sans.length) + " sur " + eleves.length +
     (sans.length ? "\nSans photo : " + sans.slice(0, 10).join(", ") + (sans.length > 10 ? " et " + (sans.length - 10) + " autre(s)" : "") : "");
@@ -184,7 +184,9 @@ async function majListeClasses() {
   const zone = document.getElementById("listeClasses");
   const boutons = ["btnToutCocherClasses", "btnSupprimerClasses"];
   if (!classes.length) {
-    zone.textContent = "Aucune classe importée.";
+    const duPlan = (await PP4G.toutesClasses()).map(c => c.classe);
+    zone.textContent = "Aucune classe importée depuis cet écran." +
+      (duPlan.length ? " Importées depuis le plan de classe, à supprimer dans cet outil : " + duPlan.join(", ") + "." : "");
     boutons.forEach(id => { document.getElementById(id).style.display = "none"; });
     return;
   }
@@ -221,7 +223,7 @@ document.getElementById("btnSupprimerClasses").onclick = async () => {
 };
 
 async function majStatut() {
-  const classes = await PP4G.listerClasses();
+  const classes = await PP4G.toutesClasses();
   const zone = document.getElementById("statutActuel");
   if (!classes.length) { zone.textContent = "Aucune donnée importée pour l'instant."; return; }
   const dernier = await PP4G.meta.lire("dernierImport");
@@ -248,7 +250,7 @@ document.getElementById("btnImporter").onclick = async () => {
 
     let nbClassesImportees = 0, nbElevesImportes = 0;
     if (!donnees) {
-      afficherRecap("Import des photos en cours…", "ok");
+      afficherRecap("Import des photos en cours… Ne quitte pas cette page.", "");
     } else if (donnees.format === "pp4g-sauvegarde-v1") {
       if (donnees.outils && Object.keys(lireOutils()).length &&
           !confirm("Ce téléphone contient déjà des plans de classe ou des équipes de ménage.\n\n" +

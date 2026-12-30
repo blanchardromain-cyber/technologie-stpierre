@@ -80,6 +80,7 @@ if (window.DONNEES_4G) {
     grille.appendChild(v);
   });
 } else {
+  document.getElementById("titre").textContent = "Aucune classe importée";
   document.body.insertAdjacentHTML("beforeend", "<p style='color:#c0392b'>Aucune donnée importée. Va dans <a href='../donnees.html'>⚙️ Données</a> pour importer une classe.</p>");
 }
 });
