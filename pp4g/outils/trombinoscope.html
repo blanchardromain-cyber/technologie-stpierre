@@ -16,6 +16,7 @@
   .rgpd { font-size: .72rem; color: #b23b3b; margin-bottom: 10px; }
   .barre { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 12px; font-size: .8rem; }
   button { font-size: .84rem; padding: 8px 12px; min-height: 44px; border: 1px solid var(--bleu-nuit); border-radius: 6px; background: var(--bleu-nuit); color: #fff; cursor: pointer; }
+  select { font-size: .95rem; padding: 8px; min-height: 44px; border: 1px solid #b6c0cc; border-radius: 6px; background: #fff; }
   button.actif { background: var(--accent); border-color: var(--accent); }
   .planche { padding: 12px; }
   .titre { background: var(--bleu-nuit); color: #fff; border-radius: 10px; text-align: center; font-family: "B612", monospace; font-weight: bold; font-size: 1.05rem; padding: 8px; margin-bottom: 14px; }
@@ -50,6 +51,9 @@
 </div>
 <p class="rgpd">Données 100 % locales à ce téléphone — photos et noms ne quittent jamais l'appareil.</p>
 <div class="barre carte-instrument">
+  <label id="zoneClasse" style="display:none"><b>Classe :</b>
+    <select id="selClasse"></select>
+  </label>
   <button id="btnRevision">🎓 Mode révision</button>
   <span id="aideRevision" style="display:none;font-size:.74rem;color:#7b8794">Touche une photo pour révéler le nom.</span>
 </div>
@@ -64,11 +68,11 @@
 <script src="js/donnees.js"></script>
 <script src="../js/verrou.js"></script>
 <script>
-PP4G.ready().then(() => {
-if (window.DONNEES_4G) {
-  const d = window.DONNEES_4G;
-  document.getElementById("titre").textContent = d.classe + " — " + d.annee;
+function afficherClasse(d) {
+  document.getElementById("titre").textContent = d.classe + (d.annee ? " (" + d.annee + ")" : "");
+  document.title = "Trombinoscope " + d.classe; // nom de fichier proposé à l'impression/PDF
   const grille = document.getElementById("grille");
+  grille.innerHTML = "";
   d.eleves.slice().sort((a, b) => (a.nom + a.prenom).localeCompare(b.nom + b.prenom, "fr")).forEach(e => {
     const v = document.createElement("div");
     v.className = "vignette";
@@ -79,6 +83,21 @@ if (window.DONNEES_4G) {
     v.onclick = () => v.classList.toggle("revele");
     grille.appendChild(v);
   });
+}
+
+// Même choix que le plan de classe : toutes les classes connues de cet appareil.
+PP4G.ready().then(() => PP4G.toutesClasses()).then(classes => {
+const catalogue = {};
+classes.forEach(c => { catalogue[c.classe] = c; });
+if (window.DONNEES_4G) catalogue[window.DONNEES_4G.classe] = window.DONNEES_4G;
+const noms = Object.keys(catalogue).sort((a, b) => a.localeCompare(b, "fr"));
+if (noms.length) {
+  const sel = document.getElementById("selClasse");
+  noms.forEach(n => sel.add(new Option(n)));
+  document.getElementById("zoneClasse").style.display = noms.length > 1 ? "inline" : "none";
+  sel.onchange = () => afficherClasse(catalogue[sel.value]);
+  sel.value = window.DONNEES_4G ? window.DONNEES_4G.classe : noms[0];
+  afficherClasse(catalogue[sel.value]);
 } else {
   document.getElementById("titre").textContent = "Aucune classe importée";
   document.body.insertAdjacentHTML("beforeend", "<p style='color:#c0392b'>Aucune donnée importée. Va dans <a href='../donnees.html'>⚙️ Données</a> pour importer une classe.</p>");
